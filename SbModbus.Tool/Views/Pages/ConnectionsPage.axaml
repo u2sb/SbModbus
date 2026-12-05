@@ -15,7 +15,7 @@
   <Grid ColumnDefinitions="300,*">
 
     <!-- 通道列表 -->
-    <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+    <Border Grid.Column="0" Classes="card" Margin="0,0,6,0">
       <Grid RowDefinitions="Auto,*,Auto">
         <TextBlock Grid.Row="0" Classes="sectionTitle" Text="通道列表" />
 
@@ -47,7 +47,7 @@
     <!-- 通道编辑 -->
     <Border Grid.Column="1" Classes="card">
       <ScrollViewer>
-        <StackPanel Spacing="14" IsVisible="{Binding SelectedProfile, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <StackPanel Spacing="8" IsVisible="{Binding SelectedProfile, Converter={x:Static ObjectConverters.IsNotNull}}">
 
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="sectionTitle" Text="通道配置" VerticalAlignment="Center" />
@@ -91,7 +91,7 @@
           </Grid>
 
           <!-- 串口参数 -->
-          <StackPanel Spacing="14" IsVisible="{Binding SelectedProfile.IsSerialEndpoint}">
+          <StackPanel Spacing="8" IsVisible="{Binding SelectedProfile.IsSerialEndpoint}">
             <TextBlock Classes="sectionTitle" Text="串口参数" />
             <Grid Classes="field" ColumnDefinitions="96,*">
               <TextBlock Text="串口号" />
@@ -129,9 +129,9 @@
           </StackPanel>
 
           <!-- 网络端点 -->
-          <StackPanel Spacing="14" IsVisible="{Binding SelectedProfile.IsNetworkEndpoint}">
+          <StackPanel Spacing="8" IsVisible="{Binding SelectedProfile.IsNetworkEndpoint}">
             <TextBlock Classes="sectionTitle" Text="网络参数" />
-            <StackPanel Spacing="14" IsVisible="{Binding SelectedProfile.IsNetworkClientEndpoint}">
+            <StackPanel Spacing="8" IsVisible="{Binding SelectedProfile.IsNetworkClientEndpoint}">
               <Grid Classes="field" ColumnDefinitions="96,*">
                 <TextBlock Text="目标地址" />
                 <TextBox Grid.Column="1" Text="{Binding SelectedProfile.Host}" />
@@ -141,7 +141,7 @@
                 <TextBox Grid.Column="1" Text="{Binding SelectedProfile.RemotePort}" />
               </Grid>
             </StackPanel>
-            <StackPanel Spacing="14" IsVisible="{Binding SelectedProfile.IsNetworkServerEndpoint}">
+            <StackPanel Spacing="8" IsVisible="{Binding SelectedProfile.IsNetworkServerEndpoint}">
               <Grid Classes="field" ColumnDefinitions="96,*">
                 <TextBlock Text="本地地址" />
                 <TextBox Grid.Column="1" Text="{Binding SelectedProfile.LocalHost}" />
@@ -154,7 +154,7 @@
           </StackPanel>
 
           <!-- 管道 / UDS -->
-          <StackPanel Spacing="14" IsVisible="{Binding SelectedProfile.IsPipeEndpoint}">
+          <StackPanel Spacing="8" IsVisible="{Binding SelectedProfile.IsPipeEndpoint}">
             <TextBlock Classes="sectionTitle" Text="管道参数" />
             <Grid Classes="field" ColumnDefinitions="96,*">
               <TextBlock Text="管道名" />
@@ -162,7 +162,7 @@
             </Grid>
           </StackPanel>
 
-          <StackPanel Spacing="14" IsVisible="{Binding SelectedProfile.IsUdsEndpoint}">
+          <StackPanel Spacing="8" IsVisible="{Binding SelectedProfile.IsUdsEndpoint}">
             <TextBlock Classes="sectionTitle" Text="Unix 域套接字" />
             <Grid Classes="field" ColumnDefinitions="96,*">
               <TextBlock Text="套接字路径" />

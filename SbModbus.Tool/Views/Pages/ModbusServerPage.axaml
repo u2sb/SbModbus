@@ -14,9 +14,9 @@
 
   <Grid ColumnDefinitions="340,*">
 
-    <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+    <Border Grid.Column="0" Classes="card" Margin="0,0,6,0">
       <ScrollViewer>
-        <StackPanel Spacing="10">
+        <StackPanel Spacing="8">
 
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="连接配置" />
@@ -48,7 +48,7 @@
             </ComboBox>
           </Grid>
 
-          <StackPanel Spacing="10" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=SerialPort}">
+          <StackPanel Spacing="8" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=SerialPort}">
             <Grid Classes="field" ColumnDefinitions="72,*">
               <TextBlock Text="{StaticResource lang.portName}" />
               <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
@@ -80,7 +80,7 @@
             </Grid>
           </StackPanel>
 
-          <StackPanel Spacing="10" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpListener;UdpListener}">
+          <StackPanel Spacing="8" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpListener;UdpListener}">
             <Grid Classes="field" ColumnDefinitions="72,*">
               <TextBlock Text="{StaticResource lang.localAddress}" />
               <TextBox Grid.Column="1" Text="{Binding LocalIp}" />
@@ -91,7 +91,7 @@
             </Grid>
           </StackPanel>
 
-          <StackPanel Spacing="10" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpConnector}">
+          <StackPanel Spacing="8" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpConnector}">
             <Grid Classes="field" ColumnDefinitions="72,*">
               <TextBlock Text="{StaticResource lang.targetAddress}" />
               <TextBox Grid.Column="1" Text="{Binding TargetIp}" />

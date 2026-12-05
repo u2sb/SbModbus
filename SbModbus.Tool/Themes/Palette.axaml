@@ -6,12 +6,13 @@
     <ResourceDictionary x:Key="Light">
       <Color x:Key="AccentColor">#C77800</Color>
       <Color x:Key="AccentTextColor">#FFFFFF</Color>
-      <Color x:Key="RootColor">#E8EAED</Color>
-      <Color x:Key="CardColor">#F7F8F9</Color>
-      <Color x:Key="CardHoverColor">#EDEFF1</Color>
+      <Color x:Key="RootColor">#D8DBDF</Color>
+      <Color x:Key="CardColor">#F2F3F4</Color>
+      <Color x:Key="CardHoverColor">#E8EAEC</Color>
       <Color x:Key="InputColor">#FFFFFF</Color>
-      <Color x:Key="NavColor">#DADDE1</Color>
-      <Color x:Key="StrokeColor">#B9BEC5</Color>
+      <Color x:Key="NavColor">#E8EAEC</Color>
+      <Color x:Key="Panel2Color">#E8EAEC</Color>
+      <Color x:Key="StrokeColor">#9AA0A6</Color>
       <Color x:Key="StrokeStrongColor">#8A9098</Color>
       <Color x:Key="TextPrimaryColor">#16181B</Color>
       <Color x:Key="TextSecondaryColor">#4F555C</Color>
@@ -32,6 +33,7 @@
       <Color x:Key="CardHoverColor">#282C32</Color>
       <Color x:Key="InputColor">#17191D</Color>
       <Color x:Key="NavColor">#16181B</Color>
+      <Color x:Key="Panel2Color">#262A30</Color>
       <Color x:Key="StrokeColor">#3A3F46</Color>
       <Color x:Key="StrokeStrongColor">#565D66</Color>
       <Color x:Key="TextPrimaryColor">#D7DBE0</Color>
@@ -55,6 +57,7 @@
   <SolidColorBrush x:Key="CardHoverBrush" Color="{DynamicResource CardHoverColor}" />
   <SolidColorBrush x:Key="InputBrush" Color="{DynamicResource InputColor}" />
   <SolidColorBrush x:Key="NavBrush" Color="{DynamicResource NavColor}" />
+  <SolidColorBrush x:Key="Panel2Brush" Color="{DynamicResource Panel2Color}" />
   <SolidColorBrush x:Key="StrokeBrush" Color="{DynamicResource StrokeColor}" />
   <SolidColorBrush x:Key="StrokeStrongBrush" Color="{DynamicResource StrokeStrongColor}" />
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource TextPrimaryColor}" />

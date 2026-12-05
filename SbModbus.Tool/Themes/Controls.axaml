@@ -1,55 +1,59 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- 扁平工业风控件样式：直角、1px 描边、无阴影、无渐变 -->
+  <!-- 扁平工业仪表风：面板拼接、直角、1px 硬描边、紧凑 -->
+  <!-- 尺寸 token：控件高 32（输入 30）、面板标题栏 30、按钮最小宽 96、表单标签 88、行距 6 -->
 
-  <!-- 卡片容器：细描边面板 -->
+  <!-- 面板：细描边容器 -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource CardBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Padding" Value="16" />
+    <Setter Property="Padding" Value="10" />
   </Style>
 
-  <!-- 分区标题：小号大写字距 -->
+  <!-- 面板标题栏：通栏条带，底部分隔线 -->
   <Style Selector="TextBlock.sectionTitle">
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="LetterSpacing" Value="0.5" />
-    <Setter Property="Margin" Value="0,0,0,10" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Margin" Value="-10,0,-10,8" />
+    <Setter Property="VerticalAlignment" Value="Top" />
   </Style>
 
-  <!-- 表单行 -->
+  <!-- 表单行：标签 88、行距 6 -->
   <Style Selector="Grid.field">
-    <Setter Property="Margin" Value="0,0,0,10" />
+    <Setter Property="Margin" Value="0,0,0,6" />
   </Style>
   <Style Selector="Grid.field > TextBlock">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Margin" Value="0,0,8,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Margin" Value="0,0,10,0" />
   </Style>
 
-  <!-- 按钮：直角实心 -->
+  <!-- 按钮：直角实心，最小宽 96，高 32 -->
   <Style Selector="Button">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="MinHeight" Value="34" />
-    <Setter Property="Padding" Value="16,6" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinWidth" Value="96" />
+    <Setter Property="Padding" Value="14,4" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource InputBrush}" />
   </Style>
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="18,6" />
     <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="CornerRadius" Value="0" />
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
@@ -58,39 +62,35 @@
     <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="18,6" />
     <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="CornerRadius" Value="0" />
   </Style>
   <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
   </Style>
 
-  <!-- 输入控件：直角、细描边 -->
+  <!-- 输入控件：高 30，直角，白底细描边 -->
   <Style Selector="TextBox">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="{DynamicResource InputBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource StrokeColor}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="MinHeight" Value="34" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="6,3" />
   </Style>
   <Style Selector="ComboBox">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="{DynamicResource InputBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource StrokeColor}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="MinHeight" Value="34" />
-    <Setter Property="FontSize" Value="14" />
-  </Style>
-  <Style Selector="ComboBox /template/ Border#Background">
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="ToggleButton">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="30" />
     <Setter Property="Padding" Value="12,2" />
   </Style>
   <Style Selector="ToggleButton:checked">
@@ -102,9 +102,10 @@
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
-  <!-- 单选/复选：方形指示器 -->
+
+  <!-- 单选/复选：方形指示器，标签继承前景色 -->
   <Style Selector="RadioButton">
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Template">
       <ControlTemplate>
@@ -124,7 +125,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
   <Style Selector="CheckBox">
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="CornerRadius" Value="0" />
   </Style>
   <Style Selector="CheckBox /template/ Border#NormalRectangle">
@@ -138,27 +139,43 @@
     <Setter Property="Fill" Value="{DynamicResource AccentTextBrush}" />
   </Style>
 
-  <!-- 列表：直角、细描边、选中用强调底色 -->
-  <Style Selector="ListBox">
-    <Setter Property="Background" Value="{DynamicResource InputBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+  <!-- 侧边导航：通栏条目（高 40），选中 = 左侧 3px 琥珀条 + 面板底色 -->
+  <Style Selector="RadioButton.navItem">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Margin" Value="0" />
     <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Padding" Value="4" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                MinHeight="{TemplateBinding MinHeight}">
+          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center"
+                            Margin="{TemplateBinding Padding}"
+                            TextElement.Foreground="{TemplateBinding Foreground}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
   </Style>
-  <Style Selector="ListBoxItem">
-    <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Padding" Value="8,6" />
+  <Style Selector="RadioButton.navItem > ContentPresenter">
+    <Setter Property="Padding" Value="14,0" />
   </Style>
-  <Style Selector="ListBoxItem:selected">
-    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+  <Style Selector="RadioButton.navItem:pointerover">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
-  <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-  </Style>
-  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+  <Style Selector="RadioButton.navItem:checked">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
   </Style>
 
   <!-- 帧日志区 -->
@@ -171,12 +188,12 @@
   </Style>
   <Style Selector="TextBlock.logLine">
     <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
   <Style Selector="SelectableTextBlock.logLine">
     <Setter Property="FontFamily" Value="{DynamicResource FontMono}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
   <Style Selector="TextBlock.logTime">
@@ -199,44 +216,11 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.statusText">
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="FontWeight" Value="Bold" />
   </Style>
 
-  <!-- 侧边导航：扁平条目，选中为左侧强调条 -->
-  <Style Selector="RadioButton.navItem">
-    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Padding" Value="16,12" />
-    <Setter Property="Margin" Value="0,1" />
-    <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="HorizontalContentAlignment" Value="Left" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="3,0,0,0" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                Padding="{TemplateBinding Padding}">
-          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
-        </Border>
-      </ControlTemplate>
-    </Setter>
-  </Style>
-  <Style Selector="RadioButton.navItem:pointerover">
-    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-  </Style>
-  <Style Selector="RadioButton.navItem:checked">
-    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="FontWeight" Value="Bold" />
-  </Style>
-
-  <!-- 读结果单元格：直角格子 -->
+  <!-- 读结果单元格 -->
   <Style Selector="Border.resultCell">
     <Setter Property="Background" Value="{DynamicResource InputBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
@@ -257,14 +241,33 @@
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
 
+  <!-- 列表：直角、选中 = 左侧琥珀条 -->
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="{DynamicResource InputBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="ListBoxItem">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+  </Style>
+
   <!-- 工具条 -->
   <Style Selector="StackPanel.toolbar">
     <Setter Property="Orientation" Value="Horizontal" />
     <Setter Property="Spacing" Value="6" />
-  </Style>
-
-  <!-- 滚动条：细窄工业风 -->
-  <Style Selector="ScrollBar">
-    <Setter Property="Background" Value="Transparent" />
   </Style>
 </Styles>

@@ -14,9 +14,9 @@
 
   <Grid ColumnDefinitions="360,*">
 
-    <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+    <Border Grid.Column="0" Classes="card" Margin="0,0,6,0">
       <ScrollViewer>
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="8">
           <TextBlock Classes="sectionTitle" Text="通道" />
 
           <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}"

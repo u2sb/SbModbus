@@ -144,7 +144,7 @@ public sealed class ModbusServerSettings
 
   public string Handshake { get; set; } = "None";
 
-  public string LocalIp { get; set; } = "0.0.0.0";
+  public string LocalIp { get; set; } = "127.0.0.1";
 
   public ushort LocalPort { get; set; } = 502;
 

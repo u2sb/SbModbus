@@ -87,7 +87,7 @@ public partial class ChannelProfile : ObservableObject
   public partial int RemotePort { get; set; } = 502;
 
   [ObservableProperty]
-  public partial string LocalHost { get; set; } = "0.0.0.0";
+  public partial string LocalHost { get; set; } = "127.0.0.1";
 
   [ObservableProperty]
   public partial int LocalPort { get; set; } = 502;
