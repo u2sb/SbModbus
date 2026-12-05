@@ -400,3 +400,6 @@ FodyWeavers.xsd
 *.sln.iml
 .idea/
 /build
+
+# 参考副本（私有库源码，不入库）
+参考/
