@@ -9,7 +9,7 @@ namespace SbModbus.Tests;
 [Trait(TestTraits.IoKind, TestTraits.Ios.Pipe)]
 public class NamedPipeTransportTests
 {
-  private static string UniquePipeName() => $"best-test-{Guid.NewGuid():N}";
+  private static string UniquePipeName() => $"sb-test-{Guid.NewGuid():N}";
 
   [Fact]
   public async Task NamedPipe_ClientConnect_ServerAccepts()

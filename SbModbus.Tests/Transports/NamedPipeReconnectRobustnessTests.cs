@@ -18,7 +18,7 @@ public class NamedPipeReconnectRobustnessTests
   [Fact]
   public async Task NamedPipe_ImmediateConnectDisconnect_ServerDetectsEveryDisconnect()
   {
-    var pipeName = $"best-reconnect-{Guid.NewGuid():N}";
+    var pipeName = $"sb-reconnect-{Guid.NewGuid():N}";
     using var server = new NamedPipeServerTransport { PipeName = pipeName };
     server.Init();
 

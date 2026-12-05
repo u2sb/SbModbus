@@ -5,21 +5,21 @@ namespace SbModbus.Tests;
 // Live（真实设备）门控
 
 /// <summary>
-///   Live 测试门控：只有环境变量 <c>BEST_HW_LIVE=1</c> 时才真正执行，否则在发现期 Skip。
+///   Live 测试门控：只有环境变量 <c>SBMODBUS_LIVE=1</c> 时才真正执行，否则在发现期 Skip。
 /// </summary>
 /// <remarks>
-/// xunit v2.9.3 不支持运行时动态跳过：<see cref="Xunit.Sdk.SkipException" /> 仅 v3 生效，<c>Assert.Skip</c> 在 2.9.3 中不存在，v2 中抛出会被当成普通失败。因此统一在发现期设置 <see cref="FactAttribute.Skip" />。开启方式：设置环境变量 <c>BEST_HW_LIVE=1</c>。
+/// xunit v2.9.3 不支持运行时动态跳过：<see cref="Xunit.Sdk.SkipException" /> 仅 v3 生效，<c>Assert.Skip</c> 在 2.9.3 中不存在，v2 中抛出会被当成普通失败。因此统一在发现期设置 <see cref="FactAttribute.Skip" />。开启方式：设置环境变量 <c>SBMODBUS_LIVE=1</c>。
 /// </remarks>
 internal static class LiveGate
 {
   /// <summary>启用 Live 测试的环境变量名。</summary>
-  public const string EnvironmentVariable = "BEST_HW_LIVE";
+  public const string EnvironmentVariable = "SBMODBUS_LIVE";
 
   /// <summary>默认 Skip 原因（会原样写入 TRX 的 notExecuted 原因）。</summary>
   public const string SkipReason =
-    "需要 BEST_HW_LIVE=1（真实设备/串口/外部进程测试默认排除；开启：设置环境变量 BEST_HW_LIVE=1）";
+    "需要 SBMODBUS_LIVE=1（真实设备/串口/外部进程测试默认排除；开启：设置环境变量 SBMODBUS_LIVE=1）";
 
-  /// <summary><c>BEST_HW_LIVE=1</c> 时返回 <see langword="true" />。</summary>
+  /// <summary><c>SBMODBUS_LIVE=1</c> 时返回 <see langword="true" />。</summary>
   public static bool IsEnabled =>
     string.Equals(Environment.GetEnvironmentVariable(EnvironmentVariable), "1", StringComparison.Ordinal);
 
@@ -27,7 +27,7 @@ internal static class LiveGate
   public static string SkipReasonOrEmpty => IsEnabled ? string.Empty : SkipReason;
 }
 
-/// <summary>Live 场景的 <see cref="FactAttribute" />：未设置 <c>BEST_HW_LIVE=1</c> 时发现期 Skip。</summary>
+/// <summary>Live 场景的 <see cref="FactAttribute" />：未设置 <c>SBMODBUS_LIVE=1</c> 时发现期 Skip。</summary>
 /// <remarks>
 /// 用法：类上打 <c>[Trait(TestTraits.Kind, TestTraits.Kinds.Live)]</c> 并加入 <c>LiveSerial</c> 集合；方法上把 <c>[Fact]</c> 换成 <c>[LiveFact]</c>。
 /// </remarks>
@@ -60,13 +60,13 @@ public sealed class LiveTheoryAttribute : TheoryAttribute
 
 /// <summary>网络层可用性门控：判定标准是端到端接收事件成功，而不是 bind 成功。</summary>
 /// <remarks>
-/// 判定顺序：<c>BEST_HW_NETWORK=0</c> 显式禁用则不可用；回环 TCP bind 探针快速失败；端到端接收探针（回环夹具监听 0 端口、客户端传输连接、对端发 1 字节、以 <see cref="PushProbeTimeout" /> 有界等待事件），收到即可用。
+/// 判定顺序：<c>SBMODBUS_NETWORK=0</c> 显式禁用则不可用；回环 TCP bind 探针快速失败；端到端接收探针（回环夹具监听 0 端口、客户端传输连接、对端发 1 字节、以 <see cref="PushProbeTimeout" /> 有界等待事件），收到即可用。
 /// 与 <see cref="LiveGate" /> 同理只能在发现期判断；探针结果进程级缓存，整体有 <see cref="PushProbeOverallTimeout" /> 兜底，异常或超时一律降级为不可用并给出原因。
 /// </remarks>
 internal static class NetworkGate
 {
   /// <summary>禁用网络测试的环境变量名。</summary>
-  public const string EnvironmentVariable = "BEST_HW_NETWORK";
+  public const string EnvironmentVariable = "SBMODBUS_NETWORK";
 
   /// <summary>推送派发不可用时的固定原因文案（直接进 TRX）。</summary>
   public const string PushDispatchUnavailableReason = "传输接收事件不可用（回环连接建立并发送 1 字节后，限时内未收到 OnDataReceived）";
@@ -87,7 +87,7 @@ internal static class NetworkGate
   {
     if (string.Equals(Environment.GetEnvironmentVariable(EnvironmentVariable), "0", StringComparison.Ordinal))
     {
-      reason = "BEST_HW_NETWORK=0 已显式禁用网络测试（跳过 Kind=Network 用例）";
+      reason = "SBMODBUS_NETWORK=0 已显式禁用网络测试（跳过 Kind=Network 用例）";
       return false;
     }
 
@@ -109,7 +109,7 @@ internal static class NetworkGate
 
     if (bindError is not null)
     {
-      return (false, $"{bindError}；如属预期可设置 BEST_HW_NETWORK=0 显式禁用");
+      return (false, $"{bindError}；如属预期可设置 SBMODBUS_NETWORK=0 显式禁用");
     }
 
     var pushError = ProbePushDispatch();
@@ -223,7 +223,7 @@ internal static class NetworkGate
 
 /// <summary>Network 场景的 <see cref="FactAttribute" />：网络层端到端接收事件不可用时发现期 Skip 并记录原因。</summary>
 /// <remarks>
-/// 不可用判定见 <see cref="NetworkGate" />：<c>BEST_HW_NETWORK=0</c>、回环 bind 失败，或客户端连接后收到 1 字节后 1500ms 内 <c>OnDataReceived</c> 未触发；原因原样写进 TRX。
+/// 不可用判定见 <see cref="NetworkGate" />：<c>SBMODBUS_NETWORK=0</c>、回环 bind 失败，或客户端连接后收到 1 字节后 1500ms 内 <c>OnDataReceived</c> 未触发；原因原样写进 TRX。
 /// 用法：类上打 <c>[Trait(TestTraits.Kind, TestTraits.Kinds.Network)]</c> 与 <c>[Trait(TestTraits.IoKind, TestTraits.Ios.Socket)]</c>，加入 <c>NetworkSerial</c> 集合，用 <see cref="LoopbackServerFixture" /> 绑定端口 0。
 /// </remarks>
 public sealed class NetworkFactAttribute : FactAttribute

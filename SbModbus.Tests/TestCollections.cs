@@ -30,7 +30,7 @@ internal static class TestTraits
     /// <summary>真实 TCP/UDP/UDS 回环；必须串行 + LoopbackServerFixture。</summary>
     public const string Network = "Network";
 
-    /// <summary>真实设备/串口/外部进程；默认排除（BEST_HW_LIVE=1 才跑）。</summary>
+    /// <summary>真实设备/串口/外部进程；默认排除（SBMODBUS_LIVE=1 才跑）。</summary>
     public const string Live = "Live";
   }
 
@@ -85,7 +85,7 @@ public class TransportSerialCollection
 }
 
 /// <summary>真实设备（Live）集合：<c>DisableParallelization = true</c>。</summary>
-/// <remarks>只在 <c>BEST_HW_LIVE=1</c> 时真正执行；默认由 <c>[LiveFact]</c>/<c>[LiveTheory]</c> 在发现时 Skip。串行是为了独占真实设备。</remarks>
+/// <remarks>只在 <c>SBMODBUS_LIVE=1</c> 时真正执行；默认由 <c>[LiveFact]</c>/<c>[LiveTheory]</c> 在发现时 Skip。串行是为了独占真实设备。</remarks>
 [CollectionDefinition("LiveSerial", DisableParallelization = true)]
 public class LiveSerialCollection
 {
