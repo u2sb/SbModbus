@@ -1,0 +1,241 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+             xmlns:infra="using:SbModbus.Tool.Infrastructure"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="720"
+             x:Class="SbModbus.Tool.Views.Pages.SerialAssistantPage"
+             x:DataType="vm:SerialAssistantPageViewModel">
+
+  <Design.DataContext>
+    <vm:SerialAssistantPageViewModel />
+  </Design.DataContext>
+
+  <Grid ColumnDefinitions="300,*,300">
+
+    <!-- 连接配置 -->
+    <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+      <ScrollViewer>
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{StaticResource lang.linkType}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Ellipse Classes="statusDot" Fill="{DynamicResource SuccessBrush}"
+                       IsVisible="{Binding IsConnected}" />
+              <Ellipse Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}"
+                       IsVisible="{Binding !IsConnected}" />
+            </StackPanel>
+          </Grid>
+
+          <ComboBox HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding LinkTypes}"
+                    SelectedItem="{Binding LinkType, Mode=TwoWay}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SerialLinkType">
+                <TextBlock Text="{Binding Converter={x:Static infra:LinkTypeTextConverter.Instance}}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <!-- 串口参数 -->
+          <StackPanel Spacing="10"
+                      IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=SerialPort}">
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.portName}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding SerialPortNames}" SelectedValue="{Binding PortName}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.baudRate}" />
+              <TextBox Grid.Column="1" Text="{Binding BaudRate}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.dataBits}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding DataBitsValues}" SelectedValue="{Binding DataBits}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.parity}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding ParityNames}" SelectedItem="{Binding ParityName}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.stopBits}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding StopBitsNames}" SelectedItem="{Binding StopBitsName}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.handshake}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding HandshakeNames}" SelectedItem="{Binding HandshakeName}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*,*">
+              <StackPanel Grid.Column="0">
+                <TextBlock Text="DTR" FontSize="12" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ToggleSwitch OffContent="" OnContent="" IsChecked="{Binding DtrEnable}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="RTS" FontSize="12" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ToggleSwitch OffContent="" OnContent="" IsChecked="{Binding RtsEnable}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="Break" FontSize="12" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ToggleSwitch OffContent="" OnContent="" IsChecked="{Binding BreakState}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+
+          <!-- 网络客户端参数 -->
+          <StackPanel Spacing="10"
+                      IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpClient;UdpClient}">
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.targetAddress}" />
+              <TextBox Grid.Column="1" Text="{Binding TargetIp}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.targetPort}" />
+              <TextBox Grid.Column="1" Text="{Binding TargetPort}" />
+            </Grid>
+          </StackPanel>
+
+          <!-- 网络服务端参数 -->
+          <StackPanel Spacing="10"
+                      IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpServer;UdpServer}">
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.localAddress}" />
+              <TextBox Grid.Column="1" Text="{Binding LocalIp}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.localPort}" />
+              <TextBox Grid.Column="1" Text="{Binding LocalPort}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.sessions}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding Sessions}"
+                        SelectedItem="{Binding SelectedSession}"
+                        DisplayMemberBinding="{Binding Name}" />
+            </Grid>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,8,*">
+            <Button Grid.Column="0" Classes="primary" Content="{StaticResource lang.connect}"
+                    Command="{Binding ConnectCommand}" />
+            <Button Grid.Column="2" Classes="danger" Content="{StaticResource lang.disconnect}"
+                    Command="{Binding DisconnectCommand}" />
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- 接收区 + 发送区 -->
+    <Grid Grid.Column="1" Margin="0,0,8,0" RowDefinitions="*,10,Auto">
+
+      <Border Grid.Row="0" Classes="logArea">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="2,2,2,8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <RadioButton GroupName="serialDisplay" Content="{StaticResource lang.hexMode}"
+                           IsChecked="{Binding UseHex, Mode=TwoWay}" />
+              <RadioButton GroupName="serialDisplay" Content="{StaticResource lang.textMode}"
+                           IsChecked="{Binding !UseHex, Mode=TwoWay}" />
+            </StackPanel>
+            <Button Grid.Column="2" Content="{StaticResource lang.clear}"
+                    Command="{Binding ClearLogsCommand}" />
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Logs}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="infra:FrameLog">
+                  <Grid ColumnDefinitions="92,32,*" Margin="0,1">
+                    <SelectableTextBlock Grid.Column="0" Classes="logTime" Text="{Binding TimeString}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Direction}" FontFamily="{DynamicResource FontMono}"
+                               FontSize="12" FontWeight="Bold"
+                               Foreground="{DynamicResource SentBrush}" IsVisible="{Binding IsSent}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Direction}" FontFamily="{DynamicResource FontMono}"
+                               FontSize="12" FontWeight="Bold"
+                               Foreground="{DynamicResource RecvBrush}" IsVisible="{Binding !IsSent}" />
+                    <SelectableTextBlock Grid.Column="2" Classes="logLine" Text="{Binding HexString}"
+                                         IsVisible="{Binding $parent[UserControl].((vm:SerialAssistantPageViewModel)DataContext).UseHex}" />
+                    <SelectableTextBlock Grid.Column="2" Classes="logLine" Text="{Binding TextString}"
+                                         IsVisible="{Binding !$parent[UserControl].((vm:SerialAssistantPageViewModel)DataContext).UseHex}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16" Margin="2,8,0,0">
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="{Binding TxBytes, StringFormat='发送字节：{0}'}" />
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="{Binding RxBytes, StringFormat='接收字节：{0}'}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                    Height="4" Background="Transparent" />
+
+      <Border Grid.Row="2" Classes="card">
+        <StackPanel Spacing="8">
+          <Border Classes="logArea" Padding="8,4">
+            <SelectableTextBlock Classes="logLine" Text="{Binding OutputPreview}"
+                                 Foreground="{DynamicResource TextSecondaryBrush}" />
+          </Border>
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+            <TextBox PlaceholderText="{StaticResource lang.inputPlaceholder}"
+                     Text="{Binding InputString, Mode=TwoWay}" />
+            <ToggleButton Grid.Column="1" Content="{StaticResource lang.hexMode}"
+                          IsChecked="{Binding UseHex, Mode=TwoWay}" />
+            <ToggleButton Grid.Column="2" Content="{StaticResource lang.textMode}"
+                          IsChecked="{Binding !UseHex, Mode=TwoWay}" />
+            <Button Grid.Column="3" Classes="primary" Content="{StaticResource lang.send}"
+                    Command="{Binding SendCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- 发送辅助 -->
+    <Border Grid.Column="2" Classes="card">
+      <ScrollViewer>
+        <StackPanel Spacing="12">
+          <TextBlock Classes="sectionTitle" Text="循环发送" />
+          <Grid Classes="field" ColumnDefinitions="72,*">
+            <TextBlock Text="间隔(ms)" />
+            <TextBox Grid.Column="1" Text="{Binding LoopIntervalMs}" />
+          </Grid>
+          <Button HorizontalAlignment="Stretch"
+                  Classes.primary="{Binding !IsLoopSending}"
+                  Classes.danger="{Binding IsLoopSending}"
+                  Command="{Binding ToggleLoopCommand}">
+            <Panel>
+              <TextBlock Text="停止循环" IsVisible="{Binding IsLoopSending}" />
+              <TextBlock Text="开始循环" IsVisible="{Binding !IsLoopSending}" />
+            </Panel>
+          </Button>
+
+          <TextBlock Classes="sectionTitle" Text="发送历史" Margin="0,8,0,0" />
+          <ComboBox HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding SendHistory}"
+                    SelectedItem="{Binding SelectedHistory}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" FontFamily="{DynamicResource FontMono}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock FontSize="12" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextSecondaryBrush}"
+                     Text="选中历史条目回填到输入框；发送成功后自动记录。" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

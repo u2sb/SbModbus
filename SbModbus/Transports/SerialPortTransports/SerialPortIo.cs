@@ -30,6 +30,15 @@ internal interface ISerialPortIo : IDisposable
   /// <summary>流控制。</summary>
   public Handshake Handshake { get; set; }
 
+  /// <summary>DTR（数据终端就绪）信号。</summary>
+  public bool DtrEnable { get; set; }
+
+  /// <summary>RTS（请求发送）信号。</summary>
+  public bool RtsEnable { get; set; }
+
+  /// <summary>Break（中断）信号状态。</summary>
+  public bool BreakState { get; set; }
+
   /// <summary>读超时（毫秒，-1 = 无限）。</summary>
   public int ReadTimeout { get; set; }
 
@@ -109,6 +118,41 @@ internal sealed class SerialPortIo : ISerialPortIo
   }
 
   /// <inheritdoc />
+  public bool DtrEnable
+  {
+    get => _serialPort.DtrEnable;
+    set => _serialPort.DtrEnable = value;
+  }
+
+  /// <inheritdoc />
+  public bool RtsEnable
+  {
+    get => _serialPort.RtsEnable;
+    set => _serialPort.RtsEnable = value;
+  }
+
+  /// <inheritdoc />
+  public bool BreakState
+  {
+    // BreakState 只能在端口打开时设置：未打开时先记值，Open 后立即应用
+    get => _serialPort.IsOpen ? _serialPort.BreakState : _pendingBreak;
+    set
+    {
+      if (_serialPort.IsOpen)
+      {
+        _serialPort.BreakState = value;
+        _pendingBreak = value;
+      }
+      else
+      {
+        _pendingBreak = value;
+      }
+    }
+  }
+
+  private bool _pendingBreak;
+
+  /// <inheritdoc />
   public int ReadTimeout
   {
     get => _serialPort.ReadTimeout;
@@ -136,7 +180,16 @@ internal sealed class SerialPortIo : ISerialPortIo
   }
 
   /// <inheritdoc />
-  public void Open() => _serialPort.Open();
+  public void Open()
+  {
+    _serialPort.Open();
+
+    // Open 前记录的 Break 状态在此应用
+    if (_pendingBreak && _serialPort.IsOpen)
+    {
+      _serialPort.BreakState = true;
+    }
+  }
 
   /// <inheritdoc />
   public void Close() => _serialPort.Close();

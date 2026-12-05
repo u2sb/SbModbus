@@ -21,6 +21,12 @@ internal sealed class FakeSerialIo : ISerialPortIo
 
   public Handshake Handshake { get; set; }
 
+  public bool DtrEnable { get; set; }
+
+  public bool RtsEnable { get; set; }
+
+  public bool BreakState { get; set; }
+
   public int ReadTimeout { get; set; }
 
   public int WriteTimeout { get; set; }

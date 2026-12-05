@@ -1,25 +1,24 @@
-<Application x:Class="SbModbus.Tool.App"
-             xmlns="https://github.com/avaloniaui"
+<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:utils="clr-namespace:SbModbus.Tool.Utils"
-             RequestedThemeVariant="Light">
-
-  <Application.DataTemplates>
-    <utils:ViewLocator />
-  </Application.DataTemplates>
+             xmlns:infra="using:SbModbus.Tool.Infrastructure"
+             x:Class="SbModbus.Tool.App"
+             RequestedThemeVariant="Dark">
 
   <Application.Resources>
     <ResourceDictionary>
-      <FontFamily x:Key="SarasaFonts">/Assets/Fonts#Sarasa Mono SC</FontFamily>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="/Resources/ValueConverter.axaml" />
-        <ResourceInclude Source="/Resources/Language.axaml" />
+        <ResourceInclude Source="avares://SbModbus.Tool/Themes/Palette.axaml" />
+        <ResourceInclude Source="avares://SbModbus.Tool/Resources/Lang.axaml" />
       </ResourceDictionary.MergedDictionaries>
+
+      <infra:EnumMatchConverter x:Key="EnumMatch" />
+      <infra:EnumToIntConverter x:Key="EnumToInt" />
+      <infra:IntEqualsConverter x:Key="IntEquals" />
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="/Resources/BaseStyle.axaml" />
+    <StyleInclude Source="avares://SbModbus.Tool/Themes/Controls.axaml" />
   </Application.Styles>
 </Application>

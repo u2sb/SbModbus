@@ -18,6 +18,7 @@ public enum ModbusFunctionCode : byte
   WriteMultipleRegisters = 0x10, // FC16
 
   // 1 类
+  
   /// <summary>
   ///   读线圈：读取远程设备中 1~2000 个连续线圈的状态。
   /// </summary>

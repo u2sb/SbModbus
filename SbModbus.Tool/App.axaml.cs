@@ -1,48 +1,37 @@
-using System.Globalization;
-using AtomUI;
-using AtomUI.Desktop.Controls;
-using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using SbModbus.Utils;
+using Microsoft.Extensions.DependencyInjection;
+using SbModbus.Tool.Infrastructure;
+using SbModbus.Tool.ViewModels;
+using SbModbus.Tool.ViewModels.Pages;
+using SbModbus.Tool.Views;
 
 namespace SbModbus.Tool;
 
-/// <summary>
-///   Interaction logic for App.xaml
-/// </summary>
 public class App : Application
 {
-  public App()
-  {
-    Current = this;
-    SbThreading.InitializeMainThread();
-  }
+  public static IServiceProvider Services { get; private set; } = default!;
 
-  public new static Application Current { get; private set; } = null!;
-
-  public override void Initialize()
-  {
-    AvaloniaXamlLoader.Load(this);
-    this.UseAtomUI(builder =>
-    {
-      builder.WithDefaultCultureInfo(CultureInfo.CurrentUICulture);
-      builder.WithDefaultTheme(IThemeManager.DEFAULT_THEME_ID);
-      builder.UseAlibabaSansFont();
-      builder.UseDesktopControls();
-    });
-  }
+  public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
   public override void OnFrameworkInitializationCompleted()
   {
-    if (ApplicationLifetime is IControlledApplicationLifetime lifetime)
-    {
-      lifetime.Startup -= Startup.OnStart;
-      lifetime.Startup += Startup.OnStart;
+    Services = new ServiceCollection()
+      .AddSingleton<AppSettings>()
+      .AddSingleton<FrameRecorder>()
+      .AddSingleton<MainWindowViewModel>()
+      .AddTransient<SerialAssistantPageViewModel>()
+      .AddTransient<ModbusClientPageViewModel>()
+      .AddTransient<ModbusServerPageViewModel>()
+      .BuildServiceProvider();
 
-      lifetime.Exit -= Startup.OnExit;
-      lifetime.Exit += Startup.OnExit;
+    if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+    {
+      desktop.MainWindow = new MainWindow
+      {
+        DataContext = Services.GetRequiredService<MainWindowViewModel>()
+      };
     }
 
     base.OnFrameworkInitializationCompleted();

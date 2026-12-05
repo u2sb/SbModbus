@@ -2,260 +2,197 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:pvm="clr-namespace:SbModbus.Tool.ViewModels.Pages"
-             xmlns:bh="clr-namespace:SbModbus.Tool.Utils.Behavior"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+             xmlns:infra="using:SbModbus.Tool.Infrastructure"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="720"
              x:Class="SbModbus.Tool.Views.Pages.ModbusServerPage"
-             x:DataType="pvm:ModbusServerPageViewModel">
+             x:DataType="vm:ModbusServerPageViewModel">
+
   <Design.DataContext>
-    <pvm:ModbusServerPageViewModel />
+    <vm:ModbusServerPageViewModel />
   </Design.DataContext>
-  <Grid ColumnDefinitions="240,4,1.5*,4,*">
-    <Grid.Styles>
-      <Style Selector="TextBox">
-        <Setter Property="Width" Value="140" />
-      </Style>
-      <Style Selector="ComboBox">
-        <Setter Property="Width" Value="140" />
-      </Style>
-    </Grid.Styles>
 
-    <!-- ===== 左栏：连接配置 ===== -->
-    <Border Grid.Column="0" Margin="5" BorderThickness="1">
-      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="5">
-          <Grid Height="80">
-            <TextBlock Margin="0,10" VerticalAlignment="Top" Text="{StaticResource lang.modbusServerProtocol}" />
-            <ComboBox VerticalAlignment="Bottom" Height="35" Width="218"
-                      SelectedIndex="{Binding ModbusServerProtocol,
-                        Converter={StaticResource EnumToIntConverter}}">
-              <ComboBoxItem Content="{StaticResource lang.modbusRtuType}" />
-              <ComboBoxItem Content="{StaticResource lang.modbusTcpType}" />
+  <Grid ColumnDefinitions="340,*">
+
+    <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+      <ScrollViewer>
+        <StackPanel Spacing="10">
+
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{StaticResource lang.serverProtocol}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Ellipse Classes="statusDot" Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsRunning}" />
+              <Ellipse Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}" IsVisible="{Binding !IsRunning}" />
+            </StackPanel>
+          </Grid>
+
+          <Grid Classes="field" ColumnDefinitions="72,*">
+            <TextBlock Text="{StaticResource lang.serverProtocol}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+              <RadioButton GroupName="srvProto" Content="{StaticResource lang.serverProtocolRtu}"
+                           IsChecked="{Binding Protocol, Converter={StaticResource EnumMatch}, ConverterParameter=Rtu, Mode=TwoWay}" />
+              <RadioButton GroupName="srvProto" Content="{StaticResource lang.serverProtocolTcp}"
+                           IsChecked="{Binding Protocol, Converter={StaticResource EnumMatch}, ConverterParameter=Tcp, Mode=TwoWay}" />
+            </StackPanel>
+          </Grid>
+
+          <Grid Classes="field" ColumnDefinitions="72,*">
+            <TextBlock Text="{StaticResource lang.serverTransport}" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding LinkTypes}" SelectedItem="{Binding LinkType, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ModbusServerLinkType">
+                  <TextBlock Text="{Binding Converter={x:Static infra:LinkTypeTextConverter.Instance}}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
             </ComboBox>
           </Grid>
 
-          <Grid Height="80">
-            <TextBlock Margin="0,10" VerticalAlignment="Top" Text="{StaticResource lang.modbusTransport}" />
-            <ComboBox VerticalAlignment="Bottom" Height="35" Width="218"
-                      SelectedIndex="{Binding ModbusServerTransport,
-                        Converter={StaticResource EnumToIntConverter}}">
-              <ComboBoxItem Content="{StaticResource lang.serialPortType}" />
-              <ComboBoxItem Content="{StaticResource lang.tcpServerType}" />
-              <ComboBoxItem Content="{StaticResource lang.udpServerType}" />
-              <ComboBoxItem Content="{StaticResource lang.tcpClientType}" />
-              <ComboBoxItem Content="{StaticResource lang.udpClientType}" />
-            </ComboBox>
-          </Grid>
-
-          <Grid Height="40">
-            <TextBlock Text="{StaticResource lang.serverStatus}" />
-            <Rectangle Margin="5,0" Width="130" Height="15" HorizontalAlignment="Right"
-                       Fill="{Binding IsRunning,
-                         Converter={StaticResource BoolToColorBrushConverter}}" />
-          </Grid>
-
-          <Rectangle Margin="0,5" Height="3" Fill="#1890FF" />
-
-          <!-- 串口 -->
-          <Grid IsVisible="{Binding ModbusServerTransport,
-            Converter={StaticResource EnumToBoolConverter}, ConverterParameter=SerialPort}">
-            <StackPanel>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.protName}" />
-                <ComboBox ItemsSource="{Binding SerialPortNames}" SelectedValue="{Binding SerialPortName}" /></Grid>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.baudRate}" />
-                <TextBox Text="{Binding BaudRateString}" /></Grid>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.dataBit}" />
-                <ComboBox ItemsSource="{Binding DataBitsValues}" SelectedValue="{Binding DataBits}" /></Grid>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.parityBit}" />
-                <ComboBox ItemsSource="{Binding ParityValues}" SelectedIndex="{Binding Parity,
-                  Converter={StaticResource EnumToIntConverter}}" /></Grid>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.stopBit}" />
-                <ComboBox ItemsSource="{Binding StopBitsValues}" SelectedIndex="{Binding StopBits,
-                  Converter={StaticResource EnumToIntConverter}}" /></Grid>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.flowControl}" />
-                <ComboBox ItemsSource="{Binding HandshakeValues}" SelectedIndex="{Binding Handshake,
-                  Converter={StaticResource EnumToIntConverter}}" /></Grid>
-            </StackPanel>
-          </Grid>
-
-          <!-- 监听 (Tcp/Udp) -->
-          <Grid IsVisible="{Binding ModbusServerTransport,
-            Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Tcp;Udp}">
-            <StackPanel>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.localIp}" />
-                <TextBox Text="{Binding LocalIp}" /></Grid>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.localPort}" />
-                <TextBox Text="{Binding LocalPort}" /></Grid>
-            </StackPanel>
-          </Grid>
-
-          <!-- 客户端连接 (TcpClient/UdpClient) -->
-          <Grid IsVisible="{Binding ModbusServerTransport,
-            Converter={StaticResource EnumToBoolConverter},
-            ConverterParameter=TcpClient;UdpClient}">
-            <StackPanel>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.targetIp}" />
-                <TextBox Text="{Binding TargetIp}" /></Grid>
-              <Grid Height="40"><TextBlock Text="{StaticResource lang.targetPort}" />
-                <TextBox Text="{Binding TargetPort}" /></Grid>
-            </StackPanel>
-          </Grid>
-
-          <StackPanel Margin="0,20" Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Margin="10,0" Width="80" FontWeight="Bold"
-                    Content="{StaticResource lang.btnStart}"
-                    Command="{Binding StartCommand}" />
-            <Button Margin="10,0" Width="80" FontWeight="Bold"
-                    Content="{StaticResource lang.btnStop}"
-                    Command="{Binding StopCommand}" />
+          <StackPanel Spacing="10" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=SerialPort}">
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.portName}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding SerialPortNames}" SelectedValue="{Binding PortName}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.baudRate}" />
+              <TextBox Grid.Column="1" Text="{Binding BaudRate}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.dataBits}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding DataBitsValues}" SelectedValue="{Binding DataBits}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.parity}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding ParityNames}" SelectedItem="{Binding ParityName}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.stopBits}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding StopBitsNames}" SelectedItem="{Binding StopBitsName}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.handshake}" />
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding HandshakeNames}" SelectedItem="{Binding HandshakeName}" />
+            </Grid>
           </StackPanel>
-        </StackPanel>
-      </ScrollViewer>
-    </Border>
 
-    <GridSplitter Grid.Column="1" Width="4" Background="#1890FF"
-                  ResizeDirection="Columns" />
+          <StackPanel Spacing="10" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpListener;UdpListener}">
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.localAddress}" />
+              <TextBox Grid.Column="1" Text="{Binding LocalIp}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.localPort}" />
+              <TextBox Grid.Column="1" Text="{Binding LocalPort}" />
+            </Grid>
+          </StackPanel>
 
-    <!-- ===== 中栏：数据绑定 ===== -->
-    <Border Grid.Column="2" Margin="5" BorderThickness="1">
-      <Grid RowDefinitions="Auto,*">
-        <Grid Grid.Row="0" Margin="5" ColumnDefinitions="*,Auto">
-          <TextBlock FontSize="16" FontWeight="Bold"
-                     Text="{StaticResource lang.bindingPanel}" />
-          <Button Grid.Column="1" Width="32" Height="32" FontSize="18" Padding="0"
-                  Content="+" Command="{Binding AddBindingCommand}" />
-        </Grid>
+          <StackPanel Spacing="10" IsVisible="{Binding LinkType, Converter={StaticResource EnumMatch}, ConverterParameter=TcpConnector}">
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.targetAddress}" />
+              <TextBox Grid.Column="1" Text="{Binding TargetIp}" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="72,*">
+              <TextBlock Text="{StaticResource lang.targetPort}" />
+              <TextBox Grid.Column="1" Text="{Binding TargetPort}" />
+            </Grid>
+          </StackPanel>
 
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto"
-                      VerticalScrollBarVisibility="Auto">
-          <ItemsControl ItemsSource="{Binding BindingItems}">
+          <Grid Classes="field" ColumnDefinitions="72,*">
+            <TextBlock Text="{StaticResource lang.stationId}" VerticalAlignment="Top" />
+            <TextBox Grid.Column="1" Text="{Binding StationIds}" PlaceholderText="1,2,3" />
+          </Grid>
+
+          <Grid ColumnDefinitions="*,8,*">
+            <Button Grid.Column="0" Classes="primary" Content="{StaticResource lang.start}"
+                    Command="{Binding StartCommand}" />
+            <Button Grid.Column="2" Classes="danger" Content="{StaticResource lang.stop}"
+                    Command="{Binding StopCommand}" />
+          </Grid>
+
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{StaticResource lang.bindings}" />
+            <Button Grid.Column="1" Content="{StaticResource lang.add}" Command="{Binding AddBindingCommand}" />
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding Bindings}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="pvm:ModbusBindingItem">
-                <Border Margin="3" Padding="5" BorderThickness="1"
-                        BorderBrush="#E0E0E0" CornerRadius="4">
-                  <StackPanel Spacing="4">
-                    <!-- 第一行：类型 | 地址 | DEC/HEX | 值类型 | 端序 | 删除 -->
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                      <ComboBox Width="90" Height="28"
-                                SelectedIndex="{Binding BindingType,
-                                  Converter={StaticResource EnumToIntConverter}}">
-                        <ComboBoxItem Content="{StaticResource lang.bindingCoil}" />
-                        <ComboBoxItem Content="{StaticResource lang.bindingDiscreteInput}" />
-                        <ComboBoxItem Content="{StaticResource lang.bindingHoldingRegister}" />
-                        <ComboBoxItem Content="{StaticResource lang.bindingInputRegister}" />
+              <DataTemplate x:DataType="vm:ModbusBindingItem">
+                <Border Classes="logArea" Padding="8" Margin="0,0,0,8">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <ComboBox HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding AreaTypes}" SelectedItem="{Binding AreaType, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ModbusAreaType">
+                            <TextBlock Text="{Binding Converter={x:Static infra:AreaTypeTextConverter.Instance}}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
                       </ComboBox>
-
-                      <TextBox Width="60" Height="28"
-                               Text="{Binding StartAddressString}" />
-                      <ComboBox Width="70" Height="28"
-                                SelectedIndex="{Binding StartAddressType}">
-                        <ComboBoxItem Content="DEC" />
-                        <ComboBoxItem Content="HEX" />
-                      </ComboBox>
-
-                      <!-- 寄存器类型 -->
-                      <ComboBox Width="80" Height="28"
-                                IsVisible="{Binding IsRegisterType}"
-                                SelectedIndex="{Binding ValueType,
-                                  Converter={StaticResource EnumToIntConverter}}">
-                        <ComboBoxItem Content="short" />
-                        <ComboBoxItem Content="ushort" />
-                        <ComboBoxItem Content="int" />
-                        <ComboBoxItem Content="uint" />
-                        <ComboBoxItem Content="long" />
-                        <ComboBoxItem Content="ulong" />
-                        <ComboBoxItem Content="float" />
-                        <ComboBoxItem Content="double" />
-                      </ComboBox>
-
-                      <!-- 线圈类型标识 -->
-                      <Border Width="75" Height="28"
-                              IsVisible="{Binding !IsRegisterType}">
-                        <TextBlock Text="bit" VerticalAlignment="Center"
-                                   HorizontalAlignment="Center" />
-                      </Border>
-
-                      <!-- 端序 -->
-                      <ComboBox Width="80" Height="28"
-                                IsVisible="{Binding IsRegisterType}"
-                                SelectedIndex="{Binding EndianMode,
-                                  Converter={StaticResource EnumToIntConverter}}">
-                        <ComboBoxItem Content="DCBA" />
-                        <ComboBoxItem Content="ABCD" />
-                        <ComboBoxItem Content="BADC" />
-                        <ComboBoxItem Content="CDAB" />
-                      </ComboBox>
-
-                      <Button Width="28" Height="28" Padding="4" Background="Transparent"
-                              Command="{Binding DeleteSelfCommand}">
-                        <Path Data="M6,19 C6,20.1 6.9,21 8,21 L16,21 C17.1,21 18,20.1 18,19 L18,7 L6,7 L6,19 Z M19,4 L15.5,4 L14.5,3 L9.5,3 L8.5,4 L5,4 L5,6 L19,6 L19,4 Z"
-                              Stretch="Uniform" Fill="Red" Width="16" Height="16" />
-                      </Button>
-                    </StackPanel>
-
-                    <!-- 第二行：值 | DEC/HEX | 读 | 写 -->
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                      <!-- 线圈 CheckBox -->
-                      <CheckBox IsVisible="{Binding !IsRegisterType}"
-                                IsChecked="{Binding CoilValue}"
-                                VerticalAlignment="Center" />
-                      <!-- 寄存器值 -->
-                      <TextBox Width="120" Height="28"
-                               IsVisible="{Binding IsRegisterType}"
-                               Text="{Binding DisplayValue}" />
-                      <ComboBox Width="70" Height="28"
-                                IsVisible="{Binding IsRegisterType}"
-                                SelectedIndex="{Binding DisplayMode}">
-                        <ComboBoxItem Content="DEC" />
-                        <ComboBoxItem Content="HEX" />
-                      </ComboBox>
-                      <Button Width="60" Height="28"
-                              Content="{StaticResource lang.btnRead}"
-                              Command="{Binding ReadCommand}" />
-                      <Button Width="60" Height="28"
-                              Content="{StaticResource lang.btnWrite}"
-                              Command="{Binding WriteCommand}" />
-                    </StackPanel>
+                      <Button Grid.Column="1" Content="{StaticResource lang.delete}"
+                              Command="{Binding $parent[ItemsControl].((vm:ModbusServerPageViewModel)DataContext).RemoveBindingCommand}"
+                              CommandParameter="{Binding}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <TextBox Width="84" Text="{Binding AddressString}" />
+                      <RadioButton Grid.Column="2" GroupName="bindAddr" Margin="6,0,4,0" Content="{StaticResource lang.dec}"
+                                   FontSize="12" IsChecked="{Binding AddressBase, Converter={StaticResource IntEquals}, ConverterParameter=0, Mode=TwoWay}" />
+                      <RadioButton Grid.Column="3" GroupName="bindAddr" Content="{StaticResource lang.hex}"
+                                   FontSize="12" IsChecked="{Binding AddressBase, Converter={StaticResource IntEquals}, ConverterParameter=1, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*">
+                      <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" Margin="0,0,4,0"
+                                ItemsSource="{Binding ValueTypeNames}" SelectedItem="{Binding ValueTypeName}" />
+                      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Margin="4,0,0,0"
+                                ItemsSource="{Binding EndianNames}" SelectedItem="{Binding EndianName}" />
+                    </Grid>
+                    <TextBox Text="{Binding PresetValue}" PlaceholderText="{StaticResource lang.bindingPreset}" />
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
+                      <Run Text="回显：" /><Run Text="{Binding DisplayValue}" />
+                    </TextBlock>
                   </StackPanel>
                 </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-        </ScrollViewer>
-      </Grid>
+        </StackPanel>
+      </ScrollViewer>
     </Border>
 
-    <GridSplitter Grid.Column="3" Width="4" Background="#1890FF"
-                  ResizeDirection="Columns" />
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,8">
+        <TextBlock Text="帧日志" FontSize="13" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextSecondaryBrush}" />
+        <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="{Binding SessionCount, StringFormat='会话数：{0}'}" />
+        <Button Grid.Column="3" Content="{StaticResource lang.clear}" Command="{Binding ClearLogsCommand}" />
+      </Grid>
 
-    <!-- ===== 右栏：日志 ===== -->
-    <Border Grid.Column="4" Margin="5" BorderThickness="1">
-      <Grid RowDefinitions="Auto,*">
-        <Grid Grid.Row="0" Margin="5">
-          <Button HorizontalAlignment="Right" Width="80" FontWeight="Bold"
-                  Content="{StaticResource lang.btnClear}"
-                  Command="{Binding CleanOutputCommand}" />
-        </Grid>
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto"
-                      bh:SmartScrollBehavior.IsEnabled="True">
-          <ItemsControl Classes="logNoSelect" ItemsSource="{Binding DsLogs}">
+      <Border Grid.Row="1" Classes="logArea">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Logs}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Grid Margin="0" ColumnDefinitions="Auto, 10, *">
-                  <SelectableTextBlock Grid.Column="0" VerticalAlignment="Top" HorizontalAlignment="Left"
-                                       FontSize="18" Foreground="CornflowerBlue"
-                                       Text="{Binding DateTimeString}" />
-                  <SelectableTextBlock Grid.Column="2" VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                                       TextWrapping="Wrap" FontSize="18"
-                                       Foreground="{Binding TextColor}"
-                                       Text="{Binding HexString}" />
+              <DataTemplate x:DataType="infra:FrameLog">
+                <Grid ColumnDefinitions="92,32,*" Margin="0,1">
+                  <SelectableTextBlock Grid.Column="0" Classes="logTime" Text="{Binding TimeString}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Direction}" FontFamily="{DynamicResource FontMono}"
+                             FontSize="12" FontWeight="Bold"
+                             Foreground="{DynamicResource SentBrush}" IsVisible="{Binding IsSent}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Direction}" FontFamily="{DynamicResource FontMono}"
+                             FontSize="12" FontWeight="Bold"
+                             Foreground="{DynamicResource RecvBrush}" IsVisible="{Binding !IsSent}" />
+                  <SelectableTextBlock Grid.Column="2" Classes="logLine" Text="{Binding HexString}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
-      </Grid>
-    </Border>
+      </Border>
+    </Grid>
   </Grid>
 </UserControl>

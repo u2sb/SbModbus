@@ -1,0 +1,110 @@
+using System.Globalization;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
+using SbModbus.Tool.ViewModels.Pages;
+
+namespace SbModbus.Tool.Infrastructure;
+
+/// <summary>连接状态到文本：true = 已连接，false = 未连接。</summary>
+public class BoolTextConverter : IValueConverter
+{
+  public static readonly BoolTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value is true ? "已连接" : "未连接";
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>连接/协议枚举到中文标签。</summary>
+public class LinkTypeTextConverter : IValueConverter
+{
+  public static readonly LinkTypeTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value switch
+    {
+      SerialLinkType.SerialPort => "串口",
+      SerialLinkType.TcpClient => "TCP 客户端",
+      SerialLinkType.TcpServer => "TCP 服务端",
+      SerialLinkType.UdpClient => "UDP 客户端",
+      SerialLinkType.UdpServer => "UDP 服务端",
+      ModbusClientLinkType.RtuSerial => "Modbus RTU（串口）",
+      ModbusClientLinkType.RtuOverTcp => "RTU over TCP",
+      ModbusClientLinkType.RtuOverUdp => "RTU over UDP",
+      ModbusClientLinkType.Tcp => "Modbus TCP",
+      _ => value?.ToString()
+    };
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>服务端数据区/协议枚举到中文标签。</summary>
+public class AreaTypeTextConverter : IValueConverter
+{
+  public static readonly AreaTypeTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value switch
+    {
+      ModbusAreaType.Coil => "线圈",
+      ModbusAreaType.DiscreteInput => "离散输入",
+      ModbusAreaType.HoldingRegister => "保持寄存器",
+      ModbusAreaType.InputRegister => "输入寄存器",
+      _ => value?.ToString()
+    };
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>枚举与字符串参数的互转（RadioButton/ComboBox 绑定用）：Convert 判断 value.ToString()==参数；ConvertBack 把参数解析回枚举。</summary>
+public class EnumMatchConverter : IValueConverter
+{
+  public static readonly EnumMatchConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value is null
+      ? false
+      : string.Equals(value.ToString(), parameter?.ToString(), StringComparison.Ordinal);
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value is true && targetType.IsEnum
+      ? Enum.Parse(targetType, parameter?.ToString()!)
+      : BindingOperations.DoNothing;
+}
+
+/// <summary>枚举到整数（ComboBox SelectedIndex 绑定）。</summary>
+public class EnumToIntConverter : IValueConverter
+{
+  public static readonly EnumToIntConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value is Enum e ? System.Convert.ToInt32(e) : 0;
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    targetType.IsEnum && value is int i
+      ? Enum.ToObject(targetType, i)
+      : BindingOperations.DoNothing;
+}
+
+/// <summary>整数相等判断（SelectedIndex 与参数相等时为 true），双向。</summary>
+public class IntEqualsConverter : IValueConverter
+{
+  public static readonly IntEqualsConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value is int i && int.TryParse(parameter?.ToString(), out var p) && i == p;
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+  {
+    if (value is true && int.TryParse(parameter?.ToString(), out var p))
+    {
+      return p;
+    }
+
+    return BindingOperations.DoNothing;
+  }
+}

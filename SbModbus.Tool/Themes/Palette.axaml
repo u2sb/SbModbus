@@ -1,0 +1,71 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 调色板：亮暗两套，供 Controls.axaml 与页面引用 -->
+
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="AccentColor">#2563EB</Color>
+      <Color x:Key="RootColor">#F3F4F6</Color>
+      <Color x:Key="CardColor">#FFFFFF</Color>
+      <Color x:Key="CardHoverColor">#F9FAFB</Color>
+      <Color x:Key="InputColor">#FFFFFF</Color>
+      <Color x:Key="NavColor">#ECECF1</Color>
+      <Color x:Key="StrokeColor">#D1D5DB</Color>
+      <Color x:Key="StrokeStrongColor">#9CA3AF</Color>
+      <Color x:Key="TextPrimaryColor">#111827</Color>
+      <Color x:Key="TextSecondaryColor">#6B7280</Color>
+      <Color x:Key="TextDisabledColor">#9CA3AF</Color>
+      <Color x:Key="SuccessColor">#16A34A</Color>
+      <Color x:Key="DangerColor">#DC2626</Color>
+      <Color x:Key="DangerHoverColor">#B91C1C</Color>
+      <Color x:Key="WarningColor">#D97706</Color>
+      <Color x:Key="SentColor">#2563EB</Color>
+      <Color x:Key="RecvColor">#059669</Color>
+      <Color x:Key="ShadowColor">#14000000</Color>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="AccentColor">#3B82F6</Color>
+      <Color x:Key="RootColor">#0F1115</Color>
+      <Color x:Key="CardColor">#171A21</Color>
+      <Color x:Key="CardHoverColor">#1D212B</Color>
+      <Color x:Key="InputColor">#10131A</Color>
+      <Color x:Key="NavColor">#12141A</Color>
+      <Color x:Key="StrokeColor">#2A2F3A</Color>
+      <Color x:Key="StrokeStrongColor">#3D4450</Color>
+      <Color x:Key="TextPrimaryColor">#E5E7EB</Color>
+      <Color x:Key="TextSecondaryColor">#9CA3AF</Color>
+      <Color x:Key="TextDisabledColor">#6B7280</Color>
+      <Color x:Key="SuccessColor">#22C55E</Color>
+      <Color x:Key="DangerColor">#EF4444</Color>
+      <Color x:Key="DangerHoverColor">#DC2626</Color>
+      <Color x:Key="WarningColor">#F59E0B</Color>
+      <Color x:Key="SentColor">#60A5FA</Color>
+      <Color x:Key="RecvColor">#34D399</Color>
+      <Color x:Key="ShadowColor">#40000000</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- 语义画刷（跟随主题） -->
+  <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource AccentColor}" Opacity="0.85" />
+  <SolidColorBrush x:Key="RootBrush" Color="{DynamicResource RootColor}" />
+  <SolidColorBrush x:Key="CardBrush" Color="{DynamicResource CardColor}" />
+  <SolidColorBrush x:Key="CardHoverBrush" Color="{DynamicResource CardHoverColor}" />
+  <SolidColorBrush x:Key="InputBrush" Color="{DynamicResource InputColor}" />
+  <SolidColorBrush x:Key="NavBrush" Color="{DynamicResource NavColor}" />
+  <SolidColorBrush x:Key="StrokeBrush" Color="{DynamicResource StrokeColor}" />
+  <SolidColorBrush x:Key="StrokeStrongBrush" Color="{DynamicResource StrokeStrongColor}" />
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource TextPrimaryColor}" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="{DynamicResource TextSecondaryColor}" />
+  <SolidColorBrush x:Key="TextDisabledBrush" Color="{DynamicResource TextDisabledColor}" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}" />
+  <SolidColorBrush x:Key="DangerBrush" Color="{DynamicResource DangerColor}" />
+  <SolidColorBrush x:Key="DangerHoverBrush" Color="{DynamicResource DangerHoverColor}" />
+  <SolidColorBrush x:Key="WarningBrush" Color="{DynamicResource WarningColor}" />
+  <SolidColorBrush x:Key="SentBrush" Color="{DynamicResource SentColor}" />
+  <SolidColorBrush x:Key="RecvBrush" Color="{DynamicResource RecvColor}" />
+
+  <!-- 字体：帧数据显示用等宽字体（内嵌更纱黑体） -->
+  <FontFamily x:Key="FontMono">avares://SbModbus.Tool/Assets/Fonts/SarasaMonoSC-Regular.ttf#Sarasa Mono SC</FontFamily>
+</ResourceDictionary>

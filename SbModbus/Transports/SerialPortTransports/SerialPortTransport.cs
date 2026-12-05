@@ -371,6 +371,33 @@ public class SerialPortTransport : ConnectedTransportBase, ITransport
   /// </summary>
   public Handshake Handshake { get; set; } = Handshake.None;
 
+  /// <summary>
+  ///   DTR（数据终端就绪）信号。连接前设置时在打开端口后生效。
+  /// </summary>
+  public bool DtrEnable
+  {
+    get => _io.DtrEnable;
+    set => _io.DtrEnable = value;
+  }
+
+  /// <summary>
+  ///   RTS（请求发送）信号。连接前设置时在打开端口后生效。
+  /// </summary>
+  public bool RtsEnable
+  {
+    get => _io.RtsEnable;
+    set => _io.RtsEnable = value;
+  }
+
+  /// <summary>
+  ///   Break（中断）信号状态。连接前设置时在打开端口后生效。
+  /// </summary>
+  public bool BreakState
+  {
+    get => _io.BreakState;
+    set => _io.BreakState = value;
+  }
+
   /// <inheritdoc />
   /// <remarks>&lt;= 0 视为无限（-1），与 <see cref="System.IO.Ports.SerialPort" /> 语义对齐。</remarks>
   public override int ReadTimeout
