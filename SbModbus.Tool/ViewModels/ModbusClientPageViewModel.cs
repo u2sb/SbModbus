@@ -12,8 +12,8 @@ using SbModbus.Tool.Infrastructure;
 
 namespace SbModbus.Tool.ViewModels;
 
-/// <summary>Modbus 客户端页模式：RTU 主站 / TCP 主站。</summary>
-public enum ModbusClientMode
+/// <summary>Modbus 帧类型：RTU / TCP。</summary>
+public enum ModbusFraming
 {
   Rtu,
   Tcp
@@ -33,19 +33,17 @@ public enum ModbusValueType
   Double
 }
 
-/// <summary>Modbus 客户端页：基于主站通道的读写调试，内嵌「编程」模块。</summary>
+/// <summary>Modbus 客户端页：基于主站通道的读写调试，内嵌「编程」模块；RTU / TCP 帧类型页内切换。</summary>
 public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 {
   private readonly ChannelManager _channels;
   private readonly AppSettings _settings;
-  private readonly ChannelProtocol _protocol;
   private CancellationTokenSource? _pollCts;
 
-  public ModbusClientPageViewModel(ChannelManager channels, AppSettings settings, ChannelProtocol protocol)
+  public ModbusClientPageViewModel(ChannelManager channels, AppSettings settings)
   {
     _channels = channels;
     _settings = settings;
-    _protocol = protocol;
     _channels.Changed += OnChannelsChanged;
     FrameBus.Instance.FrameArrived += OnFrameArrived;
     RebuildChannels();
@@ -54,14 +52,24 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     LoadSettings();
   }
 
-  /// <summary>页签对应的协议身份。</summary>
-  public ChannelProtocol Protocol => _protocol;
+  /// <summary>帧类型（RTU / TCP），页面内切换。</summary>
+  [ObservableProperty]
+  public partial ModbusFraming Framing { get; set; } = ModbusFraming.Tcp;
 
-  /// <summary>可选通道（本页协议身份的主站通道）。</summary>
+  /// <summary>帧类型选项。</summary>
+  public ModbusFraming[] Framings { get; } = [.. Enum.GetValues<ModbusFraming>()];
+
+  /// <summary>可选通道（客户端型端点；RTU 另含串口/管道/UDS）。</summary>
   public ObservableCollection<ChannelProfile> Channels { get; } = [];
 
   [ObservableProperty]
   public partial ChannelProfile? SelectedChannel { get; set; }
+
+  partial void OnFramingChanged(ModbusFraming value) => RebuildChannels();
+
+  /// <summary>打开通道时使用的协议身份。</summary>
+  private ChannelProtocol OpenProtocol =>
+    Framing == ModbusFraming.Tcp ? ChannelProtocol.ModbusTcpMaster : ChannelProtocol.ModbusRtuMaster;
 
   [ObservableProperty]
   public partial bool IsOpen { get; set; }
@@ -100,9 +108,18 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   private void RebuildChannels()
   {
     Channels.Clear();
-    foreach (var profile in _channels.Profiles.Where(p => p.Protocol == _protocol))
+    foreach (var profile in _channels.Profiles.Where(p =>
+               Framing == ModbusFraming.Tcp
+                 ? p.Endpoint is EndpointKind.TcpClient or EndpointKind.UdpClient
+                 : p.Endpoint is EndpointKind.Serial or EndpointKind.TcpClient or EndpointKind.UdpClient
+                   or EndpointKind.NamedPipeClient or EndpointKind.UdsClient))
     {
       Channels.Add(profile);
+    }
+
+    if (SelectedChannel is not null && !Channels.Contains(SelectedChannel))
+    {
+      SelectedChannel = Channels.FirstOrDefault();
     }
   }
 
@@ -133,7 +150,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
       return;
     }
 
-    await _channels.OpenAsync(SelectedChannel);
+    await _channels.OpenAsync(SelectedChannel, OpenProtocol);
     RefreshState();
   }
 

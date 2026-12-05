@@ -17,6 +17,23 @@ public class BoolTextConverter : IValueConverter
     throw new NotSupportedException();
 }
 
+/// <summary>Modbus 帧类型到中文标签。</summary>
+public class ModbusFramingTextConverter : IValueConverter
+{
+  public static readonly ModbusFramingTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value switch
+    {
+      ModbusFraming.Rtu => "Modbus RTU",
+      ModbusFraming.Tcp => "Modbus TCP",
+      _ => value?.ToString()
+    };
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
 /// <summary>连接/协议枚举到中文标签。</summary>
 public class LinkTypeTextConverter : IValueConverter
 {

@@ -26,11 +26,8 @@
             <DataTemplate x:DataType="infra:ChannelProfile">
               <StackPanel Spacing="2" Margin="0,4">
                 <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" />
-                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
-                  <Run Text="{Binding Endpoint, Converter={x:Static infra:EndpointTextConverter.Instance}}" />
-                  <Run Text=" · " />
-                  <Run Text="{Binding Protocol, Converter={x:Static infra:ProtocolTextConverter.Instance}}" />
-                </TextBlock>
+                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                           Text="{Binding Endpoint, Converter={x:Static infra:EndpointTextConverter.Instance}}" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -72,19 +69,6 @@
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="infra:EndpointKind">
                   <TextBlock Text="{Binding Converter={x:Static infra:EndpointTextConverter.Instance}}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-          </Grid>
-
-          <Grid Classes="field" ColumnDefinitions="96,*">
-            <TextBlock Text="协议" />
-            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Protocols}"
-                      SelectedItem="{Binding SelectedProfile.Protocol, Mode=TwoWay}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="infra:ChannelProtocol">
-                  <TextBlock Text="{Binding Converter={x:Static infra:ProtocolTextConverter.Instance}}" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>

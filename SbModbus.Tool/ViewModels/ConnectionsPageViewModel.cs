@@ -40,8 +40,6 @@ public partial class ConnectionsPageViewModel : ObservableObject, IDisposable
 
   public EndpointKind[] Endpoints { get; } = [.. Enum.GetValues<EndpointKind>()];
 
-  public ChannelProtocol[] Protocols { get; } = [.. Enum.GetValues<ChannelProtocol>()];
-
   public ObservableCollection<string> SerialPortNames { get; } = [];
 
   public void Dispose()

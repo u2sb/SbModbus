@@ -16,17 +16,27 @@
 
     <!-- 通道工具条 -->
     <Border Grid.Row="0" Classes="card" Padding="10,8">
-      <Grid ColumnDefinitions="Auto,260,Auto,8,Auto,*,Auto">
-        <TextBlock Text="通道" VerticalAlignment="Center" Margin="0,0,8,0"
+      <Grid ColumnDefinitions="Auto,Auto,8,Auto,260,Auto,8,Auto,Auto,*,Auto,Auto">
+        <TextBlock Text="帧类型" VerticalAlignment="Center" Margin="0,0,8,0"
                    Foreground="{DynamicResource TextSecondaryBrush}" />
-        <ComboBox Grid.Column="1" ItemsSource="{Binding Channels}"
+        <ComboBox Grid.Column="1" Width="130" ItemsSource="{Binding Framings}"
+                  SelectedItem="{Binding Framing, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ModbusFraming">
+              <TextBlock Text="{Binding Converter={x:Static infra:ModbusFramingTextConverter.Instance}}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Column="3" Text="通道" VerticalAlignment="Center" Margin="0,0,8,0"
+                   Foreground="{DynamicResource TextSecondaryBrush}" />
+        <ComboBox Grid.Column="4" ItemsSource="{Binding Channels}"
                   SelectedItem="{Binding SelectedChannel, Mode=TwoWay}"
                   DisplayMemberBinding="{Binding Name}" />
-        <Button Grid.Column="2" Classes="primary" Content="打开" Command="{Binding OpenCommand}" Margin="12,0,0,0" />
-        <Button Grid.Column="4" Classes="danger" Content="关闭" Command="{Binding CloseCommand}" />
-        <TextBlock Grid.Column="5" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="13"
+        <Button Grid.Column="5" Classes="primary" Content="打开" Command="{Binding OpenCommand}" Margin="12,0,0,0" />
+        <Button Grid.Column="7" Classes="danger" Content="关闭" Command="{Binding CloseCommand}" />
+        <TextBlock Grid.Column="9" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="13"
                    Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding StatusText}" />
-        <TextBlock Grid.Column="6" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="12"
+        <TextBlock Grid.Column="10" VerticalAlignment="Center" Margin="16,0,0,0" FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    IsVisible="{Binding IsPolling}" Text="轮询中" />
       </Grid>

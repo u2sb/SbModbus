@@ -25,7 +25,7 @@ public enum EndpointKind
   UdsClient
 }
 
-/// <summary>通道协议身份。</summary>
+/// <summary>通道协议身份：打开通道时指定的解码方式（连接与解码解耦，不属于通道配置）。</summary>
 public enum ChannelProtocol
 {
   Raw,
@@ -42,8 +42,6 @@ public partial class ChannelProfile : ObservableObject
   [ObservableProperty]
   public partial string Name { get; set; } = "新通道";
 
-  [ObservableProperty]
-  public partial ChannelProtocol Protocol { get; set; } = ChannelProtocol.Raw;
 
   [ObservableProperty]
   public partial EndpointKind Endpoint { get; set; } = EndpointKind.Serial;
@@ -131,9 +129,6 @@ public partial class ChannelProfile : ObservableObject
   public bool IsNetworkServerEndpoint =>
     Endpoint is EndpointKind.TcpServer or EndpointKind.UdpServer;
 
-  /// <summary>是否为 Modbus 主站协议。</summary>
-  [JsonIgnore]
-  public bool IsModbusMaster => Protocol is ChannelProtocol.ModbusRtuMaster or ChannelProtocol.ModbusTcpMaster;
 
   partial void OnEndpointChanged(EndpointKind value)
   {
@@ -144,14 +139,6 @@ public partial class ChannelProfile : ObservableObject
     OnPropertyChanged(nameof(IsUdsEndpoint));
     OnPropertyChanged(nameof(IsNetworkClientEndpoint));
     OnPropertyChanged(nameof(IsNetworkServerEndpoint));
-    if (IsServerEndpoint)
-    {
-      Protocol = ChannelProtocol.RawServer;
-    }
-    else if (Protocol == ChannelProtocol.RawServer)
-    {
-      Protocol = ChannelProtocol.Raw;
-    }
   }
 
   /// <summary>创建运行时。</summary>
@@ -175,6 +162,7 @@ public sealed class ChannelRuntime : IDisposable
   private readonly ChannelProfile _profile;
 
   private ITransport? _transport;
+  private ChannelProtocol _protocol = ChannelProtocol.Raw;
   private IModbusTransportServer? _server;
   private IModbusClient? _modbusClient;
   private readonly List<ITransport> _sessions = [];
@@ -200,8 +188,8 @@ public sealed class ChannelRuntime : IDisposable
   /// <summary>状态变化事件。</summary>
   public event Action? StateChanged;
 
-  /// <summary>打开通道。</summary>
-  public async Task<bool> OpenAsync()
+  /// <summary>打开通道；Modbus 主站协议由打开方指定（连接与解码解耦）。</summary>
+  public async Task<bool> OpenAsync(ChannelProtocol protocol = ChannelProtocol.Raw)
   {
     if (IsOpen)
     {
@@ -209,6 +197,7 @@ public sealed class ChannelRuntime : IDisposable
     }
 
     LastError = null;
+    _protocol = protocol;
 
     try
     {
@@ -294,15 +283,15 @@ public sealed class ChannelRuntime : IDisposable
       }
     }
 
-    // Modbus 主站：在已打开的传输上创建客户端
-    if (_profile.IsModbusMaster)
+    // Modbus 主站：在已打开的传输上创建客户端（协议由打开方指定）
+    if (_protocol is ChannelProtocol.ModbusRtuMaster or ChannelProtocol.ModbusTcpMaster)
     {
       if (_transport is null)
       {
         throw new InvalidOperationException("Modbus 主站需要客户端端点。");
       }
 
-      _modbusClient = _profile.Protocol == ChannelProtocol.ModbusTcpMaster
+      _modbusClient = _protocol == ChannelProtocol.ModbusTcpMaster
         ? new ModbusTcpClient(_transport)
         : new ModbusRtuClient(_transport);
 
@@ -639,15 +628,13 @@ public sealed class ChannelManager
       settings.Channels.Add(new ChannelProfile { Name = "串口通道", Endpoint = EndpointKind.Serial });
       settings.Channels.Add(new ChannelProfile
       {
-        Name = "Modbus RTU",
-        Endpoint = EndpointKind.Serial,
-        Protocol = ChannelProtocol.ModbusRtuMaster
+        Name = "Modbus RTU 串口",
+        Endpoint = EndpointKind.Serial
       });
       settings.Channels.Add(new ChannelProfile
       {
         Name = "Modbus TCP",
-        Endpoint = EndpointKind.TcpClient,
-        Protocol = ChannelProtocol.ModbusTcpMaster
+        Endpoint = EndpointKind.TcpClient
       });
     }
 
@@ -708,11 +695,11 @@ public sealed class ChannelManager
     return runtime;
   }
 
-  /// <summary>打开通道。</summary>
-  public async Task<bool> OpenAsync(ChannelProfile profile)
+  /// <summary>打开通道（Modbus 页传入主站协议，其余为 Raw）。</summary>
+  public async Task<bool> OpenAsync(ChannelProfile profile, ChannelProtocol protocol = ChannelProtocol.Raw)
   {
     var runtime = GetRuntime(profile);
-    var ok = await runtime.OpenAsync();
+    var ok = await runtime.OpenAsync(protocol);
     NotifyChanged();
     return ok;
   }

@@ -14,8 +14,7 @@ public enum PageKey
 {
   Connections,
   Serial,
-  ModbusRtu,
-  ModbusTcp,
+  Modbus,
   ModbusServer,
   Frames
 }
@@ -34,7 +33,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     CurrentTheme = _settings.Theme;
     ApplyTheme(CurrentTheme);
 
-    // 开发/调试时可指定启动页：SBMODBUS_START_PAGE=Connections|Serial|ModbusRtu|ModbusTcp|ModbusServer|Frames
+    // 开发/调试时可指定启动页：SBMODBUS_START_PAGE=Connections|Serial|Modbus|ModbusServer|Frames
     var startPage = Enum.TryParse<PageKey>(Environment.GetEnvironmentVariable("SBMODBUS_START_PAGE"), true, out var key)
       ? key
       : PageKey.Connections;
@@ -69,8 +68,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
       page = key switch
       {
         PageKey.Connections => App.Services.GetRequiredService<ConnectionsPageViewModel>(),
-        PageKey.ModbusRtu => App.Services.GetRequiredService<ModbusRtuPageViewModel>(),
-        PageKey.ModbusTcp => App.Services.GetRequiredService<ModbusTcpPageViewModel>(),
+        PageKey.Modbus => App.Services.GetRequiredService<ModbusClientPageViewModel>(),
         PageKey.ModbusServer => App.Services.GetRequiredService<ModbusServerPageViewModel>(),
         PageKey.Frames => App.Services.GetRequiredService<FramesPageViewModel>(),
         _ => App.Services.GetRequiredService<SerialAssistantPageViewModel>()
@@ -134,23 +132,5 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     _channels.CloseAll();
     _pages.Clear();
-  }
-}
-
-/// <summary>Modbus RTU 客户端页（通道过滤为 RTU 主站）。</summary>
-public sealed class ModbusRtuPageViewModel : ModbusClientPageViewModel
-{
-  public ModbusRtuPageViewModel(ChannelManager channels, AppSettings settings)
-    : base(channels, settings, ChannelProtocol.ModbusRtuMaster)
-  {
-  }
-}
-
-/// <summary>Modbus TCP 客户端页（通道过滤为 TCP 主站）。</summary>
-public sealed class ModbusTcpPageViewModel : ModbusClientPageViewModel
-{
-  public ModbusTcpPageViewModel(ChannelManager channels, AppSettings settings)
-    : base(channels, settings, ChannelProtocol.ModbusTcpMaster)
-  {
   }
 }

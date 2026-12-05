@@ -79,7 +79,7 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
   private void RebuildChannels()
   {
     Channels.Clear();
-    foreach (var profile in _channels.Profiles.Where(p => !p.IsModbusMaster))
+    foreach (var profile in _channels.Profiles.Where(p => !p.IsServerEndpoint))
     {
       Channels.Add(profile);
     }

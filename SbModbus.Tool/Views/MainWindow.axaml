@@ -28,10 +28,8 @@
                        IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=Connections, Mode=TwoWay}" />
           <RadioButton GroupName="nav" Classes="navItem" Content="串口助手"
                        IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=Serial, Mode=TwoWay}" />
-          <RadioButton GroupName="nav" Classes="navItem" Content="Modbus RTU"
-                       IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=ModbusRtu, Mode=TwoWay}" />
-          <RadioButton GroupName="nav" Classes="navItem" Content="Modbus TCP"
-                       IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=ModbusTcp, Mode=TwoWay}" />
+          <RadioButton GroupName="nav" Classes="navItem" Content="Modbus"
+                       IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=Modbus, Mode=TwoWay}" />
           <RadioButton GroupName="nav" Classes="navItem" Content="Modbus 服务端"
                        IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=ModbusServer, Mode=TwoWay}" />
           <RadioButton GroupName="nav" Classes="navItem" Content="报文监视"
