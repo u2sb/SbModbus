@@ -22,9 +22,7 @@ $ErrorActionPreference = 'Stop'
 
 # Projects to pack (NuGet)
 $projects = @(
-    "SbModbus\SbModbus.csproj",
-    "SbModbus.SerialPortStream\SbModbus.SerialPortStream.csproj",
-    "SbModbus.TcpStream\SbModbus.TcpStream.csproj"
+    "SbModbus\SbModbus.csproj"
 )
 
 # Tools to publish (self-contained single-file win-x64)
