@@ -23,5 +23,11 @@ internal static class SyncTestExtensions
   public static bool Reconnect(this ITransport transport) =>
     transport.ReconnectAsync().AsTask().GetAwaiter().GetResult();
 
-  // IModbusTransportServer / IBestbusTransportServer 的同步包装随 P4 移植补回。
+  /// <summary>同步启动服务端（转发 StartAsync）。</summary>
+  public static void Start(this IModbusTransportServer server) =>
+    server.StartAsync().AsTask().GetAwaiter().GetResult();
+
+  /// <summary>同步停止服务端（转发 StopAsync）。</summary>
+  public static void Stop(this IModbusTransportServer server) =>
+    server.StopAsync().AsTask().GetAwaiter().GetResult();
 }
