@@ -1,0 +1,205 @@
+using SbModbus.Transports.Utils;
+using SbModbus.Transports.NetCore;
+using SbModbus.Transports.NetCore.Events;
+using CommunityToolkit.Diagnostics;
+
+using SbModbus.Compatibility;
+
+namespace SbModbus.Transports.NetTransports;
+
+/// <summary>Unix Domain Socket 客户端传输（同机跨进程字节流）。</summary>
+/// <remarks>
+///   用法与 <see cref="TcpClientTransport" /> 一致：配置 <see cref="SocketPath" /> 后依次调用 <see cref="Init" /> 与
+///   <see cref="BaseTransport.ConnectAsync" />；路径长度受平台限制（Linux 约 108 字节），超长时连接失败并记录日志。
+///   NoDelay / KeepAlive 不适用于 UDS。
+/// </remarks>
+public class UdsClientTransport : BaseTransport, ITransport
+{
+  private BestUdsClient? _client;
+
+  /// <summary>创建 UDS 客户端传输（真实套接字）。</summary>
+  public UdsClientTransport()
+  {
+  }
+
+  /// <summary>UDS 套接字文件路径（<see cref="Init" /> 前设置）。</summary>
+  public string SocketPath { get; set; } = "";
+
+  /// <summary>客户端配置；须在 <see cref="Init" /> 前设置。</summary>
+  public TcpClientTransportOptions? Options { get; set; }
+
+  /// <inheritdoc />
+  public override bool IsConnected => _client?.IsConnected ?? false;
+
+  /// <inheritdoc />
+  public override void Init()
+  {
+    ThrowIfConnectionBusy(nameof(Init));
+
+    if (_client is not null)
+    {
+      Unsubscribe();
+      _client.Dispose();
+      _client = null;
+    }
+
+    if (string.IsNullOrWhiteSpace(SocketPath))
+    {
+      return;
+    }
+
+    var options = Options;
+    options?.Validate();
+
+    if (options is not null)
+    {
+      ReceiveCapacity = options.ReceiveCapacity;
+    }
+
+    var clientOptions = new TcpClientOptions
+    {
+      BufferSize = options?.BufferSize ?? 8192,
+      ConnectTimeoutMs = options?.ConnectTimeoutMs ?? 3000,
+      IdleTimeoutMs = options?.IdleTimeoutMs ?? 0,
+      WriteTimeoutMs = options?.WriteTimeoutMs ?? WriteTimeout,
+      NoDelay = false,
+      KeepAlive = false
+    };
+
+    _client = new BestUdsClient(SocketPath, clientOptions, ReceiveSink);
+    _client.OnStateChanged += OnClientStateChanged;
+
+    SbLogger.Logger?.ZLogInformation($"UdsClient [{Name} {GetTransportInfo()}] initialized: {SocketPath}");
+  }
+
+  /// <inheritdoc />
+  public override string GetTransportInfo() => $"UDS:{SocketPath}";
+
+  /// <inheritdoc />
+  public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default)
+  {
+    var client = _client;
+    Guard.IsNotNull(client);
+
+    await client.SendAsync(buffer, ct).ConfigureAwait(false);
+    DataSent(this, buffer);
+  }
+
+  /// <summary>连接网络客户端；失败返回 <see langword="false" />（原因已记录日志）。</summary>
+  /// <param name="ct">取消令牌。</param>
+  protected override async ValueTask<bool> ConnectCoreAsync(CancellationToken ct)
+  {
+    ct.ThrowIfCancellationRequested();
+    var client = _client;
+    Guard.IsNotNull(client);
+
+    if (IsConnected)
+    {
+      return true;
+    }
+
+    ClearBuffer();
+
+    try
+    {
+      await client.ConnectAsync(ct).ConfigureAwait(false);
+    }
+    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+    {
+      throw;
+    }
+    catch (Exception e)
+    {
+      SbLogger.Logger?.ZLogError($"UdsClient [{Name} {GetTransportInfo()}] failed to connect", e);
+      return false;
+    }
+
+    return IsConnected;
+  }
+
+  /// <inheritdoc />
+  protected override async ValueTask DisconnectCoreAsync(CancellationToken ct)
+  {
+    ct.ThrowIfCancellationRequested();
+    var client = _client;
+    if (client is null || !IsConnected)
+    {
+      return;
+    }
+
+    SbLogger.Logger?.ZLogDebug($"UdsClient [{Name} {GetTransportInfo()}] disconnecting");
+    await client.DisconnectAsync().ConfigureAwait(false);
+  }
+
+  /// <inheritdoc />
+  protected override async ValueTask<bool> ReconnectCoreAsync(CancellationToken ct)
+  {
+    ct.ThrowIfCancellationRequested();
+    var client = _client;
+    if (client is null)
+    {
+      return false;
+    }
+
+    try
+    {
+      await client.ReconnectAsync(ct).ConfigureAwait(false);
+    }
+    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+    {
+      throw;
+    }
+    catch (Exception e)
+    {
+      SbLogger.Logger?.ZLogError($"UdsClient [{Name} {GetTransportInfo()}] failed to reconnect", e);
+      return false;
+    }
+
+    return IsConnected;
+  }
+
+  private void OnClientStateChanged(object? sender, ConnectionStateChangedEventArgs e)
+  {
+    switch (e.NewState)
+    {
+      case ConnectionState.Connected:
+        ConnectStateChanged(this, true);
+        break;
+      case ConnectionState.Disconnected:
+        ConnectStateChanged(this, false);
+        break;
+      case ConnectionState.Connecting:
+        SetState(TransportState.Connecting);
+        break;
+      case ConnectionState.Disconnecting:
+        SetState(TransportState.Disconnecting);
+        break;
+    }
+  }
+
+  private void Unsubscribe()
+  {
+    if (_client is null)
+    {
+      return;
+    }
+
+    _client.OnStateChanged -= OnClientStateChanged;
+  }
+
+  /// <inheritdoc />
+  protected override void OnDispose()
+  {
+    Unsubscribe();
+    _client?.Dispose();
+  }
+
+  /// <inheritdoc />
+  protected override async ValueTask OnDisposedAsync()
+  {
+    if (_client is not null)
+    {
+      await _client.DisposeAsync().ConfigureAwait(false);
+    }
+  }
+}

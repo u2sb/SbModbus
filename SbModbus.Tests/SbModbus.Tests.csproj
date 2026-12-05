@@ -24,7 +24,29 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SbModbus\SbModbus.csproj" />
-    <ProjectReference Include="..\SbModbus.TcpStream\SbModbus.TcpStream.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="Backport.System.Threading.Lock" Version="3.1.8">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+    <Using Alias="Lock" Include="Backport.System.Threading.Lock" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Using Alias="Lock" Include="System.Threading.Lock" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 本机/沙箱环境 testhost 对父进程 EnableRaisingEvents 被拒（Win32Exception 5，测试程序集未加载即崩），
+    故写入 runtimeconfig.json 关闭 testhost 的父进程监视。 -->
+    <RuntimeHostConfigurationOption Include="MSTest.EnableParentProcessQuery" Value="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="xunit.runner.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
