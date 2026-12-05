@@ -36,8 +36,8 @@
     <DataTemplate DataType="vm:FramesPageViewModel">
       <views:FramesPage />
     </DataTemplate>
-    <DataTemplate DataType="vm:ModbusProgramPageViewModel">
-      <views:ModbusProgramPage />
+    <DataTemplate DataType="vm:ProgramModuleViewModel">
+      <views:ModbusProgramModuleView />
     </DataTemplate>
   </Application.DataTemplates>
 

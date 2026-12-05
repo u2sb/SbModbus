@@ -1,71 +1,76 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- 调色板：扁平工业风，亮暗两套。直角、无渐变、无阴影 -->
+  <!-- 调色板：钢蓝工业色系，同一冷色相贯穿底色/面板/输入；强调色仅用于选中与主操作 -->
 
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
-      <Color x:Key="AccentColor">#C77800</Color>
-      <Color x:Key="AccentTextColor">#FFFFFF</Color>
-      <Color x:Key="RootColor">#D8DBDF</Color>
-      <Color x:Key="CardColor">#F2F3F4</Color>
-      <Color x:Key="CardHoverColor">#E8EAEC</Color>
-      <Color x:Key="InputColor">#FFFFFF</Color>
-      <Color x:Key="NavColor">#E8EAEC</Color>
-      <Color x:Key="Panel2Color">#E8EAEC</Color>
-      <Color x:Key="StrokeColor">#9AA0A6</Color>
-      <Color x:Key="StrokeStrongColor">#8A9098</Color>
-      <Color x:Key="TextPrimaryColor">#16181B</Color>
-      <Color x:Key="TextSecondaryColor">#4F555C</Color>
-      <Color x:Key="TextDisabledColor">#8A9098</Color>
-      <Color x:Key="SuccessColor">#15803D</Color>
-      <Color x:Key="DangerColor">#B91C1C</Color>
-      <Color x:Key="DangerHoverColor">#991B1B</Color>
+      <Color x:Key="RootColor">#CDD3DA</Color>
+      <Color x:Key="NavColor">#B9C0C8</Color>
+      <Color x:Key="CardColor">#E9EDF1</Color>
+      <Color x:Key="CardHoverColor">#DDE3E9</Color>
+      <Color x:Key="Panel2Color">#D9DEE4</Color>
+      <Color x:Key="InputColor">#FBFCFD</Color>
+      <Color x:Key="StrokeColor">#9EA6B0</Color>
+      <Color x:Key="StrokeStrongColor">#767F8A</Color>
+      <Color x:Key="TextPrimaryColor">#1F242A</Color>
+      <Color x:Key="TextSecondaryColor">#5B636D</Color>
+      <Color x:Key="TextDisabledColor">#98A0A9</Color>
+      <Color x:Key="AccentColor">#2F67A4</Color>
+      <Color x:Key="AccentHoverColor">#3B78B8</Color>
+      <Color x:Key="AccentTextBrushColor">#FFFFFF</Color>
+      <Color x:Key="SuccessColor">#1E7B46</Color>
+      <Color x:Key="DangerColor">#B23530</Color>
+      <Color x:Key="DangerHoverColor">#96271F</Color>
+      <Color x:Key="DangerTextBrushColor">#FFFFFF</Color>
       <Color x:Key="WarningColor">#B45309</Color>
-      <Color x:Key="SentColor">#1D4ED8</Color>
-      <Color x:Key="RecvColor">#15803D</Color>
+      <Color x:Key="SentColor">#2F67A4</Color>
+      <Color x:Key="RecvColor">#1E7B46</Color>
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Dark">
-      <Color x:Key="AccentColor">#F0A500</Color>
-      <Color x:Key="AccentTextColor">#141414</Color>
-      <Color x:Key="RootColor">#1A1C1F</Color>
-      <Color x:Key="CardColor">#212429</Color>
-      <Color x:Key="CardHoverColor">#282C32</Color>
-      <Color x:Key="InputColor">#17191D</Color>
-      <Color x:Key="NavColor">#16181B</Color>
-      <Color x:Key="Panel2Color">#262A30</Color>
-      <Color x:Key="StrokeColor">#3A3F46</Color>
-      <Color x:Key="StrokeStrongColor">#565D66</Color>
-      <Color x:Key="TextPrimaryColor">#D7DBE0</Color>
-      <Color x:Key="TextSecondaryColor">#8B949E</Color>
+      <Color x:Key="RootColor">#15171A</Color>
+      <Color x:Key="NavColor">#101214</Color>
+      <Color x:Key="CardColor">#1E2125</Color>
+      <Color x:Key="CardHoverColor">#262A2F</Color>
+      <Color x:Key="Panel2Color">#262A2F</Color>
+      <Color x:Key="InputColor">#17191C</Color>
+      <Color x:Key="StrokeColor">#3B4148</Color>
+      <Color x:Key="StrokeStrongColor">#5A626B</Color>
+      <Color x:Key="TextPrimaryColor">#D8DCE1</Color>
+      <Color x:Key="TextSecondaryColor">#98A0A9</Color>
       <Color x:Key="TextDisabledColor">#5C636B</Color>
-      <Color x:Key="SuccessColor">#22C55E</Color>
-      <Color x:Key="DangerColor">#DC2626</Color>
-      <Color x:Key="DangerHoverColor">#B91C1C</Color>
-      <Color x:Key="WarningColor">#F59E0B</Color>
-      <Color x:Key="SentColor">#4DA3FF</Color>
-      <Color x:Key="RecvColor">#2FBF71</Color>
+      <Color x:Key="AccentColor">#4E8CC6</Color>
+      <Color x:Key="AccentHoverColor">#5E9AD1</Color>
+      <Color x:Key="AccentTextBrushColor">#101418</Color>
+      <Color x:Key="SuccessColor">#34A85F</Color>
+      <Color x:Key="DangerColor">#D0605A</Color>
+      <Color x:Key="DangerHoverColor">#B24842</Color>
+      <Color x:Key="DangerTextBrushColor">#FFFFFF</Color>
+      <Color x:Key="WarningColor">#E5A23C</Color>
+      <Color x:Key="SentColor">#5B9BD5</Color>
+      <Color x:Key="RecvColor">#45B57C</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
   <!-- 语义画刷（跟随主题） -->
-  <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}" />
-  <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource AccentColor}" Opacity="0.85" />
-  <SolidColorBrush x:Key="AccentTextBrush" Color="{DynamicResource AccentTextColor}" />
   <SolidColorBrush x:Key="RootBrush" Color="{DynamicResource RootColor}" />
+  <SolidColorBrush x:Key="NavBrush" Color="{DynamicResource NavColor}" />
   <SolidColorBrush x:Key="CardBrush" Color="{DynamicResource CardColor}" />
   <SolidColorBrush x:Key="CardHoverBrush" Color="{DynamicResource CardHoverColor}" />
-  <SolidColorBrush x:Key="InputBrush" Color="{DynamicResource InputColor}" />
-  <SolidColorBrush x:Key="NavBrush" Color="{DynamicResource NavColor}" />
   <SolidColorBrush x:Key="Panel2Brush" Color="{DynamicResource Panel2Color}" />
+  <SolidColorBrush x:Key="InputBrush" Color="{DynamicResource InputColor}" />
   <SolidColorBrush x:Key="StrokeBrush" Color="{DynamicResource StrokeColor}" />
   <SolidColorBrush x:Key="StrokeStrongBrush" Color="{DynamicResource StrokeStrongColor}" />
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource TextPrimaryColor}" />
   <SolidColorBrush x:Key="TextSecondaryBrush" Color="{DynamicResource TextSecondaryColor}" />
   <SolidColorBrush x:Key="TextDisabledBrush" Color="{DynamicResource TextDisabledColor}" />
+  <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource AccentHoverColor}" />
+  <SolidColorBrush x:Key="AccentTextBrush" Color="{DynamicResource AccentTextBrushColor}" />
   <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}" />
   <SolidColorBrush x:Key="DangerBrush" Color="{DynamicResource DangerColor}" />
   <SolidColorBrush x:Key="DangerHoverBrush" Color="{DynamicResource DangerHoverColor}" />
+  <SolidColorBrush x:Key="DangerTextBrush" Color="{DynamicResource DangerTextBrushColor}" />
   <SolidColorBrush x:Key="WarningBrush" Color="{DynamicResource WarningColor}" />
   <SolidColorBrush x:Key="SentBrush" Color="{DynamicResource SentColor}" />
   <SolidColorBrush x:Key="RecvBrush" Color="{DynamicResource RecvColor}" />

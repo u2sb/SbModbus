@@ -6,11 +6,11 @@ using System.Text.Json.Serialization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
 using Sb.Extensions.System;
 using SbModbus.Protocol.Modbus;
 using SbModbus.Protocol.Modbus.ModbusClient;
 using SbModbus.Tool.Infrastructure;
+using SbModbus.Transports;
 
 namespace SbModbus.Tool.ViewModels;
 
@@ -148,26 +148,17 @@ public static class ProgramStore
   }
 }
 
-/// <summary>Modbus 编程页：按程序批量执行读写步骤。</summary>
-public partial class ModbusProgramPageViewModel : ObservableObject, IDisposable
+/// <summary>Modbus 编程模块：嵌入 Modbus 客户端页的「编程」页签，按步骤批量执行读写。</summary>
+public partial class ProgramModuleViewModel : ObservableObject, IDisposable
 {
-  private readonly ChannelManager _channels;
+  private readonly Func<IModbusClient?> _getClient;
   private CancellationTokenSource? _runCts;
 
-  public ModbusProgramPageViewModel()
+  public ProgramModuleViewModel(Func<IModbusClient?> getClient)
   {
-    _channels = App.Services.GetRequiredService<ChannelManager>();
-    _channels.Changed += OnChannelsChanged;
-    RebuildChannels();
-    SelectedChannel = Channels.FirstOrDefault();
+    _getClient = getClient;
     RefreshPrograms();
   }
-
-  /// <summary>可选通道（Modbus 主站类）。</summary>
-  public ObservableCollection<ChannelProfile> Channels { get; } = [];
-
-  [ObservableProperty]
-  public partial ChannelProfile? SelectedChannel { get; set; }
 
   /// <summary>程序库名称。</summary>
   public ObservableCollection<string> ProgramNames { get; } = [];
@@ -211,31 +202,9 @@ public partial class ModbusProgramPageViewModel : ObservableObject, IDisposable
   ];
 
   [ObservableProperty]
-  public partial int NewStepTypeIndex { get; set; }
+  public partial int NewStepTypeIndex { get; set; } = 3;
 
-  public void Dispose()
-  {
-    _channels.Changed -= OnChannelsChanged;
-    Stop();
-  }
-
-  private void OnChannelsChanged()
-  {
-    RebuildChannels();
-    if (SelectedChannel is null || !Channels.Contains(SelectedChannel))
-    {
-      SelectedChannel = Channels.FirstOrDefault();
-    }
-  }
-
-  private void RebuildChannels()
-  {
-    Channels.Clear();
-    foreach (var profile in _channels.Profiles.Where(p => p.IsModbusMaster))
-    {
-      Channels.Add(profile);
-    }
-  }
+  public void Dispose() => Stop();
 
   partial void OnSelectedProgramNameChanged(string? value)
   {
@@ -384,6 +353,9 @@ public partial class ModbusProgramPageViewModel : ObservableObject, IDisposable
     }
   }
 
+  [RelayCommand]
+  private void ClearRunLog() => RunLog.Clear();
+
   #endregion
 
   #region 运行
@@ -410,29 +382,16 @@ public partial class ModbusProgramPageViewModel : ObservableObject, IDisposable
 
   private async Task RunAsync()
   {
-    if (SelectedChannel is null)
-    {
-      StatusText = "未选择通道";
-      return;
-    }
-
     if (Steps.Count == 0)
     {
       StatusText = "程序为空";
       return;
     }
 
-    var runtime = _channels.GetRuntime(SelectedChannel);
-    if (!runtime.IsOpen && !await _channels.OpenAsync(SelectedChannel))
-    {
-      StatusText = $"打开通道失败：{runtime.LastError}";
-      return;
-    }
-
-    var client = runtime.ModbusClient;
+    var client = _getClient();
     if (client is not { IsConnected: true })
     {
-      StatusText = "通道不可用";
+      StatusText = "通道未打开";
       return;
     }
 
@@ -611,9 +570,6 @@ public partial class ModbusProgramPageViewModel : ObservableObject, IDisposable
       }
     });
   }
-
-  [RelayCommand]
-  private void ClearRunLog() => RunLog.Clear();
 
   #endregion
 }

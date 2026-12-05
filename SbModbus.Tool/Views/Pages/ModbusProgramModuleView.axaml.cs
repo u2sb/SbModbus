@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace SbModbus.Tool.Views.Pages;
 
-public partial class ModbusProgramPage : UserControl
+public partial class ModbusProgramModuleView : UserControl
 {
-  public ModbusProgramPage()
+  public ModbusProgramModuleView()
   {
     InitializeComponent();
   }

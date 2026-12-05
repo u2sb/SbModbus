@@ -12,6 +12,13 @@ using SbModbus.Tool.Infrastructure;
 
 namespace SbModbus.Tool.ViewModels;
 
+/// <summary>Modbus 客户端页模式：RTU 主站 / TCP 主站。</summary>
+public enum ModbusClientMode
+{
+  Rtu,
+  Tcp
+}
+
 /// <summary>Modbus 值类型（决定读写时的字节宽度）。</summary>
 public enum ModbusValueType
 {
@@ -26,25 +33,31 @@ public enum ModbusValueType
   Double
 }
 
-/// <summary>Modbus 客户端页：基于 Modbus 主站通道的读写调试。</summary>
+/// <summary>Modbus 客户端页：基于主站通道的读写调试，内嵌「编程」模块。</summary>
 public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 {
   private readonly ChannelManager _channels;
   private readonly AppSettings _settings;
+  private readonly ChannelProtocol _protocol;
   private CancellationTokenSource? _pollCts;
 
-  public ModbusClientPageViewModel()
+  public ModbusClientPageViewModel(ChannelManager channels, AppSettings settings, ChannelProtocol protocol)
   {
-    _channels = App.Services.GetRequiredService<ChannelManager>();
-    _settings = App.Services.GetRequiredService<AppSettings>();
+    _channels = channels;
+    _settings = settings;
+    _protocol = protocol;
     _channels.Changed += OnChannelsChanged;
     FrameBus.Instance.FrameArrived += OnFrameArrived;
     RebuildChannels();
     SelectedChannel = Channels.FirstOrDefault();
+    Program = new ProgramModuleViewModel(GetClient);
     LoadSettings();
   }
 
-  /// <summary>可选通道（Modbus 主站类）。</summary>
+  /// <summary>页签对应的协议身份。</summary>
+  public ChannelProtocol Protocol => _protocol;
+
+  /// <summary>可选通道（本页协议身份的主站通道）。</summary>
   public ObservableCollection<ChannelProfile> Channels { get; } = [];
 
   [ObservableProperty]
@@ -62,10 +75,14 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   [ObservableProperty]
   public partial bool IsPolling { get; set; }
 
+  /// <summary>编程模块。</summary>
+  public ProgramModuleViewModel Program { get; }
+
   public void Dispose()
   {
     _channels.Changed -= OnChannelsChanged;
     FrameBus.Instance.FrameArrived -= OnFrameArrived;
+    Program.Dispose();
     StopPolling();
   }
 
@@ -83,7 +100,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   private void RebuildChannels()
   {
     Channels.Clear();
-    foreach (var profile in _channels.Profiles.Where(p => p.IsModbusMaster))
+    foreach (var profile in _channels.Profiles.Where(p => p.Protocol == _protocol))
     {
       Channels.Add(profile);
     }
@@ -94,7 +111,8 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     if (SelectedChannel is null)
     {
       IsOpen = false;
-      StatusText = "没有 Modbus 主站通道，请先在连接管理中创建";
+      IsConnected = false;
+      StatusText = "没有可用通道，请先在连接管理中创建";
       return;
     }
 
@@ -106,6 +124,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
   #region 打开/关闭
 
+  /// <summary>打开通道。</summary>
   [RelayCommand]
   private async Task OpenAsync()
   {
@@ -118,6 +137,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     RefreshState();
   }
 
+  /// <summary>关闭通道。</summary>
   [RelayCommand]
   private async Task CloseAsync()
   {
@@ -129,6 +149,24 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     StopPolling();
     await _channels.CloseAsync(SelectedChannel);
     RefreshState();
+  }
+
+  private IModbusClient? GetClient()
+  {
+    if (SelectedChannel is null)
+    {
+      SetStatus("未选择通道");
+      return null;
+    }
+
+    var client = _channels.GetRuntime(SelectedChannel).ModbusClient;
+    if (client is not { IsConnected: true })
+    {
+      SetStatus("通道未打开");
+      return null;
+    }
+
+    return client;
   }
 
   #endregion
@@ -220,7 +258,6 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     _ => BigAndSmallEndianEncodingMode.ABCD
   };
 
-  /// <summary>按值类型折算的读取数量。</summary>
   private ushort ReadQuantity => ValueType switch
   {
     ModbusValueType.Int or ModbusValueType.UInt or ModbusValueType.Float => (ushort)Math.Min(Quantity * 2, 125),
@@ -281,8 +318,8 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     {
       ModbusFunctionCode.WriteSingleCoil => ModbusRequest.CreateWriteSingleCoil(
         Address, ValueString.Trim() is not ("0" or "" or "false"), StationId),
-      ModbusFunctionCode.WriteSingleRegister when TryParseValue(ValueString, fromBase, out var single) =>
-        ModbusRequest.CreateWriteSingleRegister(Address, single, StationId),
+      ModbusFunctionCode.WriteSingleRegister when TryParseValue(ValueString, fromBase, out var single) &&
+        single.Length == 2 => ModbusRequest.CreateWriteSingleRegister(Address, single, StationId),
       ModbusFunctionCode.WriteMultipleRegisters => ModbusRequest.CreateWriteMultipleRegisters(
         Address, GetWriteBytes(fromBase), StationId),
       _ => null
@@ -297,24 +334,6 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     await using var locked = await request.LockAsync(cts.Token);
     var response = await locked.SendAsync(client, cts.Token);
     SetStatus(response.IsSucceed ? "写入成功" : $"写入失败：{response.Message}");
-  }
-
-  private IModbusClient? GetClient()
-  {
-    if (SelectedChannel is null)
-    {
-      SetStatus("未选择通道");
-      return null;
-    }
-
-    var client = _channels.GetRuntime(SelectedChannel).ModbusClient;
-    if (client is not { IsConnected: true })
-    {
-      SetStatus("通道未打开");
-      return null;
-    }
-
-    return client;
   }
 
   private byte[] GetWriteBytes(int fromBase)
@@ -369,6 +388,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   [ObservableProperty]
   public partial int PollIntervalMs { get; set; } = 1000;
 
+  /// <summary>开始 / 停止轮询读取。</summary>
   [RelayCommand]
   private async Task TogglePollingAsync()
   {
@@ -447,6 +467,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
   #region 读结果
 
+  /// <summary>读结果行（寄存器：HEX/DEC/位串；线圈：位串）。</summary>
   public ObservableCollection<ModbusResultRow> ResultRows { get; } = [];
 
   private void ShowResult(byte[] data, ushort startAddress)
@@ -471,11 +492,14 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
   #region 帧日志
 
+  /// <summary>帧日志。</summary>
   public ObservableCollection<FrameLog> Logs { get; } = [];
 
+  /// <summary>发送字节数。</summary>
   [ObservableProperty]
   public partial long TxBytes { get; set; }
 
+  /// <summary>接收字节数。</summary>
   [ObservableProperty]
   public partial long RxBytes { get; set; }
 

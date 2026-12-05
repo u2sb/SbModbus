@@ -22,10 +22,12 @@ public class App : Application
       .AddSingleton<MainWindowViewModel>()
       .AddTransient<ConnectionsPageViewModel>()
       .AddTransient<SerialAssistantPageViewModel>()
-      .AddTransient<ModbusClientPageViewModel>()
+      .AddTransient(sp => new ModbusRtuPageViewModel(
+        sp.GetRequiredService<ChannelManager>(), sp.GetRequiredService<AppSettings>()))
+      .AddTransient(sp => new ModbusTcpPageViewModel(
+        sp.GetRequiredService<ChannelManager>(), sp.GetRequiredService<AppSettings>()))
       .AddTransient<ModbusServerPageViewModel>()
       .AddTransient<FramesPageViewModel>()
-      .AddTransient<ModbusProgramPageViewModel>()
       .BuildServiceProvider();
 
     if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

@@ -28,14 +28,14 @@
                        IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=Connections, Mode=TwoWay}" />
           <RadioButton GroupName="nav" Classes="navItem" Content="串口助手"
                        IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=Serial, Mode=TwoWay}" />
-          <RadioButton GroupName="nav" Classes="navItem" Content="Modbus 客户端"
-                       IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=ModbusClient, Mode=TwoWay}" />
+          <RadioButton GroupName="nav" Classes="navItem" Content="Modbus RTU"
+                       IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=ModbusRtu, Mode=TwoWay}" />
+          <RadioButton GroupName="nav" Classes="navItem" Content="Modbus TCP"
+                       IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=ModbusTcp, Mode=TwoWay}" />
           <RadioButton GroupName="nav" Classes="navItem" Content="Modbus 服务端"
                        IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=ModbusServer, Mode=TwoWay}" />
           <RadioButton GroupName="nav" Classes="navItem" Content="报文监视"
                        IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=Frames, Mode=TwoWay}" />
-          <RadioButton GroupName="nav" Classes="navItem" Content="Modbus 编程"
-                       IsChecked="{Binding CurrentPageKey, Converter={StaticResource EnumMatch}, ConverterParameter=Program, Mode=TwoWay}" />
         </StackPanel>
 
         <StackPanel Grid.Row="3" Margin="12,0,12,16" Spacing="2">

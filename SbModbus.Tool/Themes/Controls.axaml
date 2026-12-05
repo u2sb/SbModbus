@@ -33,8 +33,11 @@
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Margin" Value="0,0,10,0" />
   </Style>
+  <Style Selector="StackPanel.gap8 > Control, StackPanel.gap8 > Button, StackPanel.gap8 > TextBox, StackPanel.gap8 > ComboBox">
+    <Setter Property="Margin" Value="0" />
+  </Style>
 
-  <!-- 按钮：直角实心，最小宽 96，高 32 -->
+  <!-- 按钮：直角实心，最小宽 96，高 32，文字居中 -->
   <Style Selector="Button">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="BorderThickness" Value="1" />
@@ -45,6 +48,13 @@
     <Setter Property="MinWidth" Value="96" />
     <Setter Property="Padding" Value="14,4" />
     <Setter Property="FontSize" Value="13" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button /template/ ContentPresenter">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0" />
   </Style>
   <Style Selector="Button:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource InputBrush}" />
@@ -60,7 +70,7 @@
   </Style>
   <Style Selector="Button.danger">
     <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
     <Setter Property="FontWeight" Value="Bold" />
   </Style>
@@ -68,30 +78,39 @@
     <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
   </Style>
 
-  <!-- 输入控件：高 30，直角，白底细描边 -->
+  <!-- 输入控件：高 32 统一，直角，白底细描边 -->
   <Style Selector="TextBox">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="{DynamicResource InputBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinHeight" Value="32" />
     <Setter Property="FontSize" Value="13" />
-    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="ComboBox">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="{DynamicResource InputBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinHeight" Value="32" />
     <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="8,4" />
   </Style>
   <Style Selector="ToggleButton">
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="FontSize" Value="13" />
-    <Setter Property="MinHeight" Value="30" />
-    <Setter Property="Padding" Value="12,2" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinWidth" Value="96" />
+    <Setter Property="Padding" Value="14,4" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton /template/ ContentPresenter">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="ToggleButton:checked">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />

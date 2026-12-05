@@ -639,6 +639,12 @@ public sealed class ChannelManager
       settings.Channels.Add(new ChannelProfile { Name = "串口通道", Endpoint = EndpointKind.Serial });
       settings.Channels.Add(new ChannelProfile
       {
+        Name = "Modbus RTU",
+        Endpoint = EndpointKind.Serial,
+        Protocol = ChannelProtocol.ModbusRtuMaster
+      });
+      settings.Channels.Add(new ChannelProfile
+      {
         Name = "Modbus TCP",
         Endpoint = EndpointKind.TcpClient,
         Protocol = ChannelProtocol.ModbusTcpMaster
