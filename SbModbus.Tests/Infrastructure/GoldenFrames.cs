@@ -1,8 +1,7 @@
 namespace SbModbus.Tests;
 
 /// <summary>
-///   黄金帧夹具：Modbus 的规范线上字节与固定响应帧（BestLib GoldenFrames 的 Modbus 子集；
-///   SBI / MT-SICS / xBPI / Bestbus 部分不在 SbModbus 范围内，随协议一起裁去）。
+///   黄金帧夹具：Modbus 的规范线上字节与固定响应帧。
 /// </summary>
 /// <remarks>
 /// 供协议测试复用，避免各测试重复手写帧；帧格式取自仓库现有帧样本，不引入新协议假设。

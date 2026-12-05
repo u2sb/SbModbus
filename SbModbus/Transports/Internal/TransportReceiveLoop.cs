@@ -38,7 +38,7 @@ internal sealed class AsyncSignal
 /// </summary>
 internal sealed class TransportReceiveLoop : IDisposable
 {
-  // 单次 Peek 的默认窗口上限：覆盖 Bestbus 等大帧协议（本环容量通常更小，Peek 会按可读字节数截断）
+  // 单次 Peek 的默认窗口上限：留出较大帧长的余量（本环容量通常更小，Peek 会按可读字节数截断）
   private const int DefaultPeekBytes = 64 * 1024;
 
   private readonly CancellationTokenSource _lifetime = new();

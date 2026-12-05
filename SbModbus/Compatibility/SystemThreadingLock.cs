@@ -1,5 +1,4 @@
-// 同步锁 Lock 的 polyfill（移植自 BestLib src/Shared/SystemThreadingLock.cs，public 版）：
-// 仅在 < net9.0 目标编译，net9.0+ 目标为空（BCL 自带 System.Threading.Lock）。
+// System.Threading.Lock 的 polyfill：仅在 < net9.0 目标编译，net9.0+ 目标为空（BCL 自带）。
 // 经 csproj 的全局 Using 别名（Alias="Lock"）参与名称解析，代码里直接写 `Lock`。
 #if !NET9_0_OR_GREATER
 using System.Runtime.CompilerServices;
@@ -10,7 +9,7 @@ namespace SbModbus.Threading;
 
 /// <summary>供 <c>netstandard2.0</c> / <c>netstandard2.1</c> / <c>net6.0</c> / <c>net8.0</c> 等旧目标使用的 <c>System.Threading.Lock</c> polyfill：对自身监视器的薄封装，可与 <c>lock (x)</c> 互操作且可重入。</summary>
 /// <remarks>仅在 <c>net9.0</c> 以下目标编译；实现最终走 <see cref="Monitor" />，没有 BCL 的进入/退出优化。</remarks>
-public sealed class Lock
+internal sealed class Lock
 {
   /// <summary>创建实例。与 BCL 版本一致，可直接 <c>new Lock()</c>。</summary>
   public Lock()

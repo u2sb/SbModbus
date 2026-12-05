@@ -8,7 +8,7 @@ namespace SbModbus.Tests;
 ///   Live 测试门控：只有环境变量 <c>BEST_HW_LIVE=1</c> 时才真正执行，否则在发现期 Skip。
 /// </summary>
 /// <remarks>
-/// xunit v2.9.3 不支持运行时动态跳过：<see cref="Xunit.Sdk.SkipException" /> 仅 v3 生效，<c>Assert.Skip</c> 在 2.9.3 中不存在，v2 中抛出会被当成普通失败。因此统一在发现期设置 <see cref="FactAttribute.Skip" />。开启方式：<c>$env:BEST_HW_LIVE=1; ./test-hardware.ps1 -Profile live</c>。
+/// xunit v2.9.3 不支持运行时动态跳过：<see cref="Xunit.Sdk.SkipException" /> 仅 v3 生效，<c>Assert.Skip</c> 在 2.9.3 中不存在，v2 中抛出会被当成普通失败。因此统一在发现期设置 <see cref="FactAttribute.Skip" />。开启方式：设置环境变量 <c>BEST_HW_LIVE=1</c>。
 /// </remarks>
 internal static class LiveGate
 {
@@ -17,7 +17,7 @@ internal static class LiveGate
 
   /// <summary>默认 Skip 原因（会原样写入 TRX 的 notExecuted 原因）。</summary>
   public const string SkipReason =
-    "需要 BEST_HW_LIVE=1（真实设备/串口/外部进程测试默认排除；开启：$env:BEST_HW_LIVE=1; ./test-hardware.ps1 -Profile live）";
+    "需要 BEST_HW_LIVE=1（真实设备/串口/外部进程测试默认排除；开启：设置环境变量 BEST_HW_LIVE=1）";
 
   /// <summary><c>BEST_HW_LIVE=1</c> 时返回 <see langword="true" />。</summary>
   public static bool IsEnabled =>

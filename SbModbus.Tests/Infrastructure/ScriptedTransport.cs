@@ -164,7 +164,7 @@ internal sealed class ScriptedTransport : BaseTransport
     }
   }
 
-  /// <summary>主动推送数据（模拟天平的自动输出）。</summary>
+  /// <summary>主动推送数据（模拟设备的自动上报）。</summary>
   /// <param name="text">要推送的原文。</param>
   public void Push(string text) => ReceiveData(Encoding.ASCII.GetBytes(text));
 

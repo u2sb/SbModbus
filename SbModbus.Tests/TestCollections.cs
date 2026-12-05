@@ -2,7 +2,7 @@ namespace SbModbus.Tests;
 
 /// <summary>Trait 约定（全测试工程唯一约定来源）。</summary>
 /// <remarks>
-///   默认 profile 只跑 <c>Unit|Protocol|Transport</c>，<c>Network</c>/<c>Live</c> 默认排除（映射见 <c>test-hardware.ps1</c>）。
+///   Kind 按 trait 过滤即可分组运行：<c>Unit|Protocol|Transport</c> 为日常全集，<c>Network</c>/<c>Live</c> 按需执行。
 ///   每个测试类/方法恰好一个 Kind：Unit 纯解析、Protocol 全内存、Transport 传输、Network 真实回环、Live 真实设备；不能用 Kind 表达稳定性/优先级。
 ///   trait 值大小写敏感，一律使用 <c>Kinds</c> / <c>Ios</c> 常量。
 ///   Network 须加入 <c>NetworkSerial</c> 并用 <see cref="LoopbackServerFixture" />；IO 可选：Socket/Pipe/File/Serial/Memory。
@@ -85,7 +85,7 @@ public class TransportSerialCollection
 }
 
 /// <summary>真实设备（Live）集合：<c>DisableParallelization = true</c>。</summary>
-/// <remarks>只在 <c>BEST_HW_LIVE=1</c>（<c>test-hardware.ps1 -Profile live</c>）时真正执行；默认由 <c>[LiveFact]</c>/<c>[LiveTheory]</c> 在发现时 Skip。串行是为了独占真实设备。</remarks>
+/// <remarks>只在 <c>BEST_HW_LIVE=1</c> 时真正执行；默认由 <c>[LiveFact]</c>/<c>[LiveTheory]</c> 在发现时 Skip。串行是为了独占真实设备。</remarks>
 [CollectionDefinition("LiveSerial", DisableParallelization = true)]
 public class LiveSerialCollection
 {

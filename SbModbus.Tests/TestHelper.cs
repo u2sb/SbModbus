@@ -2,7 +2,7 @@ namespace SbModbus.Tests;
 
 /// <summary>测试工程公共常量与约束。</summary>
 /// <remarks>
-///   Trait 约定见 <see cref="TestTraits" />（Tests/TestCollections.cs）；并行/集合策略见 <c>xunit.runner.json</c>；profile 与运行命令见仓库根 <c>test-hardware.ps1</c>。
+///   Trait 约定见 <see cref="TestTraits" />（TestCollections.cs）；并行/集合策略见 <c>xunit.runner.json</c>。
 ///   <para>硬约束：</para>
 ///   <list type="bullet">
 ///   <item>禁止 <c>Thread.Sleep</c>；等待统一走 <see cref="TestWait" />（默认 2s 有界）。</item>

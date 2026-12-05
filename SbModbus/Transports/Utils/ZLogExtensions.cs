@@ -2,10 +2,10 @@ using Microsoft.Extensions.Logging;
 
 namespace SbModbus.Transports.Utils;
 
-/// <summary>BestLib ZLogger 风格的日志扩展（MEL 后端）：让移植代码保持同形调用点
+/// <summary>日志扩展（Microsoft.Extensions.Logging 后端）：提供 <c>ZLog*</c> 形式的调用点
 /// （<c>logger?.ZLogError(ex, $"...")</c>），内部按级别过滤后走 <see cref="ILogger.Log" />。</summary>
 /// <remarks>插值字符串在调用点求值（非零分配），热点路径请配合 <see cref="SbLogger.IsDebugEnabled" /> /
-/// <see cref="SbLogger.IsTraceEnabled" /> 短路，与 BestLib 的做法一致。</remarks>
+/// <see cref="SbLogger.IsTraceEnabled" /> 短路。</remarks>
 internal static class ZLogExtensions
 {
   public static void ZLogTrace(this ILogger? logger, string message)
@@ -78,7 +78,7 @@ internal static class ZLogExtensions
     logger?.Log(LogLevel.Error, exception, message);
   }
 
-  // ── 反序重载：(消息, 异常) —— BestLib 部分调用点采用此顺序 ──
+  // ── 反序重载：(消息, 异常) ──
 
   public static void ZLogTrace(this ILogger? logger, string message, Exception? exception)
   {

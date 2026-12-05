@@ -1,6 +1,6 @@
 # SbModbus — 使用指南
 
-> 更新日期：2026-12-05　（按 BestLib（Best.Hardware / Best.Hardware.Transports）的设计移植回写）
+> 更新日期：2026-12-05
 
 ## 目录
 

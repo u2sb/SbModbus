@@ -179,7 +179,7 @@ public partial class ModbusTcpClient
     return await BusExchangeEngine.ExchangeAsync(context, hooks, data, readTimeout, ct).ConfigureAwait(false);
   }
 
-  #region HP-W11 P4：交换引擎钩子与事件适配
+  #region 交换引擎钩子与事件适配
 
   /// <summary>
   ///   Modbus TCP 交换钩子：从请求帧提取 TID 与单元标识符，校验 MBAP 长度 / TID / unitId / 功能码，异常响应帧动态缩短（9 字节），<see cref="ModbusException" /> 可重试判定与异常工厂。
@@ -252,7 +252,7 @@ public partial class ModbusTcpClient
       client.RaiseDataReceivedEventAsync(response);
   }
 
-  /// <summary>转发帧发送事件（供内部 hooks 调用；事件隔离与 HP-W06b 语义不变）。</summary>
+  /// <summary>转发帧发送事件（供内部 hooks 调用）。</summary>
   private ValueTask RaiseDataSentEventAsync(ReadOnlyMemory<byte> data) => DataSentAsync(data);
 
   /// <summary>转发帧接收事件（供内部 hooks 调用；事件隔离与载荷复制语义不变）。</summary>

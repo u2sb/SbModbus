@@ -190,7 +190,7 @@ public class SerialPortTransport : ConnectedTransportBase, ITransport
     // 显式重连：清除上次故障
     _faulted = false;
 
-    // NEW-4：先订阅再 Open，避免"连接即推送"的首帧滞留
+    // 先订阅再 Open，避免"连接即推送"的首帧滞留
     _io.DataReceived -= OnSerialDataReceived;
     _io.DataReceived += OnSerialDataReceived;
 

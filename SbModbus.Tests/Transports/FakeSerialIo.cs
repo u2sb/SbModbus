@@ -34,7 +34,7 @@ internal sealed class FakeSerialIo : ISerialPortIo
 
   public event SerialDataReceivedEventHandler? DataReceived;
 
-  /// <summary>Open 被调用时是否已有 DataReceived 订阅者（NEW-4：应在 Open 前订阅）。</summary>
+  /// <summary>Open 被调用时是否已有 DataReceived 订阅者（应在 Open 前订阅）。</summary>
   public bool HadSubscriberAtOpen { get; private set; }
 
   /// <summary>Open 调用次数。</summary>
@@ -143,7 +143,7 @@ internal sealed class FakeSerialIo : ISerialPortIo
     IsOpen = false;
   }
 
-  /// <summary>模拟天平推送数据：把文本累计追加到接收缓冲。</summary>
+  /// <summary>模拟设备推送数据：把文本累计追加到接收缓冲。</summary>
   /// <remarks>追加到未读数据之后并恢复读游标，使 <see cref="BytesToRead" /> 反映新数据；否则消费方会认为无数据而直接返回。</remarks>
   public void Push(string text)
   {

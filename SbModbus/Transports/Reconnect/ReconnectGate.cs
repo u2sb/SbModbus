@@ -11,7 +11,7 @@ namespace SbModbus.Transports.Reconnect;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     规则（详见 <c>plans/Hardware库/12-传输层重连仲裁设计.md</c>）：
+///     规则：
 ///     <list type="bullet">
 ///       <item>
 ///         <description>只管重连：Connect / Disconnect 是正常操作，由 <see cref="BaseTransport" /> 直接执行核心，不进入门；</description>

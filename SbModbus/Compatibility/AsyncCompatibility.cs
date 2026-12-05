@@ -4,7 +4,7 @@ using global::System.Threading.Tasks;
 
 namespace SbModbus.Compatibility;
 
-/// <summary>创建已完成的 ValueTask（移植自 Best.Extensions 的 Compatibility 层，仅保留 SbModbus 用到的部分）。</summary>
+/// <summary>创建已完成的 ValueTask。</summary>
 public static class ValueTaskCompat
 {
   /// <summary>创建已完成的 <see cref="ValueTask{T}" />。</summary>

@@ -1,7 +1,6 @@
 # SbModbus — Modbus 使用指南
 
 > 更新日期：2026-12-05
-> 本文档改写自 BestLib 的 modbus-guide.md（Best.Hardware 的 Modbus 部分即源于本库，现已按其设计移植回写）。
 > 传输层、初始化、同步模式、数据区、帧解析、配置等通用概念见 [使用指南](guide.md)。
 
 ## 目录
@@ -9,8 +8,6 @@
 - [1. ModbusClient 使用](#1-modbusclient-使用)
 - [2. Modbus 服务端](#2-modbus-服务端)
 - [3. 监听模式（多主站旁听，ModbusRtuClient）](#3-监听模式多主站旁听modbusrtuclient)
-
-> 通用概念（传输层、初始化、同步模式、数据区、帧解析、配置）见 [使用指南](guide.md)。
 
 ---
 
@@ -375,7 +372,7 @@ BitMemory inputs = await client.ReadDiscreteInputsAsync(1, 0, 16);   // FC02 同
 await client.WriteMultipleCoilsAsync(1, 0, 10, new byte[] { 0xCD, 0x02 });
 ```
 
-> 只有 Modbus 与 Bestbus 提供线圈 / 离散输入 API；AIBUS、MB660 与天平协议没有此语义（详见 `docs/api.md` 的协议支持矩阵）。
+> 线圈 / 离散输入 API 仅客户端与服务端数据区提供。
 
 ### 1.7 ModbusRequest 与底层 API 的选择
 

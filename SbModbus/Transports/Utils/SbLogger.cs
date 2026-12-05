@@ -4,7 +4,7 @@ using SbModbus.Transports.NetCore;
 
 namespace SbModbus.Transports.Utils;
 
-/// <summary>SbModbus 日志记录器（BestLib HwLogger 的 MEL 版）：直接使用 Microsoft.Extensions.Logging，
+/// <summary>SbModbus 日志记录器：静态入口 + Microsoft.Extensions.Logging 后端，
 /// 未初始化时所有日志调用为空操作。</summary>
 /// <remarks><see cref="Logger" /> 读写线程安全（<see cref="Volatile" /> / <see cref="Interlocked" />）；
 /// 重复 <see cref="Initialize" /> 只替换引用、不自动释放旧实例（可能仍有在途调用），其生命周期由创建/传入方控制。</remarks>

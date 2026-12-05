@@ -1,7 +1,6 @@
 #if !NET6_0_OR_GREATER
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-// 移植自 Best.Extensions（.NET Foundation ArrayBufferWriter 的可扩容实现）。
 // net6 及以上 TFM 直接使用 BCL 的 System.Buffers.ArrayBufferWriter<T>，不编译本文件。
 using System.Buffers;
 using System.Diagnostics;
@@ -179,7 +178,7 @@ namespace System.Buffers
 
     /// <summary>
     ///   Resets the data written to the underlying buffer without zeroing its content。
-    ///   仅旧 TFM 的移植实现提供（与 Sb.Extensions 的 ArrayBufferWriter 对齐）。
+    ///   仅旧 TFM 的移植实现提供（net6+ 的 BCL 版没有该成员）。
     /// </summary>
     public void ResetWrittenCount() => WrittenCount = 0;
 

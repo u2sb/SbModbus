@@ -65,7 +65,7 @@ public class SerialPortTransportTests
     Assert.Equal(1, io.WriteCalls);
   }
 
-  /// <summary>未连接写抛 InvalidOperationException（NEW-5，与 TCP 传输一致），不触碰底层 IO。</summary>
+  /// <summary>未连接写抛 InvalidOperationException（与 TCP 传输一致），不触碰底层 IO。</summary>
   [Fact]
   public async Task 未连接写_抛InvalidOperationException()
   {

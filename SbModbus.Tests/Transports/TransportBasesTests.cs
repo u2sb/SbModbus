@@ -11,7 +11,7 @@ namespace SbModbus.Tests;
 [Trait(TestTraits.IoKind, TestTraits.Ios.Pipe)]
 public class TransportBasesTests
 {
-  private static string NewPipeName() => $"best-p4-{Guid.NewGuid():N}";
+  private static string NewPipeName() => $"sb-pipe-{Guid.NewGuid():N}";
 
   [Fact]
   public async Task ConnectedTransportBase_Connect_ClearsStaleBuffer()

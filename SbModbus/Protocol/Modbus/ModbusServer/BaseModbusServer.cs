@@ -708,12 +708,12 @@ public abstract class BaseModbusServer : IModbusServer
   /// <summary>
   ///   线圈写事件处理器列表的同步锁。
   /// </summary>
-  protected readonly Lock CoilsWriteHandlersLocker = new();
+  private readonly Lock CoilsWriteHandlersLocker = new();
 
   /// <summary>
   ///   寄存器写事件处理器列表的同步锁。
   /// </summary>
-  protected readonly Lock RegistersWriteHandlersLocker = new();
+  private readonly Lock RegistersWriteHandlersLocker = new();
 
   /// <summary>
   ///   线圈写事件处理器列表。

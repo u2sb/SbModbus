@@ -8,7 +8,7 @@ namespace SbModbus.Protocol.Bus;
 
 /// <summary>Bus 交换引擎的协议钩子（internal）。</summary>
 /// <remarks>
-///   组合式设计：<see cref="BusClientBase" />、AIBUS、Modbus RTU/TCP 各自实现本接口并委托 <see cref="BusExchangeEngine" />
+///   组合式设计：Modbus RTU / TCP 客户端各自实现本接口并委托 <see cref="BusExchangeEngine" />
 ///   ，公共类层次、异常类型与行为保持不变。钩子把协议差异收敛到协议侧，交换循环只保留一份。
 /// </remarks>
 internal interface IBusExchangeHooks
@@ -82,7 +82,7 @@ internal sealed class BusExchangeContext
   /// <summary>底层传输实例（客户端共享；为空或未连接时引擎抛"Not Connected"）。</summary>
   public required ITransport? Transport { get; init; }
 
-  /// <summary>协议名（仅用于日志，如 Bus / AIBUS / Modbus RTU）。</summary>
+  /// <summary>协议名（仅用于日志，如 Modbus RTU / Modbus TCP）。</summary>
   public required string ProtocolName { get; init; }
 
   /// <summary>读取超时（毫秒；0 表示不启用超时）。per-call 超时优先于本值。</summary>
@@ -103,7 +103,7 @@ internal sealed class BusExchangeContext
   /// <summary>该客户端实例的租户模型（前一次站号与完成时间）。</summary>
   public required BusTenantModel Tenant { get; init; }
 
-  /// <summary>是否在每次尝试后记录租户时间（Modbus 语义：失败尝试也刷新间隔基准）；<see langword="false" /> 表示仅在成功时记录（Bus / AIBUS 语义）。</summary>
+  /// <summary>是否在每次尝试后记录租户时间（Modbus RTU：失败尝试也刷新间隔基准）；<see langword="false" /> 表示仅在成功交换后记录。</summary>
   public required bool RecordTenantOnEveryAttempt { get; init; }
 }
 
@@ -123,8 +123,8 @@ internal sealed class BusTenantModel
 
   /// <summary>初始化租户模型。</summary>
   /// <param name="requirePreviousCommunication">
-  ///   为 <see langword="true" /> 时首个命令不计算间隔（Modbus 语义）；为 <see langword="false" />
-  ///   时以构造时刻为基准（Bus / AIBUS 语义）。
+  ///   为 <see langword="true" /> 时首个命令不计算间隔；为 <see langword="false" />
+  ///   时以构造时刻为基准。
   /// </param>
   public BusTenantModel(bool requirePreviousCommunication)
   {
@@ -181,7 +181,7 @@ internal static class BusExchangeEngine
   /// <summary>响应帧长度上限：协议钩子按帧内声明长度加长读取时的防御边界（1 MB）。</summary>
   private const int MaxResponseLength = 1 << 20;
 
-  /// <summary>判定响应长度所需的头部窗口上限（MBAP 6B / RTU 3B / Bestbus 8B）。</summary>
+  /// <summary>判定响应长度所需的头部窗口上限（MBAP 6B / RTU 3B）。</summary>
   private const int HeaderWindowBytes = 16;
 
   /// <summary>执行一次请求-响应交换（含重试、超时、校验、动态缩短与帧事件）。</summary>
@@ -349,7 +349,7 @@ internal static class BusExchangeEngine
     }
     finally
     {
-      // HP-W06b：锁已释放；每次成功写出的 attempt 各派发一次 Sent（按序），慢处理器不持传输锁
+      // 锁已释放：每次成功写出的 attempt 各派发一次 Sent（按序），慢处理器不持传输锁
       for (var sent = 0; sent < sentCount; sent++)
       {
         await hooks.RaiseFrameSentAsync(request, sent).ConfigureAwait(false);

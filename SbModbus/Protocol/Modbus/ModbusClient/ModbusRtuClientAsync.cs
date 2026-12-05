@@ -127,14 +127,14 @@ public partial class ModbusRtuClient
       RetryCount = RetryCount,
       DiffSidIntervalTime = DiffSidIntervalTime,
       Tenant = TenantModel,
-      // RTU 既有语义：每次尝试结束都记录租户时间（旧 SetPreviousOverTime 位于 attempt 的 finally）
+      // RTU 语义：每次尝试结束都记录租户时间
       RecordTenantOnEveryAttempt = true
     };
 
     return await BusExchangeEngine.ExchangeAsync(context, hooks, data, readTimeout, ct).ConfigureAwait(false);
   }
 
-  #region HP-W11 P3：交换引擎钩子与事件适配
+  #region 交换引擎钩子与事件适配
 
   /// <summary>
   ///   Modbus RTU 交换钩子：从请求帧提取站号、CRC16 校验、按响应字节数定长（读响应）、异常响应帧动态缩短（5 字节）、<see cref="ModbusException" /> 可重试判定与异常工厂。
@@ -219,7 +219,7 @@ public partial class ModbusRtuClient
       client.RaiseDataReceivedEventAsync(response);
   }
 
-  /// <summary>转发帧发送事件（供内部 hooks 调用；事件隔离与 HP-W06b 语义不变）。</summary>
+  /// <summary>转发帧发送事件（供内部 hooks 调用）。</summary>
   private ValueTask RaiseDataSentEventAsync(ReadOnlyMemory<byte> data) => DataSentAsync(data);
 
   /// <summary>转发帧接收事件（供内部 hooks 调用；事件隔离与载荷复制语义不变）。</summary>

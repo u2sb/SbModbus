@@ -66,6 +66,6 @@ so it is not recommended for use in production environments.
 
 ## 感谢
 
-- [BestLib](https://github.com/) - 本库 2.0 的设计蓝本（传输层与协议层按 Best.Hardware / Best.Hardware.Transports 移植回写）
+- [BestLib](https://github.com/) - 2.0 设计蓝本（传输层与协议层）
 - [FluentModbus](https://github.com/Apollo3zehn/FluentModbus) - [MIT](https://github.com/Apollo3zehn/FluentModbus/blob/dev/LICENSE.md)
 - [SbBitConverter](https://github.com/u2sb/SbBitConverter) - 端序转换与位视图基础件
