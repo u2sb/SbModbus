@@ -4,7 +4,6 @@ using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using SbModbus.Tool.Infrastructure;
 using SbModbus.Tool.ViewModels;
-using SbModbus.Tool.ViewModels.Pages;
 using SbModbus.Tool.Views;
 
 namespace SbModbus.Tool;
@@ -19,11 +18,14 @@ public class App : Application
   {
     Services = new ServiceCollection()
       .AddSingleton<AppSettings>()
-      .AddSingleton<FrameRecorder>()
+      .AddSingleton<ChannelManager>()
       .AddSingleton<MainWindowViewModel>()
+      .AddTransient<ConnectionsPageViewModel>()
       .AddTransient<SerialAssistantPageViewModel>()
       .AddTransient<ModbusClientPageViewModel>()
       .AddTransient<ModbusServerPageViewModel>()
+      .AddTransient<FramesPageViewModel>()
+      .AddTransient<ModbusProgramPageViewModel>()
       .BuildServiceProvider();
 
     if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

@@ -5,9 +5,9 @@ namespace SbModbus.Tool.Infrastructure;
 /// <summary>帧日志行：一次收或发。</summary>
 public sealed class FrameLog
 {
-  public FrameLog(byte[] content, bool isSent)
+  public FrameLog(byte[] content, bool isSent, DateTime? time = null)
   {
-    Time = DateTime.Now;
+    Time = time ?? DateTime.Now;
     Content = content;
     IsSent = isSent;
   }
@@ -69,8 +69,11 @@ public sealed class FrameRecorder : IDisposable
   /// <summary>日志目录。</summary>
   public static string LogDirPath => Path.Combine(AppContext.BaseDirectory, "logs");
 
-  /// <summary>记录一帧。</summary>
-  public void Write(byte[] content, bool isSent)
+  /// <summary>记录一帧（无通道名）。</summary>
+  public void Write(byte[] content, bool isSent) => Write("-", content, isSent);
+
+  /// <summary>记录一帧（带通道名）。</summary>
+  public void Write(string channel, byte[] content, bool isSent)
   {
     try
     {
@@ -86,7 +89,8 @@ public sealed class FrameRecorder : IDisposable
           _writerDate = now.Date;
         }
 
-        _writer.WriteLine($"{now:HH:mm:ss.fff}\t{(isSent ? "TX" : "RX")}\t{content.Length}\t{FrameLog.FormatHex(content)}");
+        _writer.WriteLine(
+          $"{now:yyyy-MM-dd HH:mm:ss.fff}\t{channel}\t{(isSent ? "TX" : "RX")}\t{content.Length}\t{FrameLog.FormatHex(content)}");
         _writer.Flush();
       }
     }

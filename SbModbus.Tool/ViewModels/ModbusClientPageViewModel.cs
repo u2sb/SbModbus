@@ -1,7 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.IO.Ports;
-using System.Net;
 using System.Text;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,20 +9,8 @@ using Sb.Extensions.System;
 using SbModbus.Protocol.Modbus;
 using SbModbus.Protocol.Modbus.ModbusClient;
 using SbModbus.Tool.Infrastructure;
-using SbModbus.Transports;
-using SbModbus.Transports.NetTransports;
-using SbModbus.Transports.SerialPortTransports;
 
-namespace SbModbus.Tool.ViewModels.Pages;
-
-/// <summary>Modbus 客户端连接类型。</summary>
-public enum ModbusClientLinkType
-{
-  RtuSerial,
-  RtuOverTcp,
-  RtuOverUdp,
-  Tcp
-}
+namespace SbModbus.Tool.ViewModels;
 
 /// <summary>Modbus 值类型（决定读写时的字节宽度）。</summary>
 public enum ModbusValueType
@@ -40,255 +26,110 @@ public enum ModbusValueType
   Double
 }
 
-/// <summary>Modbus 客户端页：RTU / TCP 主站读写调试。</summary>
+/// <summary>Modbus 客户端页：基于 Modbus 主站通道的读写调试。</summary>
 public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 {
+  private readonly ChannelManager _channels;
   private readonly AppSettings _settings;
-  private readonly FrameRecorder _recorder;
-
-  private ITransport? _transport;
-  private IModbusClient? _client;
   private CancellationTokenSource? _pollCts;
 
   public ModbusClientPageViewModel()
   {
+    _channels = App.Services.GetRequiredService<ChannelManager>();
     _settings = App.Services.GetRequiredService<AppSettings>();
-    _recorder = App.Services.GetRequiredService<FrameRecorder>();
+    _channels.Changed += OnChannelsChanged;
+    FrameBus.Instance.FrameArrived += OnFrameArrived;
+    RebuildChannels();
+    SelectedChannel = Channels.FirstOrDefault();
     LoadSettings();
   }
 
-  /// <summary>连接类型。</summary>
+  /// <summary>可选通道（Modbus 主站类）。</summary>
+  public ObservableCollection<ChannelProfile> Channels { get; } = [];
+
   [ObservableProperty]
-  public partial ModbusClientLinkType LinkType { get; set; } = ModbusClientLinkType.Tcp;
+  public partial ChannelProfile? SelectedChannel { get; set; }
 
-  /// <summary>连接类型选项。</summary>
-  public ModbusClientLinkType[] LinkTypes { get; } = [.. Enum.GetValues<ModbusClientLinkType>()];
+  [ObservableProperty]
+  public partial bool IsOpen { get; set; }
 
-  /// <summary>是否已连接。</summary>
   [ObservableProperty]
   public partial bool IsConnected { get; set; }
 
-  /// <summary>是否正在轮询。</summary>
+  [ObservableProperty]
+  public partial string StatusText { get; set; } = "未打开";
+
   [ObservableProperty]
   public partial bool IsPolling { get; set; }
 
-  /// <summary>是否有连接（用于操作可用性）。</summary>
-  public bool CanOperate => IsConnected && !IsPolling;
-
-  /// <summary>状态提示文本（未连接/读取失败等）。</summary>
-  [ObservableProperty]
-  public partial string StatusText { get; set; } = "未连接";
-
-  public void Dispose() => Disconnect();
-
-  partial void OnIsConnectedChanged(bool value)
+  public void Dispose()
   {
-    OnPropertyChanged(nameof(CanOperate));
-    if (!value)
-    {
-      StopPolling();
-    }
-  }
-
-  partial void OnIsPollingChanged(bool value) => OnPropertyChanged(nameof(CanOperate));
-
-  #region 连接
-
-  /// <summary>连接。</summary>
-  [RelayCommand]
-  private async Task ConnectAsync()
-  {
-    Disconnect();
-
-    try
-    {
-      ITransport transport = LinkType switch
-      {
-        ModbusClientLinkType.RtuSerial => CreateSerialTransport(),
-        ModbusClientLinkType.RtuOverTcp => CreateNetworkTransport(),
-        ModbusClientLinkType.RtuOverUdp => CreateNetworkTransport(),
-        _ => CreateNetworkTransport()
-      };
-
-      transport.Init();
-      transport.OnStateChanged += OnTransportStateChanged;
-
-      if (!await transport.ConnectAsync())
-      {
-        AddLog($"连接失败：{transport.GetTransportInfo()}");
-        transport.Dispose();
-        return;
-      }
-
-      _transport = transport;
-      _client = LinkType == ModbusClientLinkType.Tcp
-        ? new ModbusTcpClient(transport)
-        : new ModbusRtuClient(transport);
-
-      _client.OnFrameReceived += OnFrameReceived;
-      _client.OnFrameSent += OnFrameSent;
-      IsConnected = true;
-      SetStatus("已连接");
-      SaveSettings();
-    }
-    catch (Exception ex)
-    {
-      AddLog($"连接失败：{ex.Message}");
-      Disconnect();
-    }
-  }
-
-  /// <summary>断开。</summary>
-  [RelayCommand]
-  private void Disconnect()
-  {
+    _channels.Changed -= OnChannelsChanged;
+    FrameBus.Instance.FrameArrived -= OnFrameArrived;
     StopPolling();
-
-    if (_client is not null)
-    {
-      _client.OnFrameReceived -= OnFrameReceived;
-      _client.OnFrameSent -= OnFrameSent;
-      _client.Dispose();
-      _client = null;
-    }
-
-    if (_transport is not null)
-    {
-      _transport.OnStateChanged -= OnTransportStateChanged;
-      if (_transport.IsConnected)
-      {
-        _ = _transport.DisconnectAsync();
-      }
-
-      _transport.Dispose();
-      _transport = null;
-    }
-
-    IsConnected = false;
-    SetStatus("未连接");
-    ResultRows.Clear();
   }
 
-  private ITransport CreateSerialTransport() => new SerialPortTransport
-  {
-    PortName = PortName,
-    BaudRate = BaudRate,
-    DataBits = DataBits,
-    Parity = ParseParity(),
-    StopBits = ParseStopBits(),
-    Handshake = ParseHandshake(),
-    ReadTimeout = 2000,
-    WriteTimeout = 2000
-  };
+  partial void OnSelectedChannelChanged(ChannelProfile? value) => RefreshState();
 
-  private ITransport CreateNetworkTransport()
+  private void OnChannelsChanged()
   {
-    if (!IPAddress.TryParse(TargetIp, out var address))
+    RebuildChannels();
+    if (SelectedChannel is null || !Channels.Contains(SelectedChannel))
     {
-      throw new InvalidOperationException($"目标地址无效：{TargetIp}");
+      SelectedChannel = Channels.FirstOrDefault();
+    }
+  }
+
+  private void RebuildChannels()
+  {
+    Channels.Clear();
+    foreach (var profile in _channels.Profiles.Where(p => p.IsModbusMaster))
+    {
+      Channels.Add(profile);
+    }
+  }
+
+  private void RefreshState()
+  {
+    if (SelectedChannel is null)
+    {
+      IsOpen = false;
+      StatusText = "没有 Modbus 主站通道，请先在连接管理中创建";
+      return;
     }
 
-    return LinkType == ModbusClientLinkType.RtuOverUdp
-      ? new UdpClientTransport { RemoteAddress = address, RemotePort = (ushort)TargetPort }
-      : new TcpClientTransport { RemoteAddress = address, RemotePort = (ushort)TargetPort };
+    var runtime = _channels.GetRuntime(SelectedChannel);
+    IsOpen = runtime.IsOpen;
+    IsConnected = runtime.IsOpen && runtime.ModbusClient?.IsConnected == true;
+    StatusText = runtime.IsOpen ? "已打开" : runtime.LastError is { Length: > 0 } e ? $"未打开：{e}" : "未打开";
   }
 
-  private void OnTransportStateChanged(ITransport sender, TransportState state)
-  {
-    Dispatcher.UIThread.Post(() =>
-      IsConnected = state is TransportState.Connected or TransportState.Connecting);
-  }
+  #region 打开/关闭
 
-  private void OnFrameReceived(IModbusClient sender, ReadOnlyMemory<byte> data)
+  [RelayCommand]
+  private async Task OpenAsync()
   {
-    if (data.IsEmpty)
+    if (SelectedChannel is null)
     {
       return;
     }
 
-    var bytes = data.ToArray();
-    _recorder.Write(bytes, false);
-    AppendLog(bytes, false);
+    await _channels.OpenAsync(SelectedChannel);
+    RefreshState();
   }
 
-  private void OnFrameSent(IModbusClient sender, ReadOnlyMemory<byte> data)
+  [RelayCommand]
+  private async Task CloseAsync()
   {
-    if (data.IsEmpty)
+    if (SelectedChannel is null)
     {
       return;
     }
 
-    var bytes = data.ToArray();
-    _recorder.Write(bytes, true);
-    AppendLog(bytes, true);
+    StopPolling();
+    await _channels.CloseAsync(SelectedChannel);
+    RefreshState();
   }
-
-  #endregion
-
-  #region 串口参数
-
-  [ObservableProperty]
-  public partial string PortName { get; set; } = string.Empty;
-
-  [ObservableProperty]
-  public partial int BaudRate { get; set; } = 9600;
-
-  [ObservableProperty]
-  public partial int DataBits { get; set; } = 8;
-
-  [ObservableProperty]
-  public partial string ParityName { get; set; } = "None";
-
-  [ObservableProperty]
-  public partial string StopBitsName { get; set; } = "1";
-
-  [ObservableProperty]
-  public partial string HandshakeName { get; set; } = "None";
-
-  public ObservableCollection<string> SerialPortNames { get; } = [];
-
-  public int[] DataBitsValues { get; } = [5, 6, 7, 8];
-
-  public string[] ParityNames { get; } = ["None", "Odd", "Even", "Mark", "Space"];
-
-  public string[] StopBitsNames { get; } = ["None", "1", "2", "1.5"];
-
-  public string[] HandshakeNames { get; } = ["None", "XOnXOff", "RequestToSend", "RequestToSendXOnXOff"];
-
-  private Parity ParseParity() => ParityName switch
-  {
-    "Odd" => Parity.Odd,
-    "Even" => Parity.Even,
-    "Mark" => Parity.Mark,
-    "Space" => Parity.Space,
-    _ => Parity.None
-  };
-
-  private StopBits ParseStopBits() => StopBitsName switch
-  {
-    "None" => StopBits.None,
-    "2" => StopBits.Two,
-    "1.5" => StopBits.OnePointFive,
-    _ => StopBits.One
-  };
-
-  private Handshake ParseHandshake() => HandshakeName switch
-  {
-    "XOnXOff" => Handshake.XOnXOff,
-    "RequestToSend" => Handshake.RequestToSend,
-    "RequestToSendXOnXOff" => Handshake.RequestToSendXOnXOff,
-    _ => Handshake.None
-  };
-
-  #endregion
-
-  #region 网络参数
-
-  [ObservableProperty]
-  public partial string TargetIp { get; set; } = "127.0.0.1";
-
-  [ObservableProperty]
-  public partial int TargetPort { get; set; } = 502;
 
   #endregion
 
@@ -303,24 +144,20 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   [ObservableProperty]
   public partial string WriteFunctionName { get; set; } = "WriteMultipleRegisters";
 
-  /// <summary>读取功能码。</summary>
-  public ModbusFunctionCode ReadFunction => ParseReadFunction(ReadFunctionName);
+  public string[] ReadFunctionNames { get; } =
+    ["ReadCoils", "ReadDiscreteInputs", "ReadHoldingRegisters", "ReadInputRegisters"];
 
-  /// <summary>写入功能码。</summary>
-  public ModbusFunctionCode WriteFunction => WriteFunctionName switch
+  public string[] WriteFunctionNames { get; } =
+    ["WriteSingleCoil", "WriteSingleRegister", "WriteMultipleRegisters"];
+
+  private ModbusFunctionCode ReadFunction => ParseReadFunction(ReadFunctionName);
+
+  private ModbusFunctionCode WriteFunction => WriteFunctionName switch
   {
     "WriteSingleCoil" => ModbusFunctionCode.WriteSingleCoil,
     "WriteSingleRegister" => ModbusFunctionCode.WriteSingleRegister,
     _ => ModbusFunctionCode.WriteMultipleRegisters
   };
-
-  /// <summary>读取功能码选项。</summary>
-  public string[] ReadFunctionNames { get; } =
-    ["ReadCoils", "ReadDiscreteInputs", "ReadHoldingRegisters", "ReadInputRegisters"];
-
-  /// <summary>写入功能码选项。</summary>
-  public string[] WriteFunctionNames { get; } =
-    ["WriteSingleCoil", "WriteSingleRegister", "WriteMultipleRegisters"];
 
   private static ModbusFunctionCode ParseReadFunction(string name) => name switch
   {
@@ -333,7 +170,6 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   [ObservableProperty]
   public partial ushort Address { get; set; }
 
-  /// <summary>地址进制：0 = 十进制，1 = 十六进制。</summary>
   [ObservableProperty]
   public partial int AddressBase { get; set; }
 
@@ -342,7 +178,8 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
   partial void OnAddressStringChanged(string value)
   {
-    if (ushort.TryParse(value, AddressBase == 0 ? NumberStyles.None : NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var v))
+    if (ushort.TryParse(value, AddressBase == 0 ? NumberStyles.None : NumberStyles.HexNumber,
+          CultureInfo.InvariantCulture, out var v))
     {
       Address = v;
     }
@@ -356,7 +193,6 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   [ObservableProperty]
   public partial ModbusValueType ValueType { get; set; } = ModbusValueType.UShort;
 
-  /// <summary>值类型名称（与 ValueType 同步，供 ComboBox 绑定）。</summary>
   [ObservableProperty]
   public partial string ValueTypeName { get; set; } = "UShort";
 
@@ -371,11 +207,10 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   public string[] ValueTypeNames { get; } =
     ["Bit", "Short", "UShort", "Int", "UInt", "Long", "ULong", "Float", "Double"];
 
-  /// <summary>字节序：DCBA / ABCD / BADC / CDAB。</summary>
   [ObservableProperty]
   public partial string EndianName { get; set; } = "ABCD";
 
-  public static string[] EndianNames { get; } = ["DCBA", "ABCD", "BADC", "CDAB"];
+  public string[] EndianNames { get; } = ["DCBA", "ABCD", "BADC", "CDAB"];
 
   private BigAndSmallEndianEncodingMode Endian => EndianName switch
   {
@@ -385,24 +220,19 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     _ => BigAndSmallEndianEncodingMode.ABCD
   };
 
-  /// <summary>按值类型折算的读取数量（寄存器个数 / 位个数）。</summary>
-  public ushort ReadQuantity => ValueType switch
+  /// <summary>按值类型折算的读取数量。</summary>
+  private ushort ReadQuantity => ValueType switch
   {
     ModbusValueType.Int or ModbusValueType.UInt or ModbusValueType.Float => (ushort)Math.Min(Quantity * 2, 125),
     ModbusValueType.Long or ModbusValueType.ULong or ModbusValueType.Double => (ushort)Math.Min(Quantity * 4, 125),
     _ => Quantity
   };
 
-  /// <summary>写入值（十进制/十六进制字符串）。</summary>
   [ObservableProperty]
   public partial string ValueString { get; set; } = "0";
 
-  /// <summary>值进制：0 = 十进制，1 = 十六进制。</summary>
   [ObservableProperty]
   public partial int ValueBase { get; set; }
-
-  [RelayCommand]
-  private void ClearLogs() => Logs.Clear();
 
   #endregion
 
@@ -412,24 +242,25 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   [RelayCommand]
   private async Task ReadAsync()
   {
-    if (_client is not { IsConnected: true })
+    var client = GetClient();
+    if (client is null)
     {
-      AddLog("未连接。");
       return;
     }
 
     using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
     var request = ModbusRequest.CreateReadRequest(ReadFunction, Address, ReadQuantity, StationId);
     await using var locked = await request.LockAsync(cts.Token);
-    var response = await locked.SendAsync(_client, cts.Token);
+    var response = await locked.SendAsync(client, cts.Token);
 
     if (response.IsSucceed && response.Data.Length > 0)
     {
-      ShowResult(response.Data, response.ReceivedQuantity, Address);
+      ShowResult(response.Data, Address);
+      SetStatus("读取成功");
     }
     else
     {
-      AddLog($"读取失败：{response.Message}");
+      SetStatus($"读取失败：{response.Message}");
     }
   }
 
@@ -437,9 +268,9 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   [RelayCommand]
   private async Task WriteAsync()
   {
-    if (_client is not { IsConnected: true })
+    var client = GetClient();
+    if (client is null)
     {
-      AddLog("未连接。");
       return;
     }
 
@@ -450,10 +281,8 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     {
       ModbusFunctionCode.WriteSingleCoil => ModbusRequest.CreateWriteSingleCoil(
         Address, ValueString.Trim() is not ("0" or "" or "false"), StationId),
-      ModbusFunctionCode.WriteSingleRegister => TryParseValue(ValueString, fromBase, out var single) &&
-        single.Length == 2
-          ? ModbusRequest.CreateWriteSingleRegister(Address, single, StationId)
-          : null,
+      ModbusFunctionCode.WriteSingleRegister when TryParseValue(ValueString, fromBase, out var single) =>
+        ModbusRequest.CreateWriteSingleRegister(Address, single, StationId),
       ModbusFunctionCode.WriteMultipleRegisters => ModbusRequest.CreateWriteMultipleRegisters(
         Address, GetWriteBytes(fromBase), StationId),
       _ => null
@@ -461,19 +290,33 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
     if (request is null)
     {
-      AddLog($"值无效：{ValueString}");
+      SetStatus($"值无效：{ValueString}");
       return;
     }
 
     await using var locked = await request.LockAsync(cts.Token);
-    var response = await locked.SendAsync(_client, cts.Token);
-    if (!response.IsSucceed)
-    {
-      AddLog($"写入失败：{response.Message}");
-    }
+    var response = await locked.SendAsync(client, cts.Token);
+    SetStatus(response.IsSucceed ? "写入成功" : $"写入失败：{response.Message}");
   }
 
-  /// <summary>按值类型把输入解析为字节序列。</summary>
+  private IModbusClient? GetClient()
+  {
+    if (SelectedChannel is null)
+    {
+      SetStatus("未选择通道");
+      return null;
+    }
+
+    var client = _channels.GetRuntime(SelectedChannel).ModbusClient;
+    if (client is not { IsConnected: true })
+    {
+      SetStatus("通道未打开");
+      return null;
+    }
+
+    return client;
+  }
+
   private byte[] GetWriteBytes(int fromBase)
   {
     var text = ValueString.Trim();
@@ -508,11 +351,9 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     bytes = [];
     try
     {
-      bytes = ValueType switch
-      {
-        ModbusValueType.Short => Convert.ToInt16(text, fromBase).ToByteArray(Endian),
-        _ => Convert.ToUInt16(text, fromBase).ToByteArray(Endian)
-      };
+      bytes = ValueType == ModbusValueType.Short
+        ? Convert.ToInt16(text, fromBase).ToByteArray(Endian)
+        : Convert.ToUInt16(text, fromBase).ToByteArray(Endian);
       return bytes.Length == 2;
     }
     catch
@@ -525,11 +366,9 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
   #region 轮询
 
-  /// <summary>轮询间隔（毫秒）。</summary>
   [ObservableProperty]
   public partial int PollIntervalMs { get; set; } = 1000;
 
-  /// <summary>开始 / 停止轮询读取。</summary>
   [RelayCommand]
   private async Task TogglePollingAsync()
   {
@@ -539,15 +378,14 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
       return;
     }
 
-    if (!(_client is { IsConnected: true }))
+    if (GetClient() is null)
     {
-      AddLog("未连接。");
       return;
     }
 
     if (PollIntervalMs is < 100 or > 60000)
     {
-      AddLog("轮询间隔需在 100 ~ 60000 毫秒之间。");
+      SetStatus("轮询间隔需在 100 ~ 60000 毫秒之间");
       return;
     }
 
@@ -560,13 +398,30 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
       using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(PollIntervalMs));
       while (!ct.IsCancellationRequested && await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
       {
-        if (_client is { IsConnected: true })
-        {
-          await ReadCoreAsync(ct).ConfigureAwait(false);
-        }
-        else
+        var client = SelectedChannel is null ? null : _channels.GetRuntime(SelectedChannel).ModbusClient;
+        if (client is not { IsConnected: true })
         {
           StopPolling();
+          break;
+        }
+
+        try
+        {
+          var request = ModbusRequest.CreateReadRequest(ReadFunction, Address, ReadQuantity, StationId);
+          await using var locked = await request.LockAsync(ct);
+          var response = await locked.SendAsync(client, ct);
+          if (response.IsSucceed && response.Data.Length > 0)
+          {
+            ShowResult(response.Data, Address);
+          }
+        }
+        catch (OperationCanceledException)
+        {
+          throw;
+        }
+        catch (Exception ex)
+        {
+          SetStatus($"轮询失败：{ex.Message}");
         }
       }
     }
@@ -592,29 +447,15 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
   #region 读结果
 
-  /// <summary>读结果行（寄存器：HEX/DEC/位串；线圈：位串）。</summary>
   public ObservableCollection<ModbusResultRow> ResultRows { get; } = [];
 
-  private async Task ReadCoreAsync(CancellationToken ct)
-  {
-    var request = ModbusRequest.CreateReadRequest(ReadFunction, Address, ReadQuantity, StationId);
-    await using var locked = await request.LockAsync(ct);
-    var response = await locked.SendAsync(_client!, ct);
-
-    if (response.IsSucceed && response.Data.Length > 0)
-    {
-      ShowResult(response.Data, response.ReceivedQuantity, Address);
-    }
-  }
-
-  private void ShowResult(byte[] data, ushort receivedQuantity, ushort startAddress)
+  private void ShowResult(byte[] data, ushort startAddress)
   {
     var isCoil = ReadFunction is ModbusFunctionCode.ReadCoils or ModbusFunctionCode.ReadDiscreteInputs;
     Dispatcher.UIThread.Post(() =>
     {
       ResultRows.Clear();
-      var count = isCoil ? data.Length / 2 : data.Length / 2;
-
+      var count = data.Length / 2;
       for (var i = 0; i < count; i++)
       {
         var bytes = data.AsSpan(i * 2, 2).ToArray();
@@ -628,31 +469,33 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
 
   #endregion
 
-  #region 帧日志与设置
+  #region 帧日志
 
-  /// <summary>帧日志。</summary>
   public ObservableCollection<FrameLog> Logs { get; } = [];
 
-  /// <summary>发送字节数。</summary>
   [ObservableProperty]
   public partial long TxBytes { get; set; }
 
-  /// <summary>接收字节数。</summary>
   [ObservableProperty]
   public partial long RxBytes { get; set; }
 
-  private void AppendLog(byte[] content, bool isSent)
+  private void OnFrameArrived(FrameRecord record)
   {
+    if (SelectedChannel is null || !string.Equals(record.Channel, SelectedChannel.Name, StringComparison.Ordinal))
+    {
+      return;
+    }
+
     Dispatcher.UIThread.Post(() =>
     {
-      Logs.Add(new FrameLog(content, isSent));
-      if (isSent)
+      Logs.Add(new FrameLog(record.Data, record.IsSent, record.Time));
+      if (record.IsSent)
       {
-        TxBytes += content.Length;
+        TxBytes += record.Length;
       }
       else
       {
-        RxBytes += content.Length;
+        RxBytes += record.Length;
       }
 
       while (Logs.Count > _settings.LogMaxLines)
@@ -662,43 +505,23 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     });
   }
 
-  private void AddLog(string message) => SetStatus(message);
-
-  /// <summary>更新状态提示（线程安全）。</summary>
-  private void SetStatus(string message) =>
-    Dispatcher.UIThread.Post(() => StatusText = message);
-
-  private void RefreshSerialPorts()
+  [RelayCommand]
+  private void ClearLogs()
   {
-    SerialPortNames.Clear();
-    foreach (var name in SerialPort.GetPortNames())
-    {
-      SerialPortNames.Add(name);
-    }
-
-    if (SerialPortNames.Count == 0)
-    {
-      SerialPortNames.Add("None");
-    }
-
-    if (!SerialPortNames.Contains(PortName))
-    {
-      PortName = SerialPortNames[0];
-    }
+    Logs.Clear();
+    TxBytes = 0;
+    RxBytes = 0;
   }
+
+  private void SetStatus(string message) => Dispatcher.UIThread.Post(() => StatusText = message);
+
+  #endregion
+
+  #region 设置
 
   private void LoadSettings()
   {
     var s = _settings.ModbusClient;
-    LinkType = Enum.TryParse<ModbusClientLinkType>(s.LinkType, out var lt) ? lt : ModbusClientLinkType.Tcp;
-    PortName = s.PortName;
-    BaudRate = s.BaudRate;
-    DataBits = s.DataBits;
-    ParityName = s.Parity;
-    StopBitsName = s.StopBits;
-    HandshakeName = s.Handshake;
-    TargetIp = s.TargetIp;
-    TargetPort = s.TargetPort;
     StationId = s.StationId;
     ReadFunctionName = s.ReadFunction;
     WriteFunctionName = s.WriteFunction;
@@ -706,23 +529,14 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     AddressString = s.Address.ToString();
     Quantity = s.Quantity;
     ValueType = Enum.TryParse<ModbusValueType>(s.ValueType, out var vt) ? vt : ModbusValueType.UShort;
+    ValueTypeName = ValueType.ToString();
     EndianName = s.Endian;
     PollIntervalMs = s.PollIntervalMs;
-    RefreshSerialPorts();
   }
 
   private void SaveSettings()
   {
     var s = _settings.ModbusClient;
-    s.LinkType = LinkType.ToString();
-    s.PortName = PortName;
-    s.BaudRate = BaudRate;
-    s.DataBits = DataBits;
-    s.Parity = ParityName;
-    s.StopBits = StopBitsName;
-    s.Handshake = HandshakeName;
-    s.TargetIp = TargetIp;
-    s.TargetPort = (ushort)Math.Clamp(TargetPort, 0, ushort.MaxValue);
     s.StationId = StationId;
     s.ReadFunction = ReadFunctionName;
     s.WriteFunction = WriteFunctionName;
@@ -764,18 +578,16 @@ public sealed class ModbusResultRow
   public static ModbusResultRow FromRegisterBytes(ushort address, byte[] bytes)
   {
     var raw = bytes.AsSpan().ToUInt16(true);
-    var hex = $"{raw:X4}";
-    var dec = $"{raw:D}";
-    var bits = Convert.ToString(bytes[1], 2).PadLeft(8, '0');
-    return new ModbusResultRow(address, hex, dec, bits);
+    return new ModbusResultRow(address, $"{raw:X4}", $"{raw:D}",
+      Convert.ToString(bytes[1], 2).PadLeft(8, '0'));
   }
 
-  /// <summary>从 2 字节线圈位图构造行（LSB0 位串）。</summary>
+  /// <summary>从 2 字节线圈位图构造行。</summary>
   public static ModbusResultRow FromCoilBytes(ushort address, byte[] bytes)
   {
     var raw = BitConverter.ToUInt16(bytes, 0);
-    var bits = Convert.ToString(bytes[0], 2).PadLeft(8, '0') + " " +
-      Convert.ToString(bytes[1], 2).PadLeft(8, '0');
-    return new ModbusResultRow(address, $"{raw:X4}", $"{raw:D}", bits);
+    return new ModbusResultRow(address, $"{raw:X4}", $"{raw:D}",
+      Convert.ToString(bytes[0], 2).PadLeft(8, '0') + " " +
+      Convert.ToString(bytes[1], 2).PadLeft(8, '0'));
   }
 }

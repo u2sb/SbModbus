@@ -1,7 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:infra="using:SbModbus.Tool.Infrastructure"
-             xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+             xmlns:vm="using:SbModbus.Tool.ViewModels"
              xmlns:views="using:SbModbus.Tool.Views.Pages"
              x:Class="SbModbus.Tool.App"
              RequestedThemeVariant="Light">
@@ -21,6 +21,9 @@
 
   <!-- ViewModel → View 映射 -->
   <Application.DataTemplates>
+    <DataTemplate DataType="vm:ConnectionsPageViewModel">
+      <views:ConnectionsPage />
+    </DataTemplate>
     <DataTemplate DataType="vm:SerialAssistantPageViewModel">
       <views:SerialAssistantPage />
     </DataTemplate>
@@ -29,6 +32,12 @@
     </DataTemplate>
     <DataTemplate DataType="vm:ModbusServerPageViewModel">
       <views:ModbusServerPage />
+    </DataTemplate>
+    <DataTemplate DataType="vm:FramesPageViewModel">
+      <views:FramesPage />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ModbusProgramPageViewModel">
+      <views:ModbusProgramPage />
     </DataTemplate>
   </Application.DataTemplates>
 

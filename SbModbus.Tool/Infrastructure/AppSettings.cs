@@ -41,6 +41,9 @@ public sealed class AppSettings
 
   public ModbusServerSettings ModbusServer { get; set; } = new();
 
+  /// <summary>连接通道配置。</summary>
+  public List<ChannelProfile> Channels { get; set; } = [];
+
   /// <summary>加载设置；文件不存在或损坏时返回默认值。</summary>
   public static AppSettings Load()
   {
@@ -79,27 +82,9 @@ public sealed class AppSettings
 /// <summary>串口助手页设置。</summary>
 public sealed class SerialAssistantSettings
 {
-  public string LinkType { get; set; } = "SerialPort";
+  public bool UseHex { get; set; } = true;
 
-  public string PortName { get; set; } = string.Empty;
-
-  public int BaudRate { get; set; } = 9600;
-
-  public int DataBits { get; set; } = 8;
-
-  public string Parity { get; set; } = "None";
-
-  public string StopBits { get; set; } = "1";
-
-  public string Handshake { get; set; } = "None";
-
-  public string TargetIp { get; set; } = "127.0.0.1";
-
-  public ushort TargetPort { get; set; } = 13567;
-
-  public string LocalIp { get; set; } = "0.0.0.0";
-
-  public ushort LocalPort { get; set; } = 13567;
+  public int LoopIntervalMs { get; set; } = 1000;
 }
 
 /// <summary>Modbus 客户端页设置。</summary>

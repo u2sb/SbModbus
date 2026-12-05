@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+             xmlns:vm="using:SbModbus.Tool.ViewModels"
              xmlns:infra="using:SbModbus.Tool.Infrastructure"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="720"
              x:Class="SbModbus.Tool.Views.Pages.ModbusServerPage"

@@ -1,6 +1,4 @@
 using System.Collections.ObjectModel;
-using System.IO.Ports;
-using System.Net;
 using System.Text;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,28 +6,16 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using SbModbus.Tool.Infrastructure;
 using SbModbus.Transports;
-using SbModbus.Transports.NetTransports;
-using SbModbus.Transports.SerialPortTransports;
 
-namespace SbModbus.Tool.ViewModels.Pages;
+namespace SbModbus.Tool.ViewModels;
 
-/// <summary>连接类型。</summary>
-public enum SerialLinkType
-{
-  SerialPort,
-  TcpClient,
-  TcpServer,
-  UdpClient,
-  UdpServer
-}
-
-/// <summary>服务端模式下的一条客户端会话。</summary>
+/// <summary>服务端通道的一条会话。</summary>
 public sealed class SessionItem
 {
-  public SessionItem(string name, ITransport transport)
+  public SessionItem(ITransport transport)
   {
-    Name = name;
     Transport = transport;
+    Name = transport.Name.Length > 0 ? transport.Name : transport.GetTransportInfo();
   }
 
   public string Name { get; }
@@ -37,31 +23,125 @@ public sealed class SessionItem
   public ITransport Transport { get; }
 }
 
-/// <summary>串口助手页：串口 / TCP / UDP 的原始字节收发调试。</summary>
+/// <summary>串口助手：基于原始字节通道的收发调试。</summary>
 public partial class SerialAssistantPageViewModel : ObservableObject, IDisposable
 {
+  private readonly ChannelManager _channels;
   private readonly AppSettings _settings;
-  private readonly FrameRecorder _recorder;
-
-  private ITransport? _transport;
-  private TcpSessionServer? _tcpServer;
-  private UdpSessionServer? _udpServer;
   private CancellationTokenSource? _loopCts;
 
   public SerialAssistantPageViewModel()
   {
+    _channels = App.Services.GetRequiredService<ChannelManager>();
     _settings = App.Services.GetRequiredService<AppSettings>();
-    _recorder = App.Services.GetRequiredService<FrameRecorder>();
+    _channels.Changed += OnChannelsChanged;
+    FrameBus.Instance.FrameArrived += OnFrameArrived;
+    RebuildChannels();
+    SelectedChannel = Channels.FirstOrDefault();
     LoadSettings();
   }
 
-  /// <summary>连接类型。</summary>
-  [ObservableProperty]
-  public partial SerialLinkType LinkType { get; set; } = SerialLinkType.SerialPort;
+  /// <summary>可选通道（原始字节类）。</summary>
+  public ObservableCollection<ChannelProfile> Channels { get; } = [];
 
-  /// <summary>是否已连接。</summary>
   [ObservableProperty]
-  public partial bool IsConnected { get; set; }
+  public partial ChannelProfile? SelectedChannel { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsOpen { get; set; }
+
+  [ObservableProperty]
+  public partial string StatusText { get; set; } = "未打开";
+
+  public ObservableCollection<SessionItem> Sessions { get; } = [];
+
+  [ObservableProperty]
+  public partial SessionItem? SelectedSession { get; set; }
+
+  public void Dispose()
+  {
+    _channels.Changed -= OnChannelsChanged;
+    FrameBus.Instance.FrameArrived -= OnFrameArrived;
+    StopLoop();
+  }
+
+  partial void OnSelectedChannelChanged(ChannelProfile? value) => RefreshState();
+
+  private void OnChannelsChanged()
+  {
+    RebuildChannels();
+    if (SelectedChannel is null || !Channels.Contains(SelectedChannel))
+    {
+      SelectedChannel = Channels.FirstOrDefault();
+    }
+  }
+
+  private void RebuildChannels()
+  {
+    Channels.Clear();
+    foreach (var profile in _channels.Profiles.Where(p => !p.IsModbusMaster))
+    {
+      Channels.Add(profile);
+    }
+  }
+
+  private void RefreshState()
+  {
+    if (SelectedChannel is null)
+    {
+      IsOpen = false;
+      StatusText = "未选择通道";
+      Sessions.Clear();
+      return;
+    }
+
+    var runtime = _channels.GetRuntime(SelectedChannel);
+    IsOpen = runtime.IsOpen;
+    StatusText = runtime.IsOpen ? "已打开" : runtime.LastError is { Length: > 0 } e ? $"未打开：{e}" : "未打开";
+    Sessions.Clear();
+    foreach (var session in runtime.Sessions)
+    {
+      Sessions.Add(new SessionItem(session));
+    }
+
+    SelectedSession = Sessions.LastOrDefault();
+  }
+
+  #region 打开/关闭
+
+  [RelayCommand]
+  private async Task OpenAsync()
+  {
+    if (SelectedChannel is null)
+    {
+      return;
+    }
+
+    await _channels.OpenAsync(SelectedChannel);
+    RefreshState();
+  }
+
+  [RelayCommand]
+  private async Task CloseAsync()
+  {
+    if (SelectedChannel is null)
+    {
+      return;
+    }
+
+    await _channels.CloseAsync(SelectedChannel);
+    RefreshState();
+  }
+
+  [RelayCommand]
+  private void RefreshChannels() => RefreshState();
+
+  #endregion
+
+  #region 帧总线
+
+  /// <summary>帧日志。</summary>
+  public ObservableCollection<FrameLog> Logs { get; } = [];
 
   /// <summary>发送字节数。</summary>
   [ObservableProperty]
@@ -71,409 +151,23 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
   [ObservableProperty]
   public partial long RxBytes { get; set; }
 
-  /// <summary>是否正在循环发送。</summary>
-  [ObservableProperty]
-  public partial bool IsLoopSending { get; set; }
-
-  public void Dispose() => Disconnect();
-
-  partial void OnLinkTypeChanged(SerialLinkType value)
+  private void OnFrameArrived(FrameRecord record)
   {
-    Disconnect();
-    if (value == SerialLinkType.SerialPort)
+    if (SelectedChannel is null || !string.Equals(record.Channel, SelectedChannel.Name, StringComparison.Ordinal))
     {
-      RefreshSerialPorts();
-    }
-  }
-
-  #region 连接与断开
-
-  /// <summary>连接（服务端类型为启动监听）。</summary>
-  [RelayCommand]
-  private async Task ConnectAsync()
-  {
-    Disconnect();
-
-    try
-    {
-      switch (LinkType)
-      {
-        case SerialLinkType.SerialPort:
-          await ConnectSerialAsync();
-          break;
-        case SerialLinkType.TcpClient:
-          await ConnectTcpClientAsync();
-          break;
-        case SerialLinkType.TcpServer:
-          await StartTcpServerAsync();
-          break;
-        case SerialLinkType.UdpClient:
-          await ConnectUdpClientAsync();
-          break;
-        case SerialLinkType.UdpServer:
-          await StartUdpServerAsync();
-          break;
-      }
-
-      SaveSettings();
-    }
-    catch (Exception ex)
-    {
-      AddSystemLog($"连接失败：{ex.Message}");
-      Disconnect();
-    }
-  }
-
-  /// <summary>断开（服务端类型为停止监听）。</summary>
-  [RelayCommand]
-  private void Disconnect()
-  {
-    StopLoop();
-
-    if (_transport is not null)
-    {
-      _transport.OnDataReceived -= OnTransportDataReceived;
-      _transport.OnDataSent -= OnTransportDataSent;
-      _transport.OnConnectStateChanged -= OnTransportStateChanged;
-
-      if (_transport.IsConnected)
-      {
-        _ = _transport.DisconnectAsync();
-      }
-
-      _transport.Dispose();
-      _transport = null;
-    }
-
-    if (_tcpServer is not null)
-    {
-      _tcpServer.OnSessionConnected -= OnServerSessionConnected;
-      _tcpServer.OnSessionDisconnected -= OnServerSessionDisconnected;
-      _ = _tcpServer.StopAsync();
-      _tcpServer.Dispose();
-      _tcpServer = null;
-    }
-
-    if (_udpServer is not null)
-    {
-      _udpServer.OnSessionConnected -= OnServerSessionConnected;
-      _udpServer.OnSessionDisconnected -= OnServerSessionDisconnected;
-      _ = _udpServer.StopAsync();
-      _udpServer.Dispose();
-      _udpServer = null;
-    }
-
-    Sessions.Clear();
-    SelectedSession = null;
-    IsConnected = false;
-    TxBytes = 0;
-    RxBytes = 0;
-  }
-
-  private async Task ConnectSerialAsync()
-  {
-    var transport = new SerialPortTransport
-    {
-      PortName = PortName,
-      BaudRate = BaudRate,
-      DataBits = DataBits,
-      Parity = ParseParity(),
-      StopBits = ParseStopBits(),
-      Handshake = ParseHandshake(),
-      DtrEnable = DtrEnable,
-      RtsEnable = RtsEnable,
-      ReadTimeout = 2000,
-      WriteTimeout = 2000
-    };
-
-    await ConnectTransportAsync(transport);
-  }
-
-  private async Task ConnectTcpClientAsync()
-  {
-    if (!IPAddress.TryParse(TargetIp, out var address))
-    {
-      AddSystemLog("目标地址无效。");
       return;
     }
 
-    var transport = new TcpClientTransport { RemoteAddress = address, RemotePort = (ushort)TargetPort };
-    await ConnectTransportAsync(transport);
-  }
-
-  private async Task ConnectUdpClientAsync()
-  {
-    if (!IPAddress.TryParse(TargetIp, out var address))
-    {
-      AddSystemLog("目标地址无效。");
-      return;
-    }
-
-    var transport = new UdpClientTransport { RemoteAddress = address, RemotePort = (ushort)TargetPort };
-    await ConnectTransportAsync(transport);
-  }
-
-  private async Task ConnectTransportAsync(ITransport transport)
-  {
-    transport.Init();
-    transport.OnDataReceived += OnTransportDataReceived;
-    transport.OnDataSent += OnTransportDataSent;
-    transport.OnConnectStateChanged += OnTransportStateChanged;
-
-    if (!await transport.ConnectAsync())
-    {
-      AddSystemLog($"{transport.GetTransportInfo()} 连接失败。");
-      transport.Dispose();
-      return;
-    }
-
-    _transport = transport;
-    IsConnected = true;
-  }
-
-  private async Task StartTcpServerAsync()
-  {
-    if (!IPAddress.TryParse(LocalIp, out var address))
-    {
-      AddSystemLog("本地地址无效。");
-      return;
-    }
-
-    var server = new TcpSessionServer(address, (ushort)Math.Clamp(LocalPort, 0, ushort.MaxValue));
-    server.OnSessionConnected += OnServerSessionConnected;
-    server.OnSessionDisconnected += OnServerSessionDisconnected;
-    await server.StartAsync();
-
-    _tcpServer = server;
-    IsConnected = true;
-    AddSystemLog($"TCP 监听已启动：{LocalIp}:{LocalPort}");
-  }
-
-  private async Task StartUdpServerAsync()
-  {
-    if (!IPAddress.TryParse(LocalIp, out var address))
-    {
-      AddSystemLog("本地地址无效。");
-      return;
-    }
-
-    var server = new UdpSessionServer(address, (ushort)Math.Clamp(LocalPort, 0, ushort.MaxValue));
-    server.OnSessionConnected += OnServerSessionConnected;
-    server.OnSessionDisconnected += OnServerSessionDisconnected;
-    await server.StartAsync();
-
-    _udpServer = server;
-    IsConnected = true;
-    AddSystemLog($"UDP 监听已启动：{LocalIp}:{LocalPort}");
-  }
-
-  #endregion
-
-  #region 串口参数
-
-  [ObservableProperty]
-  public partial string PortName { get; set; } = string.Empty;
-
-  [ObservableProperty]
-  public partial int BaudRate { get; set; } = 9600;
-
-  [ObservableProperty]
-  public partial int DataBits { get; set; } = 8;
-
-  [ObservableProperty]
-  public partial string ParityName { get; set; } = "None";
-
-  [ObservableProperty]
-  public partial string StopBitsName { get; set; } = "1";
-
-  [ObservableProperty]
-  public partial string HandshakeName { get; set; } = "None";
-
-  [ObservableProperty]
-  public partial bool DtrEnable { get; set; }
-
-  [ObservableProperty]
-  public partial bool RtsEnable { get; set; }
-
-  [ObservableProperty]
-  public partial bool BreakState { get; set; }
-
-  public ObservableCollection<string> SerialPortNames { get; } = [];
-
-  public SerialLinkType[] LinkTypes { get; } = [.. Enum.GetValues<SerialLinkType>()];
-
-  public int[] DataBitsValues { get; } = [5, 6, 7, 8];
-
-  public string[] ParityNames { get; } = ["None", "Odd", "Even", "Mark", "Space"];
-
-  public string[] StopBitsNames { get; } = ["None", "1", "2", "1.5"];
-
-  public string[] HandshakeNames { get; } = ["None", "XOnXOff", "RequestToSend", "RequestToSendXOnXOff"];
-
-  [RelayCommand]
-  private void RefreshSerialPorts()
-  {
-    SerialPortNames.Clear();
-    foreach (var name in SerialPort.GetPortNames())
-    {
-      SerialPortNames.Add(name);
-    }
-
-    if (SerialPortNames.Count == 0)
-    {
-      SerialPortNames.Add("None");
-    }
-
-    if (!SerialPortNames.Contains(PortName))
-    {
-      PortName = SerialPortNames[0];
-    }
-  }
-
-  private Parity ParseParity() => ParityName switch
-  {
-    "Odd" => Parity.Odd,
-    "Even" => Parity.Even,
-    "Mark" => Parity.Mark,
-    "Space" => Parity.Space,
-    _ => Parity.None
-  };
-
-  private StopBits ParseStopBits() => StopBitsName switch
-  {
-    "None" => StopBits.None,
-    "2" => StopBits.Two,
-    "1.5" => StopBits.OnePointFive,
-    _ => StopBits.One
-  };
-
-  private Handshake ParseHandshake() => HandshakeName switch
-  {
-    "XOnXOff" => Handshake.XOnXOff,
-    "RequestToSend" => Handshake.RequestToSend,
-    "RequestToSendXOnXOff" => Handshake.RequestToSendXOnXOff,
-    _ => Handshake.None
-  };
-
-  #endregion
-
-  #region 网络参数与会话
-
-  [ObservableProperty]
-  public partial string TargetIp { get; set; } = "127.0.0.1";
-
-  [ObservableProperty]
-  public partial int TargetPort { get; set; } = 13567;
-
-  [ObservableProperty]
-  public partial string LocalIp { get; set; } = "0.0.0.0";
-
-  [ObservableProperty]
-  public partial int LocalPort { get; set; } = 13567;
-
-  /// <summary>服务端模式下的客户端会话。</summary>
-  public ObservableCollection<SessionItem> Sessions { get; } = [];
-
-  [ObservableProperty]
-  public partial SessionItem? SelectedSession { get; set; }
-
-  private void OnServerSessionConnected(ITransport transport)
-  {
-    transport.OnDataReceived += OnServerSessionDataReceived;
-    var item = new SessionItem(transport.Name.Length > 0 ? transport.Name : transport.GetTransportInfo(), transport);
-    Dispatcher.UIThread.Post(() => Sessions.Add(item));
-  }
-
-  private void OnServerSessionDisconnected(ITransport transport)
-  {
-    transport.OnDataReceived -= OnServerSessionDataReceived;
     Dispatcher.UIThread.Post(() =>
     {
-      var item = Sessions.FirstOrDefault(s => ReferenceEquals(s.Transport, transport));
-      if (item is not null)
+      Logs.Add(new FrameLog(record.Data, record.IsSent, record.Time));
+      if (record.IsSent)
       {
-        Sessions.Remove(item);
-        if (ReferenceEquals(SelectedSession, item))
-        {
-          SelectedSession = null;
-        }
-      }
-    });
-  }
-
-  private void OnServerSessionDataReceived(ITransport sender, DataReceivedEventArgs e)
-  {
-    var data = Flatten(e.Data);
-    _recorder.Write(data, false);
-    AppendLog(data, false);
-  }
-
-  #endregion
-
-  #region 收发事件
-
-  private void OnTransportDataReceived(ITransport sender, DataReceivedEventArgs e)
-  {
-    var data = Flatten(e.Data);
-    if (data.Length == 0)
-    {
-      return;
-    }
-
-    _recorder.Write(data, false);
-    AppendLog(data, false);
-  }
-
-  private void OnTransportDataSent(ITransport sender, ReadOnlyMemory<byte> data)
-  {
-    if (data.IsEmpty)
-    {
-      return;
-    }
-
-    var bytes = data.ToArray();
-    _recorder.Write(bytes, true);
-    AppendLog(bytes, true);
-  }
-
-  private void OnTransportStateChanged(ITransport sender, bool connected)
-  {
-    Dispatcher.UIThread.Post(() => IsConnected = connected);
-  }
-
-  /// <summary>把接收环的两段视图复制为连续数组（事件返回后视图即失效）。</summary>
-  private static byte[] Flatten(in Sb.Extensions.System.Buffers.RingBufferMemory<byte> window)
-  {
-    if (window.Second.IsEmpty)
-    {
-      return window.First.Span.ToArray();
-    }
-
-    var result = new byte[window.Length];
-    window.First.Span.CopyTo(result);
-    window.Second.Span.CopyTo(result.AsSpan(window.First.Length));
-    return result;
-  }
-
-  #endregion
-
-  #region 日志
-
-  /// <summary>帧日志。</summary>
-  public ObservableCollection<FrameLog> Logs { get; } = [];
-
-  private void AppendLog(byte[] content, bool isSent)
-  {
-    Dispatcher.UIThread.Post(() =>
-    {
-      Logs.Add(new FrameLog(content, isSent));
-      if (isSent)
-      {
-        TxBytes += content.Length;
+        TxBytes += record.Length;
       }
       else
       {
-        RxBytes += content.Length;
+        RxBytes += record.Length;
       }
 
       while (Logs.Count > _settings.LogMaxLines)
@@ -483,14 +177,13 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
     });
   }
 
-  private void AddSystemLog(string message)
-  {
-    Dispatcher.UIThread.Post(() =>
-      Logs.Add(new FrameLog(Encoding.UTF8.GetBytes(message), true)));
-  }
-
   [RelayCommand]
-  private void ClearLogs() => Logs.Clear();
+  private void ClearLogs()
+  {
+    Logs.Clear();
+    TxBytes = 0;
+    RxBytes = 0;
+  }
 
   #endregion
 
@@ -502,11 +195,9 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
   [ObservableProperty]
   public partial string InputString { get; set; } = string.Empty;
 
-  /// <summary>输入内容的字节预览。</summary>
   [ObservableProperty]
   public partial string OutputPreview { get; set; } = string.Empty;
 
-  /// <summary>发送历史（最近 20 条，去重置顶）；选中即回填输入框。</summary>
   public ObservableCollection<string> SendHistory { get; } = [];
 
   [ObservableProperty]
@@ -520,7 +211,9 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
     }
   }
 
-  /// <summary>循环发送间隔（毫秒）。</summary>
+  [ObservableProperty]
+  public partial bool IsLoopSending { get; set; }
+
   [ObservableProperty]
   public partial int LoopIntervalMs { get; set; } = 1000;
 
@@ -528,7 +221,6 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
 
   partial void OnUseHexChanged(bool value) => RefreshPreview();
 
-  /// <summary>把输入按当前模式解析为字节；HEX 模式容忍空格/逗号/冒号/"0x" 前缀。</summary>
   private byte[] GetInputBytes()
   {
     if (!UseHex)
@@ -554,14 +246,10 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
     OutputPreview = bytes.Length == 0 ? string.Empty : FrameLog.FormatHex(bytes);
   }
 
-  private ITransport? SendTarget =>
-    LinkType is SerialLinkType.TcpServer or SerialLinkType.UdpServer ? SelectedSession?.Transport : _transport;
-
   [RelayCommand]
   private async Task SendAsync()
   {
-    var target = SendTarget;
-    if (target is not { IsConnected: true })
+    if (SelectedChannel is null || !IsOpen)
     {
       return;
     }
@@ -572,14 +260,12 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
       return;
     }
 
-    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-    using var lt = await target.LockAsync(cts.Token);
-    await lt.WriteAsync(bytes, cts.Token);
-
+    var runtime = _channels.GetRuntime(SelectedChannel);
+    var session = SelectedChannel.IsServerEndpoint ? SelectedSession?.Transport : null;
+    await runtime.SendRawAsync(bytes, session);
     PushHistory(InputString);
   }
 
-  /// <summary>开始 / 停止循环发送。</summary>
   [RelayCommand]
   private async Task ToggleLoopAsync()
   {
@@ -591,7 +277,7 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
 
     if (LoopIntervalMs is < 50 or > 60000)
     {
-      AddSystemLog("循环发送间隔需在 50 ~ 60000 毫秒之间。");
+      StatusText = "循环间隔需在 50 ~ 60000 毫秒之间";
       return;
     }
 
@@ -604,8 +290,13 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
       using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(LoopIntervalMs));
       while (!ct.IsCancellationRequested && await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
       {
-        var target = SendTarget;
-        if (target is not { IsConnected: true })
+        if (SelectedChannel is null)
+        {
+          continue;
+        }
+
+        var runtime = _channels.GetRuntime(SelectedChannel);
+        if (!runtime.IsOpen)
         {
           continue;
         }
@@ -616,17 +307,13 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
           continue;
         }
 
-        using var lt = await target.LockAsync(ct);
-        await lt.WriteAsync(bytes, ct);
+        await runtime.SendRawAsync(bytes,
+          SelectedChannel.IsServerEndpoint ? SelectedSession?.Transport : null);
       }
     }
     catch (OperationCanceledException)
     {
       // 正常停止
-    }
-    catch (Exception ex)
-    {
-      AddSystemLog($"循环发送异常：{ex.Message}");
     }
     finally
     {
@@ -667,36 +354,18 @@ public partial class SerialAssistantPageViewModel : ObservableObject, IDisposabl
   private void LoadSettings()
   {
     var s = _settings.SerialAssistant;
-    LinkType = Enum.TryParse<SerialLinkType>(s.LinkType, out var lt) ? lt : SerialLinkType.SerialPort;
-    PortName = s.PortName;
-    BaudRate = s.BaudRate;
-    DataBits = s.DataBits;
-    ParityName = s.Parity;
-    StopBitsName = s.StopBits;
-    HandshakeName = s.Handshake;
-    TargetIp = s.TargetIp;
-    TargetPort = s.TargetPort;
-    LocalIp = s.LocalIp;
-    LocalPort = s.LocalPort;
-    RefreshSerialPorts();
+    LoopIntervalMs = s.LoopIntervalMs;
+    UseHex = s.UseHex;
   }
 
   private void SaveSettings()
   {
-    var s = _settings.SerialAssistant;
-    s.LinkType = LinkType.ToString();
-    s.PortName = PortName;
-    s.BaudRate = BaudRate;
-    s.DataBits = DataBits;
-    s.Parity = ParityName;
-    s.StopBits = StopBitsName;
-    s.Handshake = HandshakeName;
-    s.TargetIp = TargetIp;
-    s.TargetPort = (ushort)Math.Clamp(TargetPort, 0, ushort.MaxValue);
-    s.LocalIp = LocalIp;
-    s.LocalPort = (ushort)Math.Clamp(LocalPort, 0, ushort.MaxValue);
+    _settings.SerialAssistant.LoopIntervalMs = LoopIntervalMs;
+    _settings.SerialAssistant.UseHex = UseHex;
     _settings.Save();
   }
+
+  partial void OnLoopIntervalMsChanged(int value) => SaveSettings();
 
   #endregion
 }

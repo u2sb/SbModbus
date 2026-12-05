@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SbModbus.Tool.ViewModels"
+             xmlns:infra="using:SbModbus.Tool.Infrastructure"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
+             x:Class="SbModbus.Tool.Views.Pages.FramesPage"
+             x:DataType="vm:FramesPageViewModel">
+
+  <Design.DataContext>
+    <vm:FramesPageViewModel />
+  </Design.DataContext>
+
+  <Grid RowDefinitions="Auto,8,*">
+
+    <Border Grid.Row="0" Classes="card">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto" RowDefinitions="Auto">
+        <TextBlock Text="通道" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding ChannelOptions}"
+                  SelectedItem="{Binding ChannelFilter, Mode=TwoWay}" />
+        <TextBlock Grid.Column="2" Text="方向" VerticalAlignment="Center" Margin="16,0,8,0" />
+        <ComboBox Grid.Column="3" Width="100" ItemsSource="{Binding DirectionOptions}"
+                  SelectedItem="{Binding DirectionFilter, Mode=TwoWay}" />
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
+          <RadioButton GroupName="framesDisplay" Content="HEX" IsChecked="{Binding UseHex, Mode=TwoWay}" />
+          <RadioButton GroupName="framesDisplay" Content="文本" IsChecked="{Binding !UseHex, Mode=TwoWay}" />
+        </StackPanel>
+        <CheckBox Grid.Column="6" Content="自动滚动" IsChecked="{Binding AutoScroll}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="8">
+          <Button Content="导出" Command="{Binding ExportCommand}" />
+          <Button Content="清空" Classes="danger" Command="{Binding ClearCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="2" Classes="logArea">
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Name="LogScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Frames}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="infra:FrameRecord">
+                <Grid ColumnDefinitions="96,140,34,48,*" Margin="0,1">
+                  <SelectableTextBlock Grid.Column="0" Classes="logTime" Text="{Binding TimeString}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Channel}" FontSize="12"
+                             Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding Direction}" FontFamily="{DynamicResource FontMono}"
+                             FontSize="12" FontWeight="Bold"
+                             Foreground="{DynamicResource SentBrush}" IsVisible="{Binding IsSent}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Direction}" FontFamily="{DynamicResource FontMono}"
+                             FontSize="12" FontWeight="Bold"
+                             Foreground="{DynamicResource RecvBrush}" IsVisible="{Binding !IsSent}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Length}" FontFamily="{DynamicResource FontMono}"
+                             FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <SelectableTextBlock Grid.Column="4" Classes="logLine" Text="{Binding HexString}"
+                                       IsVisible="{Binding $parent[UserControl].((vm:FramesPageViewModel)DataContext).UseHex}" />
+                  <SelectableTextBlock Grid.Column="4" Classes="logLine" Text="{Binding TextString}"
+                                       IsVisible="{Binding !$parent[UserControl].((vm:FramesPageViewModel)DataContext).UseHex}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="1" Margin="2,8,0,0" FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding StatusText}" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

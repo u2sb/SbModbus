@@ -1,7 +1,7 @@
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
-using SbModbus.Tool.ViewModels.Pages;
+using SbModbus.Tool.ViewModels;
 
 namespace SbModbus.Tool.Infrastructure;
 
@@ -25,15 +25,6 @@ public class LinkTypeTextConverter : IValueConverter
   public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
     value switch
     {
-      SerialLinkType.SerialPort => "串口",
-      SerialLinkType.TcpClient => "TCP 客户端",
-      SerialLinkType.TcpServer => "TCP 服务端",
-      SerialLinkType.UdpClient => "UDP 客户端",
-      SerialLinkType.UdpServer => "UDP 服务端",
-      ModbusClientLinkType.RtuSerial => "Modbus RTU（串口）",
-      ModbusClientLinkType.RtuOverTcp => "RTU over TCP",
-      ModbusClientLinkType.RtuOverUdp => "RTU over UDP",
-      ModbusClientLinkType.Tcp => "Modbus TCP",
       ModbusServerProtocol.Rtu => "RTU",
       ModbusServerProtocol.Tcp => "TCP",
       ModbusServerLinkType.SerialPort => "串口",
@@ -59,6 +50,94 @@ public class AreaTypeTextConverter : IValueConverter
       ModbusAreaType.DiscreteInput => "离散输入",
       ModbusAreaType.HoldingRegister => "保持寄存器",
       ModbusAreaType.InputRegister => "输入寄存器",
+      _ => value?.ToString()
+    };
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>Modbus 功能码名称到中文标签。</summary>
+public class FunctionTextConverter : IValueConverter
+{
+  public static readonly FunctionTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value?.ToString() switch
+    {
+      "ReadCoils" => "01 读线圈",
+      "ReadDiscreteInputs" => "02 读离散输入",
+      "ReadHoldingRegisters" => "03 读保持寄存器",
+      "ReadInputRegisters" => "04 读输入寄存器",
+      "WriteSingleCoil" => "05 写单线圈",
+      "WriteSingleRegister" => "06 写单寄存器",
+      "WriteMultipleRegisters" => "16 写多寄存器",
+      _ => value?.ToString()
+    };
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>编程步骤类型到中文标签。</summary>
+public class ProgramStepTextConverter : IValueConverter
+{
+  public static readonly ProgramStepTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value switch
+    {
+      ProgramStepType.Delay => "休眠",
+      ProgramStepType.ReadCoils => "读线圈 FC01",
+      ProgramStepType.ReadDiscreteInputs => "读离散输入 FC02",
+      ProgramStepType.ReadHoldingRegisters => "读保持寄存器 FC03",
+      ProgramStepType.ReadInputRegisters => "读输入寄存器 FC04",
+      ProgramStepType.WriteSingleCoil => "写单线圈 FC05",
+      ProgramStepType.WriteSingleRegister => "写单寄存器 FC06",
+      ProgramStepType.WriteMultipleCoils => "写多线圈 FC15",
+      ProgramStepType.WriteMultipleRegisters => "写多寄存器 FC16",
+      _ => value?.ToString()
+    };
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>端点类型到中文标签。</summary>
+public class EndpointTextConverter : IValueConverter
+{
+  public static readonly EndpointTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value switch
+    {
+      EndpointKind.Serial => "串口",
+      EndpointKind.TcpClient => "TCP 客户端",
+      EndpointKind.TcpServer => "TCP 服务端",
+      EndpointKind.UdpClient => "UDP 客户端",
+      EndpointKind.UdpServer => "UDP 服务端",
+      EndpointKind.NamedPipeClient => "命名管道客户端",
+      EndpointKind.NamedPipeServer => "命名管道服务端",
+      EndpointKind.UdsClient => "Unix 域套接字",
+      _ => value?.ToString()
+    };
+
+  public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>通道协议到中文标签。</summary>
+public class ProtocolTextConverter : IValueConverter
+{
+  public static readonly ProtocolTextConverter Instance = new();
+
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value switch
+    {
+      ChannelProtocol.Raw => "原始字节",
+      ChannelProtocol.RawServer => "原始字节（服务端）",
+      ChannelProtocol.ModbusRtuMaster => "Modbus RTU 主站",
+      ChannelProtocol.ModbusTcpMaster => "Modbus TCP 主站",
       _ => value?.ToString()
     };
 

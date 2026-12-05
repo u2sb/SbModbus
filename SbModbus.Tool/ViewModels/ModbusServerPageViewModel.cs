@@ -15,7 +15,7 @@ using SbModbus.Transports;
 using SbModbus.Transports.NetTransports;
 using SbModbus.Transports.SerialPortTransports;
 
-namespace SbModbus.Tool.ViewModels.Pages;
+namespace SbModbus.Tool.ViewModels;
 
 /// <summary>服务端协议。</summary>
 public enum ModbusServerProtocol
@@ -37,7 +37,6 @@ public enum ModbusServerLinkType
 public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
 {
   private readonly AppSettings _settings;
-  private readonly FrameRecorder _recorder;
 
   private IModbusServer? _server;
   private IModbusTransportServer? _transportServer;
@@ -46,7 +45,6 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
   public ModbusServerPageViewModel()
   {
     _settings = App.Services.GetRequiredService<AppSettings>();
-    _recorder = App.Services.GetRequiredService<FrameRecorder>();
     LoadSettings();
   }
 
@@ -257,6 +255,9 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
       _transportServer.OnSessionConnected += OnSessionConnected;
       _transportServer.OnSessionDisconnected += OnSessionDisconnected;
 
+      // 先启动传输服务器（监听/打开端口），再启动协议服务器（帧处理循环）
+      await _transportServer.StartAsync();
+
       // 2.x 的 StartAsync 立即返回，处理循环在后台执行
       await _server.StartAsync(_transportServer);
       IsRunning = true;
@@ -265,8 +266,8 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
     }
     catch (Exception ex)
     {
-      AddLog($"启动失败：{ex.Message}");
       Stop();
+      AddLog($"启动失败：{ex.Message}");
     }
   }
 
@@ -402,7 +403,7 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
       return;
     }
 
-    _recorder.Write(data, false);
+    FrameBus.Instance.Publish("从站", false, data);
     AppendLog(data, false);
   }
 
@@ -414,7 +415,7 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
     }
 
     var bytes = data.ToArray();
-    _recorder.Write(bytes, true);
+    FrameBus.Instance.Publish("从站", true, bytes);
     AppendLog(bytes, true);
   }
 

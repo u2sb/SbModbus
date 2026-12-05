@@ -5,7 +5,7 @@ using SbModbus.Protocol.Modbus;
 using SbModbus.Protocol.Modbus.ModbusServer;
 using SbModbus.Tool.Infrastructure;
 
-namespace SbModbus.Tool.ViewModels.Pages;
+namespace SbModbus.Tool.ViewModels;
 
 /// <summary>数据区类型。</summary>
 public enum ModbusAreaType
