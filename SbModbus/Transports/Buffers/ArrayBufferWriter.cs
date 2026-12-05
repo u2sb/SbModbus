@@ -1,7 +1,7 @@
-#if !NET6_0_OR_GREATER
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-// net6 及以上 TFM 直接使用 BCL 的 System.Buffers.ArrayBufferWriter<T>，不编译本文件。
+// 仅 netstandard2.0 需要本移植版：ns2.1 门面与 net6+ BCL 均自带 System.Buffers.ArrayBufferWriter<T>。
+#if NETSTANDARD2_0
 using System.Buffers;
 using System.Diagnostics;
 using CommunityToolkit.Diagnostics;
@@ -9,14 +9,12 @@ using CommunityToolkit.Diagnostics;
 namespace System.Buffers
 {
   /// <summary>
-  ///   Represents a heap-based, array-backed output sink into which
-  ///   <typeparam name="T" />
-  ///   data can be written.
+  ///   基于堆上数组的输出缓冲，可实现 <typeparamref name="T" /> 数据的写入。
   /// </summary>
   public sealed class ArrayBufferWriter<T> : IBufferWriter<T>
   {
-    // Copy of Array.MaxLength.
-    // Used by projects targeting .NET Framework.
+    // Array.MaxLength 的副本。
+    // 供面向 .NET Framework 的项目使用。
     private const int ArrayMaxLength = 0x7FFFFFC7;
 
     private const int DefaultInitialBufferSize = 256;
@@ -25,8 +23,7 @@ namespace System.Buffers
 
 
     /// <summary>
-    ///   Creates an instance of an <see cref="ArrayBufferWriter{T}" />, in which data can be written to,
-    ///   with the default initial capacity.
+    ///   创建 <see cref="ArrayBufferWriter{T}" /> 实例，使用默认初始容量。
     /// </summary>
     public ArrayBufferWriter()
     {
@@ -35,12 +32,11 @@ namespace System.Buffers
     }
 
     /// <summary>
-    ///   Creates an instance of an <see cref="ArrayBufferWriter{T}" />, in which data can be written to,
-    ///   with an initial capacity specified.
+    ///   创建 <see cref="ArrayBufferWriter{T}" /> 实例，并指定初始容量。
     /// </summary>
-    /// <param name="initialCapacity">The minimum capacity with which to initialize the underlying buffer.</param>
+    /// <param name="initialCapacity">底层缓冲的初始容量下限。</param>
     /// <exception cref="ArgumentException">
-    ///   Thrown when <paramref name="initialCapacity" /> is not positive (i.e. less than or equal to 0).
+    ///   <paramref name="initialCapacity" /> 不为正数（小于等于 0）时抛出。
     /// </exception>
     public ArrayBufferWriter(int initialCapacity)
     {
@@ -54,43 +50,42 @@ namespace System.Buffers
     }
 
     /// <summary>
-    ///   Returns the data written to the underlying buffer so far, as a <see cref="ReadOnlyMemory{T}" />.
+    ///   以 <see cref="ReadOnlyMemory{T}" /> 形式返回目前已写入底层缓冲的数据。
     /// </summary>
     public ReadOnlyMemory<T> WrittenMemory => _buffer.AsMemory(0, WrittenCount);
 
     /// <summary>
-    ///   Returns the data written to the underlying buffer so far, as a <see cref="ReadOnlySpan{T}" />.
+    ///   以 <see cref="ReadOnlySpan{T}" /> 形式返回目前已写入底层缓冲的数据。
     /// </summary>
     public ReadOnlySpan<T> WrittenSpan => _buffer.AsSpan(0, WrittenCount);
 
     /// <summary>
-    ///   Returns the amount of data written to the underlying buffer so far.
+    ///   返回目前已写入底层缓冲的数据量。
     /// </summary>
     public int WrittenCount { get; private set; }
 
     /// <summary>
-    ///   Returns the total amount of space within the underlying buffer.
+    ///   返回底层缓冲的总容量。
     /// </summary>
     public int Capacity => _buffer.Length;
 
     /// <summary>
-    ///   Returns the amount of space available that can still be written into without forcing the underlying buffer to grow.
+    ///   返回无需扩容就仍可写入的剩余空间。
     /// </summary>
     public int FreeCapacity => _buffer.Length - WrittenCount;
 
     /// <summary>
-    ///   Notifies <see cref="IBufferWriter{T}" /> that <paramref name="count" /> amount of data was written to the output
-    ///   <see cref="Span{T}" />/<see cref="Memory{T}" />
+    ///   通知 <see cref="IBufferWriter{T}" /> 已向获取到的 <see cref="Span{T}" /> / <see cref="Memory{T}" />
+    ///   写入了 <paramref name="count" /> 个数据。
     /// </summary>
     /// <exception cref="ArgumentException">
-    ///   Thrown when <paramref name="count" /> is negative.
+    ///   <paramref name="count" /> 为负数时抛出。
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    ///   Thrown when attempting to advance past the end of the underlying buffer.
+    ///   推进量越过底层缓冲末尾时抛出。
     /// </exception>
     /// <remarks>
-    ///   You must request a new buffer after calling Advance to continue writing more data and cannot write to a previously
-    ///   acquired buffer.
+    ///   调用 <see cref="Advance" /> 后必须重新申请新缓冲才能继续写入，不能继续使用之前获取的缓冲。
     /// </remarks>
     public void Advance(int count)
     {
@@ -108,25 +103,16 @@ namespace System.Buffers
     }
 
     /// <summary>
-    ///   Returns a <see cref="Memory{T}" /> to write to that is at least the requested length (specified by
-    ///   <paramref name="sizeHint" />).
-    ///   If no <paramref name="sizeHint" /> is provided (or it's equal to <code>0</code>), some non-empty buffer is
-    ///   returned.
+    ///   返回一段可供写入的 <see cref="Memory{T}" />，长度至少为 <paramref name="sizeHint" />；
+    ///   不提供（或传 0）时返回某段非空缓冲。
     /// </summary>
     /// <exception cref="ArgumentException">
-    ///   Thrown when <paramref name="sizeHint" /> is negative.
+    ///   <paramref name="sizeHint" /> 为负数时抛出。
     /// </exception>
     /// <remarks>
-    ///   <para>
-    ///     This will never return an empty <see cref="Memory{T}" />.
-    ///   </para>
-    ///   <para>
-    ///     There is no guarantee that successive calls will return the same buffer or the same-sized buffer.
-    ///   </para>
-    ///   <para>
-    ///     You must request a new buffer after calling Advance to continue writing more data and cannot write to a
-    ///     previously acquired buffer.
-    ///   </para>
+    ///   <para>不会返回空的 <see cref="Memory{T}" />。</para>
+    ///   <para>不保证多次调用返回同一缓冲或同大小的缓冲。</para>
+    ///   <para>调用 <see cref="Advance" /> 后必须重新申请新缓冲才能继续写入，不能继续使用之前获取的缓冲。</para>
     /// </remarks>
     public Memory<T> GetMemory(int sizeHint = 0)
     {
@@ -136,25 +122,16 @@ namespace System.Buffers
     }
 
     /// <summary>
-    ///   Returns a <see cref="Span{T}" /> to write to that is at least the requested length (specified by
-    ///   <paramref name="sizeHint" />).
-    ///   If no <paramref name="sizeHint" /> is provided (or it's equal to <code>0</code>), some non-empty buffer is
-    ///   returned.
+    ///   返回一段可供写入的 <see cref="Span{T}" />，长度至少为 <paramref name="sizeHint" />；
+    ///   不提供（或传 0）时返回某段非空缓冲。
     /// </summary>
     /// <exception cref="ArgumentException">
-    ///   Thrown when <paramref name="sizeHint" /> is negative.
+    ///   <paramref name="sizeHint" /> 为负数时抛出。
     /// </exception>
     /// <remarks>
-    ///   <para>
-    ///     This will never return an empty <see cref="Span{T}" />.
-    ///   </para>
-    ///   <para>
-    ///     There is no guarantee that successive calls will return the same buffer or the same-sized buffer.
-    ///   </para>
-    ///   <para>
-    ///     You must request a new buffer after calling Advance to continue writing more data and cannot write to a
-    ///     previously acquired buffer.
-    ///   </para>
+    ///   <para>不会返回空的 <see cref="Span{T}" />。</para>
+    ///   <para>不保证多次调用返回同一缓冲或同大小的缓冲。</para>
+    ///   <para>调用 <see cref="Advance" /> 后必须重新申请新缓冲才能继续写入，不能继续使用之前获取的缓冲。</para>
     /// </remarks>
     public Span<T> GetSpan(int sizeHint = 0)
     {
@@ -164,10 +141,10 @@ namespace System.Buffers
     }
 
     /// <summary>
-    ///   Clears the data written to the underlying buffer.
+    ///   清空已写入底层缓冲的数据。
     /// </summary>
     /// <remarks>
-    ///   You must clear the <see cref="ArrayBufferWriter{T}" /> before trying to re-use it.
+    ///   复用前必须先清空 <see cref="ArrayBufferWriter{T}" />。
     /// </remarks>
     public void Clear()
     {
@@ -177,7 +154,7 @@ namespace System.Buffers
     }
 
     /// <summary>
-    ///   Resets the data written to the underlying buffer without zeroing its content。
+    ///   把写入位置归零但不擦除底层缓冲内容。
     ///   仅旧 TFM 的移植实现提供（net6+ 的 BCL 版没有该成员）。
     /// </summary>
     public void ResetWrittenCount() => WrittenCount = 0;
@@ -198,7 +175,7 @@ namespace System.Buffers
       {
         var currentLength = _buffer.Length;
 
-        // Attempt to grow by the larger of the sizeHint and double the current size.
+        // 扩容量取 sizeHint 与当前长度翻两者中的较大值
         var growBy = Math.Max(sizeHint, currentLength);
 
         if (currentLength == 0)
@@ -210,7 +187,7 @@ namespace System.Buffers
 
         if ((uint)newSize > int.MaxValue)
         {
-          // Attempt to grow to ArrayMaxLength.
+          // 尝试扩到 ArrayMaxLength
           var needed = (uint)(currentLength - FreeCapacity + sizeHint);
           Debug.Assert(needed > currentLength);
 

@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using Sb.Extensions.System;
-using Sb.Extensions.System;
 using SbModbus.Protocol.Bus;
 using SbModbus.Transports.Utils;
 using CommunityToolkit.HighPerformance;

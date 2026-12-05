@@ -55,7 +55,7 @@ internal abstract class SessionTransportServer<TServer, TSession> : IDisposable
     }
 
     TServer server;
-    using (_gate.EnterScope())
+    lock (_gate)
     {
       server = CreateServerCore();
       _server = server;
@@ -69,7 +69,7 @@ internal abstract class SessionTransportServer<TServer, TSession> : IDisposable
     catch
     {
       DetachSessionEvents(server);
-      using (_gate.EnterScope())
+      lock (_gate)
       {
         _server = null;
       }
@@ -89,7 +89,7 @@ internal abstract class SessionTransportServer<TServer, TSession> : IDisposable
     ct.ThrowIfCancellationRequested();
 
     TServer? server;
-    using (_gate.EnterScope())
+    lock (_gate)
     {
       server = _server;
       _server = null;
@@ -120,7 +120,7 @@ internal abstract class SessionTransportServer<TServer, TSession> : IDisposable
     _isDisposed = true;
 
     TServer? server;
-    using (_gate.EnterScope())
+    lock (_gate)
     {
       server = _server;
       _server = null;

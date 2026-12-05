@@ -35,7 +35,7 @@ public class ModbusException : Exception, IProtocolException
   }
 
   /// <summary>
-  ///   The Modbus exception code. A value of 255 indicates that there is no specific exception code.
+  ///   Modbus 异常码；255 表示没有特定异常码。
   /// </summary>
   public ModbusExceptionCode ExceptionCode { get; }
 

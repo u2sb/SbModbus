@@ -1,67 +1,57 @@
-using SbModbus.Compatibility;
-
 namespace SbModbus.Protocol.Modbus;
 
 /// <summary>
-///   Specifies the Modbus exception type.
+///   指定 Modbus 异常类型。
 /// </summary>
 public enum ModbusExceptionCode : byte
 {
   /// <summary>
-  ///   没有错误
-  ///   Only used by the server to indicated that no exception should be returned to the client.
+  ///   没有错误：仅供服务端使用，表示不向客户端返回异常。
   /// </summary>
   Ok = 0x00,
 
   /// <summary>
-  ///   功能码无效
-  ///   The function code received in the query is not an allowable action for the server.
+  ///   功能码无效：查询中的功能码不是服务端允许执行的操作。
   /// </summary>
   IllegalFunction = 0x01,
 
   /// <summary>
-  ///   地址无效
-  ///   The data address received in the query is not an allowable address for the server.
+  ///   地址无效：查询中的数据地址不是服务端允许的地址。
   /// </summary>
   IllegalDataAddress = 0x02,
 
   /// <summary>
-  ///   数据值无效
-  ///   A value contained in the query data field is not an allowable value for server.
+  ///   数据值无效：查询数据域中的值对服务端无效。
   /// </summary>
   IllegalDataValue = 0x03,
 
   /// <summary>
-  ///   设备故障
-  ///   An unrecoverable error occurred while the server was attempting to perform the requested action.
+  ///   设备故障：服务端执行请求操作时发生不可恢复的错误。
   /// </summary>
   ServerDeviceFailure = 0x04,
 
   /// <summary>
-  ///   Specialized use in conjunction with programming commands. The server has accepted the request and is processing it,
-  ///   but a long duration of time will be required to do so.
+  ///   已接受：与编程命令配合使用，服务端已接受请求并正在处理，但需要较长时间才能完成。
   /// </summary>
   Acknowledge = 0x05,
 
   /// <summary>
-  ///   Specialized use in conjunction with programming commands. The engaged in processing a long–duration program command.
+  ///   设备忙：与编程命令配合使用，服务端正在执行长时长的程序命令。
   /// </summary>
   ServerDeviceBusy = 0x06,
 
   /// <summary>
-  ///   Specialized use in conjunction with function codes 20 and 21 and reference type 6, to indicate that the extended file
-  ///   area failed to pass a consistency check.
+  ///   存储奇偶校验错误：与功能码 20/21 及引用类型 6 配合使用，表示扩展文件区未通过一致性检查。
   /// </summary>
   MemoryParityError = 0x8,
 
   /// <summary>
-  ///   Specialized use in conjunction with gateways, indicates that the gateway was unable to allocate an internal
-  ///   communication path from the input port to the output port for processing the request.
+  ///   网关路径不可用：网关未能为请求分配从输入端口到输出端口的内部通信路径。
   /// </summary>
   GatewayPathUnavailable = 0x0A,
 
   /// <summary>
-  ///   Specialized use in conjunction with gateways, indicates that no response was obtained from the target device.
+  ///   目标设备无响应：网关未获得目标设备的响应。
   /// </summary>
   GatewayTargetDeviceFailedToRespond = 0x0B
 }

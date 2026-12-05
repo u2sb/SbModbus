@@ -67,7 +67,7 @@ internal sealed class EndpointLifecycle : IAsyncDisposable
     // 宿主已在关闭中：不要启动（否则会绑定端口后立刻停机，徒增资源抖动）
     lifetimeToken.ThrowIfCancellationRequested();
 
-    using (_gate.EnterScope())
+    lock (_gate)
     {
       if (_isRunning)
       {
@@ -106,7 +106,7 @@ internal sealed class EndpointLifecycle : IAsyncDisposable
   /// <summary>停止端点（幂等、并发合并）；即使循环已异常退出也会完成全部清理。</summary>
   internal Task StopAsync()
   {
-    using (_gate.EnterScope())
+    lock (_gate)
     {
       if (_stopTask is { IsCompleted: false })
       {

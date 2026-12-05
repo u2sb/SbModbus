@@ -21,7 +21,11 @@ public class ModbusRegisters
   /// <remarks>临界区是纯内存操作，用同步锁；句柄必须与获取在同一线程上释放，不要跨 await 持有。</remarks>
   public LockedModbusRegisters Lock()
   {
+#if NET9_0_OR_GREATER
     _lock.Enter();
+#else
+    Monitor.Enter(_lock);
+#endif
     return new LockedModbusRegisters(_data, _lock);
   }
 
@@ -42,7 +46,14 @@ public class ModbusRegisters
     /// <summary>
     ///   释放锁。
     /// </summary>
-    public void Dispose() => _owner?.Exit();
+    public void Dispose()
+    {
+#if NET9_0_OR_GREATER
+      _owner?.Exit();
+#else
+      Monitor.Exit(_owner!);
+#endif
+    }
 
     /// <summary>
     ///   寄存器数据的字节视图。

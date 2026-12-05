@@ -1,6 +1,5 @@
 using System.Collections;
 using Sb.Extensions.System;
-using Sb.Extensions.System;
 using Sb.Extensions.System.Threading;
 using SbModbus.Protocol.Modbus.ModbusClient;
 using SbModbus.Transports.Utils;
@@ -10,7 +9,7 @@ using SbModbus.Compatibility;
 
 namespace SbModbus.Protocol.Modbus;
 
-/// <summary>Modbus 请求（便捷高语义 API）：静态工厂构造并校验参数，经 <see cref="Lock" /> / <see cref="LockAsync" /> 加锁后发送；失败不抛异常，而是填充 <see cref="ModbusResponse" /> 状态。</summary>
+/// <summary>Modbus 请求（便捷高语义 API）：静态工厂构造并校验参数，经 <see cref="LockAsync" /> 加锁后发送；失败不抛异常，而是填充 <see cref="ModbusResponse" /> 状态。</summary>
 /// <remarks>响应数据复制进 <see cref="ModbusResponse.Data" />（<c>byte[]</c>），返回后可任意读取、缓存或跨线程使用，生命周期独立于传输缓冲；代价是比底层 API 多一次拷贝。追求零拷贝或低分配时直接用 <see cref="IModbusClient" /> 的底层读方法。</remarks>
 public class ModbusRequest
 {

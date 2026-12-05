@@ -23,7 +23,11 @@ public class ModbusCoils
   /// <remarks>临界区是纯内存操作，用同步锁；句柄必须与获取在同一线程上释放，不要跨 await 持有。</remarks>
   public LockedModbusCoils Lock()
   {
+#if NET9_0_OR_GREATER
     _lock.Enter();
+#else
+    Monitor.Enter(_lock);
+#endif
     return new LockedModbusCoils(_data, _lock);
   }
 
@@ -44,7 +48,14 @@ public class ModbusCoils
     /// <summary>
     ///   释放锁。
     /// </summary>
-    public void Dispose() => _owner?.Exit();
+    public void Dispose()
+    {
+#if NET9_0_OR_GREATER
+      _owner?.Exit();
+#else
+      Monitor.Exit(_owner!);
+#endif
+    }
 
     /// <summary>
     ///   线圈数据的位视图（<see cref="BitMemory.Length" /> = <see cref="MaxCount" />，LSB0）。

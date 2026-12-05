@@ -4,6 +4,8 @@
     <TargetFrameworks>netstandard2.0;netstandard2.1;net6.0;net8.0;net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Microsoft.Extensions.Logging.Abstractions 对 net6/net8 无专属资产，经 netstandard2.0 资产使用（仅 ILogger/LogLevel 稳定 API），抑制其不受支持 TFM 警告 -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <LangVersion>14</LangVersion>
     <AssemblyName>SbModbus</AssemblyName>
     <PackageId>SbModbus</PackageId>
@@ -46,7 +48,7 @@
     <PackageReference Include="CommunityToolkit.Diagnostics" Version="8.4.2" />
     <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-    <PackageReference Include="SbBitConverter" Version="0.9.0" />
+    <PackageReference Include="SbBitConverter" Version="0.9.1" />
     <PackageReference Include="System.Threading.Channels" Version="11.0.0" />
   </ItemGroup>
 
@@ -64,15 +66,15 @@
     </PackageReference>
   </ItemGroup>
 
-  <!-- Lock：net9+ 用 BCL System.Threading.Lock；旧 TFM 用 SbModbus.Threading.Lock（public shim，见 Compatibility/SystemThreadingLock.cs） -->
+  <ItemGroup>
+    <Using Include="SbModbus.Transports.Utils" />
+  </ItemGroup>
+
+  <!-- 同步锁：net9+ 用 BCL 的 System.Threading.Lock，旧 TFM 用 object；经别名统一写作 Lock，调用点只用 lock 语句（两种类型都支持） -->
   <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net9.0'))">
     <Using Alias="Lock" Include="System.Threading.Lock" />
   </ItemGroup>
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net9.0'))">
-    <Using Alias="Lock" Include="SbModbus.Threading.Lock" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Using Include="SbModbus.Transports.Utils" />
+    <Using Alias="Lock" Include="System.Object" />
   </ItemGroup>
 </Project>

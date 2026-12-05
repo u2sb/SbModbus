@@ -18,7 +18,7 @@ internal abstract class BestStreamServer : IAsyncDisposable, IDisposable
   private readonly int _maxSessionsPerRemote;
   private readonly ConcurrentDictionary<IPAddress, int> _remoteCounts = new();
   private readonly ConcurrentDictionary<Guid, TcpSession> _sessions = new();
-  private readonly object _sessionsLock = new();
+  private readonly Lock _sessionsLock = new();
   private readonly string _source;
   private TcpSession[] _sessionsSnapshot = [];
   private int _sessionCount;

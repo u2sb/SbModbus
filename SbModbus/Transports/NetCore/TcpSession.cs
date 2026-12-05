@@ -136,7 +136,7 @@ internal sealed class TcpSession : IAsyncDisposable, IDisposable
       return existing;
     }
 
-    using (_disposeGate.EnterScope())
+    lock (_disposeGate)
     {
       return _disposeTask ??= DisposeCoreAsync();
     }

@@ -265,7 +265,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
         return;
       }
 
-      using (_subscriptionGate.EnterScope())
+      lock (_subscriptionGate)
       {
         _receiveSubscriptions = new ReceiveSubscription(value, _receiveSubscriptions);
       }
@@ -277,7 +277,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
         return;
       }
 
-      using (_subscriptionGate.EnterScope())
+      lock (_subscriptionGate)
       {
         var removed = false;
         _receiveSubscriptions = RemoveSubscription(_receiveSubscriptions, value, ref removed);
@@ -738,7 +738,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       return;
     }
 
-    using (_disposeLock.EnterScope())
+    lock (_disposeLock)
     {
       if (_disposed)
       {
@@ -765,7 +765,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       TryCleanup("OnDisposeUnmanaged", OnDisposeUnmanaged);
 
       // 清理后必须摘掉订阅与事件：对象已标记释放，仍持有外部引用会泄漏
-      using (_subscriptionGate.EnterScope())
+      lock (_subscriptionGate)
       {
         _receiveSubscriptions = null;
       }
