@@ -75,6 +75,10 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
   /// <summary>是否有连接（用于操作可用性）。</summary>
   public bool CanOperate => IsConnected && !IsPolling;
 
+  /// <summary>状态提示文本（未连接/读取失败等）。</summary>
+  [ObservableProperty]
+  public partial string StatusText { get; set; } = "未连接";
+
   public void Dispose() => Disconnect();
 
   partial void OnIsConnectedChanged(bool value)
@@ -124,6 +128,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
       _client.OnFrameReceived += OnFrameReceived;
       _client.OnFrameSent += OnFrameSent;
       IsConnected = true;
+      SetStatus("已连接");
       SaveSettings();
     }
     catch (Exception ex)
@@ -160,6 +165,7 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     }
 
     IsConnected = false;
+    SetStatus("未连接");
     ResultRows.Clear();
   }
 
@@ -656,11 +662,11 @@ public partial class ModbusClientPageViewModel : ObservableObject, IDisposable
     });
   }
 
-  private void AddLog(string message)
-  {
-    Dispatcher.UIThread.Post(() =>
-      Logs.Add(new FrameLog(Encoding.UTF8.GetBytes(message), true)));
-  }
+  private void AddLog(string message) => SetStatus(message);
+
+  /// <summary>更新状态提示（线程安全）。</summary>
+  private void SetStatus(string message) =>
+    Dispatcher.UIThread.Post(() => StatusText = message);
 
   private void RefreshSerialPorts()
   {

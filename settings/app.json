@@ -1,0 +1,62 @@
+{
+  "Theme": "Light",
+  "LogMaxLines": 200,
+  "SerialAssistant": {
+    "LinkType": "SerialPort",
+    "PortName": "",
+    "BaudRate": 9600,
+    "DataBits": 8,
+    "Parity": "None",
+    "StopBits": "1",
+    "Handshake": "None",
+    "TargetIp": "127.0.0.1",
+    "TargetPort": 13567,
+    "LocalIp": "0.0.0.0",
+    "LocalPort": 13567
+  },
+  "ModbusClient": {
+    "LinkType": "Tcp",
+    "PortName": "",
+    "BaudRate": 9600,
+    "DataBits": 8,
+    "Parity": "None",
+    "StopBits": "1",
+    "Handshake": "None",
+    "TargetIp": "127.0.0.1",
+    "TargetPort": 502,
+    "StationId": 1,
+    "ReadFunction": "ReadHoldingRegisters",
+    "WriteFunction": "WriteMultipleRegisters",
+    "Address": 0,
+    "Quantity": 10,
+    "ValueType": "UShort",
+    "Endian": "ABCD",
+    "PollIntervalMs": 1000
+  },
+  "ModbusServer": {
+    "Protocol": "Tcp",
+    "LinkType": "TcpListener",
+    "PortName": "None",
+    "BaudRate": 9600,
+    "DataBits": 8,
+    "Parity": "None",
+    "StopBits": "1",
+    "Handshake": "None",
+    "LocalIp": "0.0.0.0",
+    "LocalPort": 502,
+    "TargetIp": "127.0.0.1",
+    "TargetPort": 502,
+    "StationIds": [
+      1
+    ],
+    "Bindings": [
+      {
+        "AreaType": "HoldingRegister",
+        "Address": 0,
+        "ValueType": "UShort",
+        "Endian": "ABCD",
+        "PresetValue": "0"
+      }
+    ]
+  }
+}

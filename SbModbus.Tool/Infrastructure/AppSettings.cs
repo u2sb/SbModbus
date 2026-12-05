@@ -30,7 +30,7 @@ public sealed class AppSettings
   };
 
   /// <summary>界面主题：Light / Dark / System。</summary>
-  public string Theme { get; set; } = "Dark";
+  public string Theme { get; set; } = "Light";
 
   /// <summary>帧日志区最大行数。</summary>
   public int LogMaxLines { get; set; } = 200;

@@ -21,9 +21,9 @@
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{StaticResource lang.linkType}" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-              <Ellipse Classes="statusDot" Fill="{DynamicResource SuccessBrush}"
+              <Rectangle Classes="statusDot" Fill="{DynamicResource SuccessBrush}"
                        IsVisible="{Binding IsConnected}" />
-              <Ellipse Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}"
+              <Rectangle Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}"
                        IsVisible="{Binding !IsConnected}" />
             </StackPanel>
           </Grid>
@@ -74,17 +74,17 @@
               <StackPanel Grid.Column="0">
                 <TextBlock Text="DTR" FontSize="12" HorizontalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
-                <ToggleSwitch OffContent="" OnContent="" IsChecked="{Binding DtrEnable}" />
+                <CheckBox IsChecked="{Binding DtrEnable}" HorizontalAlignment="Center" />
               </StackPanel>
               <StackPanel Grid.Column="1">
                 <TextBlock Text="RTS" FontSize="12" HorizontalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
-                <ToggleSwitch OffContent="" OnContent="" IsChecked="{Binding RtsEnable}" />
+                <CheckBox IsChecked="{Binding RtsEnable}" HorizontalAlignment="Center" />
               </StackPanel>
               <StackPanel Grid.Column="2">
                 <TextBlock Text="Break" FontSize="12" HorizontalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
-                <ToggleSwitch OffContent="" OnContent="" IsChecked="{Binding BreakState}" />
+                <CheckBox IsChecked="{Binding BreakState}" HorizontalAlignment="Center" />
               </StackPanel>
             </Grid>
           </StackPanel>

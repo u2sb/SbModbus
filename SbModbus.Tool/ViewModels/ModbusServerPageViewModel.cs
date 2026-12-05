@@ -69,6 +69,10 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
   [ObservableProperty]
   public partial int SessionCount { get; set; }
 
+  /// <summary>状态提示文本（启动/停止/错误）。</summary>
+  [ObservableProperty]
+  public partial string StatusText { get; set; } = "已停止";
+
   /// <summary>站号集合（逗号分隔）。</summary>
   [ObservableProperty]
   public partial string StationIds { get; set; } = "1";
@@ -256,7 +260,7 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
       // 2.x 的 StartAsync 立即返回，处理循环在后台执行
       await _server.StartAsync(_transportServer);
       IsRunning = true;
-      AddLog("服务端已启动。");
+      AddLog("运行中");
       SaveSettings();
     }
     catch (Exception ex)
@@ -299,6 +303,7 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
     }
 
     IsRunning = false;
+    SetStatus("已停止");
   }
 
   private IModbusTransportServer CreateSerialServer()
@@ -439,11 +444,11 @@ public partial class ModbusServerPageViewModel : ObservableObject, IDisposable
     });
   }
 
-  private void AddLog(string message)
-  {
-    Dispatcher.UIThread.Post(() =>
-      Logs.Add(new FrameLog(Encoding.UTF8.GetBytes(message), true)));
-  }
+  private void AddLog(string message) => SetStatus(message);
+
+  /// <summary>更新状态提示（线程安全）。</summary>
+  private void SetStatus(string message) =>
+    Dispatcher.UIThread.Post(() => StatusText = message);
 
   [RelayCommand]
   private void ClearLogs() => Logs.Clear();

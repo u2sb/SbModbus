@@ -78,7 +78,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
       return;
     }
 
-    Application.Current.RequestedThemeVariant = theme == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
+    Application.Current.RequestedThemeVariant = theme == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
   }
 
   /// <summary>打开帧日志目录。</summary>

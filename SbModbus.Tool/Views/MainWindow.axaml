@@ -42,7 +42,7 @@
                   Foreground="{DynamicResource TextSecondaryBrush}"
                   Command="{Binding ToggleThemeCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="◐" />
+              <TextBlock Text="主题" />
               <TextBlock Text="{Binding CurrentTheme}" />
             </StackPanel>
           </Button>
@@ -51,7 +51,7 @@
                   Foreground="{DynamicResource TextSecondaryBrush}"
                   Command="{Binding OpenLogDirectoryCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="▤" />
+              <TextBlock Text="日志" />
               <TextBlock Text="帧日志目录" />
             </StackPanel>
           </Button>

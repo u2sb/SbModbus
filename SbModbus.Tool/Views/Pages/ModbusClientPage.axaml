@@ -22,9 +22,9 @@
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{StaticResource lang.clientType}" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-              <Ellipse Classes="statusDot" Fill="{DynamicResource SuccessBrush}"
+              <Rectangle Classes="statusDot" Fill="{DynamicResource SuccessBrush}"
                        IsVisible="{Binding IsConnected}" />
-              <Ellipse Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}"
+              <Rectangle Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}"
                        IsVisible="{Binding !IsConnected}" />
             </StackPanel>
           </Grid>
@@ -139,13 +139,13 @@
             <RadioButton Grid.Column="3" GroupName="valBase" Content="{StaticResource lang.hex}"
                          IsChecked="{Binding ValueBase, Converter={StaticResource IntEquals}, ConverterParameter=1, Mode=TwoWay}" />
           </Grid>
-          <Grid ColumnDefinitions="*,8,Auto,8,Auto">
+          <Grid ColumnDefinitions="*,6,*,6,*">
             <Button Grid.Column="0" Content="{StaticResource lang.read}" Command="{Binding ReadCommand}" />
             <Button Grid.Column="2" Content="{StaticResource lang.write}" Command="{Binding WriteCommand}" />
-            <ToggleButton Grid.Column="4" Command="{Binding TogglePollingCommand}">
+            <ToggleButton Grid.Column="4" HorizontalAlignment="Stretch" Command="{Binding TogglePollingCommand}">
               <Panel>
-                <TextBlock Text="停止轮询" IsVisible="{Binding IsPolling}" />
-                <TextBlock Text="轮询" IsVisible="{Binding !IsPolling}" />
+                <TextBlock Text="停止轮询" HorizontalAlignment="Center" IsVisible="{Binding IsPolling}" />
+                <TextBlock Text="轮询" HorizontalAlignment="Center" IsVisible="{Binding !IsPolling}" />
               </Panel>
             </ToggleButton>
           </Grid>
@@ -201,7 +201,7 @@
                        Foreground="{DynamicResource TextSecondaryBrush}" />
             <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="12"
                        Foreground="{DynamicResource TextSecondaryBrush}"
-                       Text="{Binding IsConnected, Converter={x:Static infra:BoolTextConverter.Instance}}" />
+                       Text="{Binding StatusText}" />
             <Button Grid.Column="3" Content="{StaticResource lang.clear}" Command="{Binding ClearLogsCommand}" />
           </Grid>
 

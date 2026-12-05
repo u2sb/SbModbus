@@ -34,6 +34,12 @@ public class LinkTypeTextConverter : IValueConverter
       ModbusClientLinkType.RtuOverTcp => "RTU over TCP",
       ModbusClientLinkType.RtuOverUdp => "RTU over UDP",
       ModbusClientLinkType.Tcp => "Modbus TCP",
+      ModbusServerProtocol.Rtu => "RTU",
+      ModbusServerProtocol.Tcp => "TCP",
+      ModbusServerLinkType.SerialPort => "串口",
+      ModbusServerLinkType.TcpListener => "TCP 监听",
+      ModbusServerLinkType.TcpConnector => "TCP 客户端连接",
+      ModbusServerLinkType.UdpListener => "UDP 监听",
       _ => value?.ToString()
     };
 
@@ -60,15 +66,36 @@ public class AreaTypeTextConverter : IValueConverter
     throw new NotSupportedException();
 }
 
-/// <summary>枚举与字符串参数的互转（RadioButton/ComboBox 绑定用）：Convert 判断 value.ToString()==参数；ConvertBack 把参数解析回枚举。</summary>
+/// <summary>枚举与字符串参数的互转（RadioButton/ComboBox 绑定用）：Convert 判断 value.ToString() 是否等于参数；
+/// 参数支持分号分隔的多值（如 <c>TcpClient;UdpClient</c>）；ConvertBack 把参数解析回枚举。</summary>
 public class EnumMatchConverter : IValueConverter
 {
   public static readonly EnumMatchConverter Instance = new();
 
-  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-    value is null
-      ? false
-      : string.Equals(value.ToString(), parameter?.ToString(), StringComparison.Ordinal);
+  public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+  {
+    if (value is null)
+    {
+      return false;
+    }
+
+    var name = value.ToString();
+    var parameterText = parameter?.ToString();
+    if (string.IsNullOrEmpty(parameterText))
+    {
+      return false;
+    }
+
+    foreach (var candidate in parameterText.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+      if (string.Equals(name, candidate, StringComparison.Ordinal))
+      {
+        return true;
+      }
+    }
+
+    return false;
+  }
 
   public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
     value is true && targetType.IsEnum

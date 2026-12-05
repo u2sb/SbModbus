@@ -48,7 +48,7 @@
   <x:String x:Key="lang.rxBytes">接收字节</x:String>
   <x:String x:Key="lang.hexMode">HEX</x:String>
   <x:String x:Key="lang.textMode">文本</x:String>
-  <x:String x:Key="lang.inputPlaceholder">输入待发送内容（HEX 模式支持空格分隔）</x:String>
+  <x:String x:Key="lang.inputPlaceholder">输入待发送内容</x:String>
   <x:String x:Key="lang.logEmpty">暂无数据</x:String>
 
   <!-- Modbus 客户端 -->

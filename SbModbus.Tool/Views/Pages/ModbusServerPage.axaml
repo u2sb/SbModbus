@@ -19,10 +19,10 @@
         <StackPanel Spacing="10">
 
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{StaticResource lang.serverProtocol}" />
+            <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="连接配置" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-              <Ellipse Classes="statusDot" Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsRunning}" />
-              <Ellipse Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}" IsVisible="{Binding !IsRunning}" />
+              <Rectangle Classes="statusDot" Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsRunning}" />
+              <Rectangle Classes="statusDot" Fill="{DynamicResource StrokeStrongBrush}" IsVisible="{Binding !IsRunning}" />
             </StackPanel>
           </Grid>
 
@@ -168,6 +168,9 @@
         <TextBlock Text="帧日志" FontSize="13" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextSecondaryBrush}" />
         <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="{Binding StatusText}" />
+        <TextBlock Grid.Column="2" Margin="16,0,0,0" FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="{Binding SessionCount, StringFormat='会话数：{0}'}" />
         <Button Grid.Column="3" Content="{StaticResource lang.clear}" Command="{Binding ClearLogsCommand}" />
