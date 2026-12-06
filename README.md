@@ -17,6 +17,17 @@
 - 监听模式 仅 `ModbusRtuClient` 提供多主站旁听（回调 + Channel 双消费方式）
 - 依托 [SbBitConverter](https://www.nuget.org/packages/SbBitConverter)（DCBA/ABCD/BADC/CDAB 四种端序、`BitMemory` / `AsyncLock` / SPSC 环）
 
+## 包结构
+
+| 包 | 内容 |
+|----|------|
+| `SbModbus` | 协议层与传输抽象（`ITransport` / `BaseTransport` / `TransportServer<T>`），不含具体介质 |
+| `SbModbus.TcpStream` | TCP / UDP / UDS 传输与 NetCore 网络引擎 |
+| `SbModbus.SerialPortStream` | 串口（RS-232/485）传输与服务端 |
+| `SbModbus.PipeStream` | 命名管道 / 匿名管道传输 |
+
+三个传输包共享主库的 `SbModbus.Utils.SbLogger` 日志单例。
+
 ## 三种客户端组合
 
 | 组合 | 传输 | 客户端 | 帧格式 | 校验 |
@@ -47,14 +58,16 @@ await client.WriteSingleRegisterAsync(1, 0, 0x1234, ct);
 
 netstandard2.0 / netstandard2.1 / net6.0 / net8.0 / net10.0 / net11.0
 
+传输实现包（`SbModbus.TcpStream` / `SbModbus.SerialPortStream` / `SbModbus.PipeStream`）额外支持 net462。
+
 ## 2.0 破坏性变更（相对 1.x）
 
-- 传输层完全重写：`IModbusStream` / `ModbusStream` 体系被 `ITransport` / `BaseTransport` 取代（`SbModbus.Transports.*` 命名空间），`SbModbus.SerialPortStream` 与 `SbModbus.TcpStream` 项目退役并入主库；
+- 传输层完全重写：`IModbusStream` / `ModbusStream` 体系被 `ITransport` / `BaseTransport` 取代（`SbModbus.Transports.*` 命名空间）；主库只保留传输抽象，具体实现拆分为 `SbModbus.TcpStream`（TCP/UDP/UDS）、`SbModbus.SerialPortStream`、`SbModbus.PipeStream` 三个包；
 - 客户端全异步：同步方法与 `ModbusRtuClientAsync` / `ModbusTcpClientAsync` 独立类删除（partial 合并）；线圈/离散输入读返回 `BitMemory`；构造参数为 `ITransport`；
 - 服务端 `StartAsync` 立即返回（后台处理循环）；`ModbusCoils.Lock()` 只有同步形态；
 - TCP 不再内置自动重连，统一走 `ReconnectAsync` 单飞仲裁；
 - 默认接收环 4KB（覆盖最旧语义），`ReceiveCapacity` 可调；
-- 日志改为 Microsoft.Extensions.Logging（`SbLogger.Initialize(ILogger)`），默认空操作；
+- 日志改为 Microsoft.Extensions.Logging（`SbModbus.Utils.SbLogger.Instance.Initialize(ILogger)`），源生成单例，默认未初始化（空操作）；
 - `SbModbusException` 更名 `ModbusException`（含 `IsRetryable`）。
 
 ## 注意事项

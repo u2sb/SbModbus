@@ -56,7 +56,7 @@ public class ModbusTcpServer : BaseModbusServer
 
     await stream.WriteAsync(buffer.WrittenMemory, ct).ConfigureAwait(false);
 
-    SbLogger.Logger?.ZLogWarning(
+    SbLogger.Instance.Logger?.ZLogWarning(
       $"TCP error response: tid={tid}, unit={unitId}, FC=0x{(int)functionCode:X2}, EC=0x{(int)exceptionCode:X2}");
   }
 }

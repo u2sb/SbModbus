@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using SbModbus.Transports;
-using SbModbus.Transports.PipeTransports;
+using SbModbus.PipeStream;
 
 namespace SbModbus.Tests;
 

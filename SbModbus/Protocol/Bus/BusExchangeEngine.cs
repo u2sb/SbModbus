@@ -165,7 +165,7 @@ internal sealed class BusTenantModel
       return;
     }
 
-    SbLogger.Logger?.ZLogDebug($"Waiting {span.TotalMilliseconds:F1}ms for different SID interval");
+    SbLogger.Instance.Logger?.ZLogDebug($"Waiting {span.TotalMilliseconds:F1}ms for different SID interval");
     await Task.Delay(span, ct).ConfigureAwait(false);
   }
 }
@@ -275,7 +275,7 @@ internal static class BusExchangeEngine
           {
             if (ct.IsCancellationRequested)
             {
-              SbLogger.Logger?.ZLogDebug(
+              SbLogger.Instance.Logger?.ZLogDebug(
                 $"{context.ProtocolName} operation cancelled by user, station={stationId}");
               throw;
             }
@@ -283,12 +283,12 @@ internal static class BusExchangeEngine
             // 非末次超时仍会重试：降为 Warning；末次才记 Error
             if (i == attemptLimit - 1)
             {
-              SbLogger.Logger?.ZLogError(
+              SbLogger.Instance.Logger?.ZLogError(
                 $"{context.ProtocolName} read timeout after {effectiveReadTimeout}ms, station={stationId}", ex);
               throw hooks.CreateException($"Timeout occurred after {effectiveReadTimeout} milliseconds");
             }
 
-            SbLogger.Logger?.ZLogWarning(
+            SbLogger.Instance.Logger?.ZLogWarning(
               $"{context.ProtocolName} read timeout after {effectiveReadTimeout}ms, station={stationId}, will retry ({i + 1}/{attemptLimit})");
           }
           catch (EndOfStreamException ex)
@@ -296,19 +296,19 @@ internal static class BusExchangeEngine
             // 流意外结束仍会重试：非末次 Warning，末次 Error
             if (i == attemptLimit - 1)
             {
-              SbLogger.Logger?.ZLogError(
+              SbLogger.Instance.Logger?.ZLogError(
                 $"{context.ProtocolName} end of stream, station={stationId}", ex);
               throw hooks.CreateException($"Timeout occurred after {effectiveReadTimeout} milliseconds");
             }
 
-            SbLogger.Logger?.ZLogWarning(
+            SbLogger.Instance.Logger?.ZLogWarning(
               $"{context.ProtocolName} end of stream, station={stationId}, will retry ({i + 1}/{attemptLimit})");
           }
           catch (Exception ex) when (hooks.IsRetryableFrameError(ex) && context.RetryOnFrameError &&
                                      i < attemptLimit - 1)
           {
             // 可重试的校验失败且用户开启重试开关：清空残留后重发同一请求
-            SbLogger.Logger?.ZLogWarning(
+            SbLogger.Instance.Logger?.ZLogWarning(
               $"{context.ProtocolName} retryable error on attempt {i + 1}/{attemptLimit}, station={stationId}: {ex.Message}");
           }
           catch (Exception ex) when (hooks.IsProtocolException(ex))
@@ -321,13 +321,13 @@ internal static class BusExchangeEngine
             // 未预期异常可重试：非末次 Warning，末次 Error
             if (i == attemptLimit - 1)
             {
-              SbLogger.Logger?.ZLogError(ex,
+              SbLogger.Instance.Logger?.ZLogError(ex,
                 $"Unexpected error during {context.ProtocolName} communication, station={stationId}");
               throw hooks.CreateException(
                 $"An unexpected error occurred during {context.ProtocolName} communication.");
             }
 
-            SbLogger.Logger?.ZLogWarning(ex,
+            SbLogger.Instance.Logger?.ZLogWarning(ex,
               $"Unexpected error during {context.ProtocolName} communication, station={stationId}, will retry ({i + 1}/{attemptLimit})");
           }
           finally

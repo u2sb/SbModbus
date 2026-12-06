@@ -125,7 +125,7 @@ public partial class ModbusRtuClient
     _monitorTask = Task.Run(() => MonitorDispatchLoopAsync(ct));
     IsMonitoring = true;
 
-    SbLogger.Logger?.ZLogInformation($"ModbusRtuClient monitor started");
+    SbLogger.Instance.Logger?.ZLogInformation($"ModbusRtuClient monitor started");
   }
 
   /// <summary>
@@ -165,7 +165,7 @@ public partial class ModbusRtuClient
     OnRequestObserved = null;
     OnResponseObserved = null;
 
-    SbLogger.Logger?.ZLogInformation($"ModbusRtuClient monitor stopped");
+    SbLogger.Instance.Logger?.ZLogInformation($"ModbusRtuClient monitor stopped");
   }
 
   private static void WaitMonitorLoop(Task? task)
@@ -180,7 +180,7 @@ public partial class ModbusRtuClient
     // （句柄无效）并终止进程。复用轮询式有界等待：不注册完成动作、仍最多等 2s。
     if (!TransportDisposeWait.WaitBounded(task, MonitorLoopStopWaitMs))
     {
-      SbLogger.Logger?.ZLogDebug($"Monitor loop exit timed out");
+      SbLogger.Instance.Logger?.ZLogDebug($"Monitor loop exit timed out");
     }
   }
 
@@ -204,7 +204,7 @@ public partial class ModbusRtuClient
     {
       // 单块解析失败不终止监听：丢弃本地残帧后继续下一块
       _carryLength = 0;
-      SbLogger.Logger?.ZLogError(ex, $"ModbusRtuClient monitor failed to parse a received chunk");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"ModbusRtuClient monitor failed to parse a received chunk");
     }
   }
 
@@ -542,7 +542,7 @@ public partial class ModbusRtuClient
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"Observed frame callback threw an exception");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"Observed frame callback threw an exception");
       }
     }
   }

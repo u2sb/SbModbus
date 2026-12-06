@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 
+using SbModbus.Utils;
+
 namespace SbModbus.Transports.Utils;
 
 /// <summary>日志扩展（Microsoft.Extensions.Logging 后端）：提供 <c>ZLog*</c> 形式的调用点

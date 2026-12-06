@@ -47,7 +47,7 @@ public class ModbusRtuServer : BaseModbusServer
 
     await stream.WriteAsync(buffer.WrittenMemory, ct).ConfigureAwait(false);
 
-    SbLogger.Logger?.ZLogWarning(
+    SbLogger.Instance.Logger?.ZLogWarning(
       $"RTU error response: unit={unitId}, FC=0x{(int)functionCode:X2}, EC=0x{(int)exceptionCode:X2}");
   }
 }

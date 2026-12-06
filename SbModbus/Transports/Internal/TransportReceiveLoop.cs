@@ -97,7 +97,7 @@ internal sealed class TransportReceiveLoop : IDisposable
       catch (Exception ex)
       {
         // 循环内已按 Error 记录过同一异常，这里只做降级留痕，避免重复告警。
-        SbLogger.Logger?.ZLogDebug(ex, $"Transport receive loop exited with error");
+        SbLogger.Instance.Logger?.ZLogDebug(ex, $"Transport receive loop exited with error");
       }
     }
 
@@ -119,7 +119,7 @@ internal sealed class TransportReceiveLoop : IDisposable
     catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
     {
       // 已有主动读者或传输已释放：无法接管接收，记录后退出
-      SbLogger.Logger?.ZLogWarning(ex, $"Transport receive loop could not open reader [{_transport.GetTransportInfo()}]");
+      SbLogger.Instance.Logger?.ZLogWarning(ex, $"Transport receive loop could not open reader [{_transport.GetTransportInfo()}]");
       return;
     }
 
@@ -181,7 +181,7 @@ internal sealed class TransportReceiveLoop : IDisposable
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"Transport receive loop failed [{_transport.GetTransportInfo()}]");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"Transport receive loop failed [{_transport.GetTransportInfo()}]");
       }
     }
   }

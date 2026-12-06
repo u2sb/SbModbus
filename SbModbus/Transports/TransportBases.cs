@@ -140,7 +140,7 @@ public abstract class StreamTransportBase : ConnectedTransportBase
     catch (Exception ex)
     {
       // 取消回调（读流/同步原语在介质关闭后）可能抛任意异常：停止路径不向调用方抛异常，读循环退出路径由 OnStreamEnded 兜底。
-      SbLogger.Logger?.ZLogWarning(ex, $"Cancel read loop failed [{Name} {GetTransportInfo()}]");
+      SbLogger.Instance.Logger?.ZLogWarning(ex, $"Cancel read loop failed [{Name} {GetTransportInfo()}]");
     }
 
     // 保留 _readLoopTask 引用供 Dispose 等待；下一次 StartReadLoop 会覆盖，此处不等待
@@ -172,7 +172,7 @@ public abstract class StreamTransportBase : ConnectedTransportBase
 
     if (!TransportDisposeWait.WaitBounded(task, timeoutMs))
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         $"Read loop did not stop within {timeoutMs}ms on dispose [{Name} {GetTransportInfo()}]");
     }
   }
@@ -218,12 +218,12 @@ public abstract class StreamTransportBase : ConnectedTransportBase
     }
     catch (TimeoutException)
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         $"Read loop did not stop within {timeoutMs}ms on DisposeAsync [{Name} {GetTransportInfo()}]");
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogDebug(ex, $"Read loop faulted on DisposeAsync [{Name} {GetTransportInfo()}]");
+      SbLogger.Instance.Logger?.ZLogDebug(ex, $"Read loop faulted on DisposeAsync [{Name} {GetTransportInfo()}]");
     }
   }
 
@@ -267,7 +267,7 @@ public abstract class StreamTransportBase : ConnectedTransportBase
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogDebug(ex, $"Read loop ended [{Name} {GetTransportInfo()}]");
+      SbLogger.Instance.Logger?.ZLogDebug(ex, $"Read loop ended [{Name} {GetTransportInfo()}]");
     }
     finally
     {
@@ -290,17 +290,17 @@ public abstract class StreamTransportBase : ConnectedTransportBase
     }
     catch (ObjectDisposedException ex)
     {
-      SbLogger.Logger?.ZLogDebug(
+      SbLogger.Instance.Logger?.ZLogDebug(
         ex, $"Stream ended handler observed a disposed resource [{Name} {GetTransportInfo()}]");
     }
     catch (IOException ex)
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         ex, $"Stream ended handler failed on I/O [{Name} {GetTransportInfo()}]");
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         ex, $"Stream ended handler threw an exception [{Name} {GetTransportInfo()}]");
     }
   }

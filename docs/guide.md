@@ -21,10 +21,13 @@
 
 | 层     | 命名空间                        | 职责                                                                 |
 |--------|---------------------------------|----------------------------------------------------------------------|
-| 传输层 | `SbModbus.Transports[.*]`       | 连接 + 字节收发（`ITransport` 体系）；TCP/UDP/UDS/串口/管道传输；NetCore 网络引擎；不含协议语义 |
+| 传输抽象 | `SbModbus.Transports[.*]`     | `ITransport` 体系、接收环/重连/日志等基础设施；不含具体介质实现        |
+| 网络传输 | `SbModbus.TcpStream[.NetCore]` | TCP / UDP / UDS 传输与 NetCore 网络引擎（含服务端会话）               |
+| 串口传输 | `SbModbus.SerialPortStream`     | 串口（RS-232/485）传输与服务端                                       |
+| 管道传输 | `SbModbus.PipeStream`           | 命名管道 / 匿名管道传输                                              |
 | 协议层 | `SbModbus.Protocol.Modbus[.*]`  | Modbus 报文与会话（客户端、服务端、帧解析、请求-响应交换引擎）        |
 
-依赖单向：协议层 → 传输层。字节序/位操作扩展来自 [SbBitConverter](https://www.nuget.org/packages/SbBitConverter)（`Sb.Extensions.*`，含 `BitMemory` / `AsyncLock` / `SpscRingBuffer`）。
+依赖单向：协议层 → 传输抽象；三个传输包 → 传输抽象。字节序/位操作扩展来自 [SbBitConverter](https://www.nuget.org/packages/SbBitConverter)（`Sb.Extensions.*`，含 `BitMemory` / `AsyncLock` / `SpscRingBuffer`）。
 
 ## 2. 传输层概念
 
@@ -52,12 +55,12 @@ await using (var lt = await transport.LockAsync(ct))
 
 | 实现类 | 命名空间 | 介质 |
 |--------|----------|------|
-| `TcpClientTransport` / `TcpSessionServer` / `TcpSessionTransport` | `SbModbus.Transports.NetTransports` | TCP |
-| `UdpClientTransport` / `UdpSessionServer` / `UdpSessionTransport` | `SbModbus.Transports.NetTransports` | UDP |
-| `UdsClientTransport` / `UdsTransportServer` / `UdsSessionTransport` | `SbModbus.Transports.NetTransports` | Unix Domain Socket |
-| `SerialPortTransport` | `SbModbus.Transports.SerialPortTransports` | 串口（RS-232/485） |
-| `NamedPipeClientTransport` / `NamedPipeServerTransport` | `SbModbus.Transports.PipeTransports` | 命名管道 |
-| `AnonymousPipeTransport` | `SbModbus.Transports.PipeTransports` | 匿名管道（流关闭后不可重连） |
+| `TcpClientTransport` / `TcpSessionServer` / `TcpSessionTransport` | `SbModbus.TcpStream` | TCP |
+| `UdpClientTransport` / `UdpSessionServer` / `UdpSessionTransport` | `SbModbus.TcpStream` | UDP |
+| `UdsClientTransport` / `UdsTransportServer` / `UdsSessionTransport` | `SbModbus.TcpStream` | Unix Domain Socket（net462 与 netstandard2.0 为存根） |
+| `SerialPortTransport` | `SbModbus.SerialPortStream` | 串口（RS-232/485） |
+| `NamedPipeClientTransport` / `NamedPipeServerTransport` | `SbModbus.PipeStream` | 命名管道 |
+| `AnonymousPipeTransport` | `SbModbus.PipeStream` | 匿名管道（流关闭后不可重连） |
 
 ### 2.3 传输状态（`TransportState`）
 
@@ -272,4 +275,4 @@ if (FrameParser.TryParseRtu(null!, ref span, out var msg))
 - 服务端数据区容量固定（线圈 8KB 位图 / 寄存器 128KB），索引最大 `ushort.MaxValue`。
 - 所有数据读写为原始字节，不做端序转换；端序转换是应用层职责（可用 SbBitConverter 的 `ToUInt16(true)` / `WriteTo(span, mode)` 等）。
 - `ModbusRegisters[index]` 按本机字节序读写，跨平台部署时注意。
-- 日志：默认空操作。通过 `SbLogger.Initialize(ILogger)`（Microsoft.Extensions.Logging）接入；热点十六进制记录需 `SbLogger.IsDebugEnabled` / `IsTraceEnabled` 短路。
+- 日志：主库 `SbModbus.Utils.SbLogger` 为源生成单例，默认未初始化（`Logger` 为 `null`，即空操作）。通过 `SbLogger.Instance.Initialize(ILogger)`（Microsoft.Extensions.Logging）接入；三个传输包共享该实例。热点十六进制记录需 `SbLogger.Instance.IsDebugEnabled` / `SbLogger.Instance.IsTraceEnabled` 短路。

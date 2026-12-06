@@ -73,7 +73,7 @@ public abstract class BaseModbusServer : IModbusServer
         SingleWriter = false,
         FullMode = BoundedChannelFullMode.DropOldest
       },
-      dropped => SbLogger.Logger?.ZLogWarning(
+      dropped => SbLogger.Instance.Logger?.ZLogWarning(
         $"Modbus server frame queue full ({MaxQueuedFrames}), dropped oldest unprocessed frame: " +
         $"unit={dropped.UnitId}, FC=0x{(byte)dropped.FunctionCode:X2}"));
 
@@ -127,7 +127,7 @@ public abstract class BaseModbusServer : IModbusServer
       catch (OperationCanceledException) when (!ct.IsCancellationRequested)
       {
         // 响应超时：丢弃本帧响应，继续处理后续帧（对端假死不拖垮服务）
-        SbLogger.Logger?.ZLogWarning(
+        SbLogger.Instance.Logger?.ZLogWarning(
           $"Response timed out after {ResponseTimeoutMs}ms, dropped: unit={message.UnitId}, FC=0x{(byte)message.FunctionCode:X2}");
       }
       catch (OperationCanceledException)
@@ -136,11 +136,11 @@ public abstract class BaseModbusServer : IModbusServer
       }
       catch (ModbusException ex)
       {
-        SbLogger.Logger?.ZLogWarning($"Processing error: {ex.Message}");
+        SbLogger.Instance.Logger?.ZLogWarning($"Processing error: {ex.Message}");
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"Unexpected processing error");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"Unexpected processing error");
       }
       finally
       {
@@ -274,13 +274,13 @@ public abstract class BaseModbusServer : IModbusServer
     }
     catch (ModbusException ex) when (ex.ExceptionCode != ModbusExceptionCode.Ok)
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         $"Modbus exception: FC=0x{(int)functionCode:X2}, code=0x{(int)ex.ExceptionCode:X2}, {ex.Message}");
       return isBroadcast ? ModbusResponseResult.SilentlyIgnore() : ModbusResponseResult.Error(ex.ExceptionCode);
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(ex, $"Unexpected error processing request FC=0x{(int)functionCode:X2}");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"Unexpected error processing request FC=0x{(int)functionCode:X2}");
       return isBroadcast
         ? ModbusResponseResult.SilentlyIgnore()
         : ModbusResponseResult.Error(ModbusExceptionCode.ServerDeviceFailure);
@@ -346,7 +346,7 @@ public abstract class BaseModbusServer : IModbusServer
     {
       if (t.IsFaulted)
       {
-        SbLogger.Logger?.ZLogError(
+        SbLogger.Instance.Logger?.ZLogError(
           $"ProcessLoopAsync crashed unexpectedly: {t.Exception?.Flatten().Message}");
       }
 
@@ -394,14 +394,14 @@ public abstract class BaseModbusServer : IModbusServer
       // 同步释放里等异步停止：轮询有界等待，超过就放弃
       if (!TransportDisposeWait.WaitBounded(StopAsync(), StopOnDisposeTimeoutMs))
       {
-        SbLogger.Logger?.ZLogWarning(
+        SbLogger.Instance.Logger?.ZLogWarning(
           $"StopAsync during Dispose timed out after {StopOnDisposeTimeoutMs}ms");
       }
     }
     catch (Exception ex)
     {
       // Dispose 不应抛异常：StopAsync 异常（多为取消竞态）仅记录日志，不影响后续清理
-      SbLogger.Logger?.ZLogDebug(ex, $"StopAsync during Dispose failed");
+      SbLogger.Instance.Logger?.ZLogDebug(ex, $"StopAsync during Dispose failed");
     }
 
     CancelAndDispose(ref _runningCts);
@@ -426,7 +426,7 @@ public abstract class BaseModbusServer : IModbusServer
   {
     _sessions.TryAdd(Guid.NewGuid().ToString(), new SessionState(transport));
     _sessionsCache = null;
-    SbLogger.Logger?.ZLogInformation($"Session connected ({transport.GetTransportInfo()})");
+    SbLogger.Instance.Logger?.ZLogInformation($"Session connected ({transport.GetTransportInfo()})");
 
     try
     {
@@ -434,7 +434,7 @@ public abstract class BaseModbusServer : IModbusServer
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(ex, $"OnSessionConnected callback threw an exception");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"OnSessionConnected callback threw an exception");
     }
   }
 
@@ -450,7 +450,7 @@ public abstract class BaseModbusServer : IModbusServer
     }
 
     _sessionsCache = null;
-    SbLogger.Logger?.ZLogInformation($"Session disconnected ({transport.GetTransportInfo()})");
+    SbLogger.Instance.Logger?.ZLogInformation($"Session disconnected ({transport.GetTransportInfo()})");
 
     try
     {
@@ -458,7 +458,7 @@ public abstract class BaseModbusServer : IModbusServer
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(ex, $"OnSessionDisconnected callback threw an exception");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"OnSessionDisconnected callback threw an exception");
     }
   }
 
@@ -616,7 +616,7 @@ public abstract class BaseModbusServer : IModbusServer
           }
           catch (Exception ex)
           {
-            SbLogger.Logger?.ZLogError(ex, $"Coils write handler [{handler.Start}, {handler.Count}] threw exception");
+            SbLogger.Instance.Logger?.ZLogError(ex, $"Coils write handler [{handler.Start}, {handler.Count}] threw exception");
           }
         }
       }
@@ -693,7 +693,7 @@ public abstract class BaseModbusServer : IModbusServer
           }
           catch (Exception ex)
           {
-            SbLogger.Logger?.ZLogError(ex,
+            SbLogger.Instance.Logger?.ZLogError(ex,
               $"Registers write handler [{handler.Start}, {handler.Count}] threw exception");
           }
         }

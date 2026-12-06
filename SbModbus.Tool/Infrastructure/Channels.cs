@@ -6,9 +6,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using SbModbus.Protocol.Modbus;
 using SbModbus.Protocol.Modbus.ModbusClient;
 using SbModbus.Transports;
-using SbModbus.Transports.NetTransports;
-using SbModbus.Transports.PipeTransports;
-using SbModbus.Transports.SerialPortTransports;
+using SbModbus.TcpStream;
+using SbModbus.PipeStream;
+using SbModbus.SerialPortStream;
 
 namespace SbModbus.Tool.Infrastructure;
 

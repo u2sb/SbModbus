@@ -173,7 +173,7 @@ public class TransportServer : IModbusTransportServer
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogWarning(ex, $"TransportServer[{GetType().Name}] unsubscribe failed during dispose");
+        SbLogger.Instance.Logger?.ZLogWarning(ex, $"TransportServer[{GetType().Name}] unsubscribe failed during dispose");
       }
 
       try
@@ -183,7 +183,7 @@ public class TransportServer : IModbusTransportServer
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogWarning(ex, $"TransportServer[{GetType().Name}] transport dispose failed");
+        SbLogger.Instance.Logger?.ZLogWarning(ex, $"TransportServer[{GetType().Name}] transport dispose failed");
       }
     }
     finally
@@ -252,7 +252,7 @@ public class TransportServer : IModbusTransportServer
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"OnSessionConnected callback threw an exception");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"OnSessionConnected callback threw an exception");
       }
 
       return;
@@ -271,7 +271,7 @@ public class TransportServer : IModbusTransportServer
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(ex, $"OnSessionDisconnected callback threw an exception");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"OnSessionDisconnected callback threw an exception");
     }
   }
 }

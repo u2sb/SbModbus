@@ -75,7 +75,7 @@ public abstract class BaseModbusClient : IModbusClient
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogWarning(ex, $"Failed to unsubscribe OnConnectStateChanged during Dispose");
+      SbLogger.Instance.Logger?.ZLogWarning(ex, $"Failed to unsubscribe OnConnectStateChanged during Dispose");
     }
 
     OnFrameReceived = null;
@@ -83,7 +83,7 @@ public abstract class BaseModbusClient : IModbusClient
     OnFrameSent = null;
     OnFrameSentAsync = null;
     OnConnectStateChanged = null;
-    SbLogger.Logger?.ZLogInformation($"ModbusClient disposed");
+    SbLogger.Instance.Logger?.ZLogInformation($"ModbusClient disposed");
   }
 
   #region 事件
@@ -110,9 +110,9 @@ public abstract class BaseModbusClient : IModbusClient
   protected async ValueTask DataReceivedAsync(ReadOnlyMemory<byte> data)
   {
     // 接收十六进制是解码层唯一的入向字节记录，降为 Trace 按需开启
-    if (SbLogger.IsTraceEnabled)
+    if (SbLogger.Instance.IsTraceEnabled)
     {
-      SbLogger.Logger?.ZLogTrace($"Modbus response [{ModbusTransport?.GetTransportInfo()}]: {SbLogger.ToHexString(data.Span)}");
+      SbLogger.Instance.Logger?.ZLogTrace($"Modbus response [{ModbusTransport?.GetTransportInfo()}]: {SbLogger.Instance.ToHexString(data.Span)}");
     }
 
     if (OnFrameReceived is null && OnFrameReceivedAsync is null)
@@ -133,7 +133,7 @@ public abstract class BaseModbusClient : IModbusClient
         }
         catch (Exception ex)
         {
-          SbLogger.Logger?.ZLogError(ex, $"OnFrameReceived callback threw an exception");
+          SbLogger.Instance.Logger?.ZLogError(ex, $"OnFrameReceived callback threw an exception");
         }
       }
     }
@@ -149,7 +149,7 @@ public abstract class BaseModbusClient : IModbusClient
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(ex, $"OnFrameReceivedAsync callback threw an exception");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"OnFrameReceivedAsync callback threw an exception");
     }
   }
 
@@ -178,7 +178,7 @@ public abstract class BaseModbusClient : IModbusClient
         }
         catch (Exception ex)
         {
-          SbLogger.Logger?.ZLogError(ex, $"OnFrameSent callback threw an exception");
+          SbLogger.Instance.Logger?.ZLogError(ex, $"OnFrameSent callback threw an exception");
         }
       }
     }
@@ -194,7 +194,7 @@ public abstract class BaseModbusClient : IModbusClient
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(ex, $"OnFrameSentAsync callback threw an exception");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"OnFrameSentAsync callback threw an exception");
     }
   }
 
@@ -214,7 +214,7 @@ public abstract class BaseModbusClient : IModbusClient
         }
         catch (Exception ex)
         {
-          SbLogger.Logger?.ZLogError(ex, $"Async event handler threw an exception");
+          SbLogger.Instance.Logger?.ZLogError(ex, $"Async event handler threw an exception");
         }
       }, ct));
 

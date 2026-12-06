@@ -121,7 +121,7 @@ internal sealed class ReconnectGate
     {
       if (_disposed)
       {
-        SbLogger.Logger?.ZLogDebug($"传输正在释放，忽略重连请求");
+        SbLogger.Instance.Logger?.ZLogDebug($"传输正在释放，忽略重连请求");
         return ValueTaskCompat.FromResult(false);
       }
 
@@ -178,7 +178,7 @@ internal sealed class ReconnectGate
 
     if (invalidated)
     {
-      SbLogger.Logger?.ZLogDebug($"传输仲裁：{reason}，作废在飞的重连操作");
+      SbLogger.Instance.Logger?.ZLogDebug($"传输仲裁：{reason}，作废在飞的重连操作");
     }
   }
 
@@ -246,7 +246,7 @@ internal sealed class ReconnectGate
     }
     catch (Exception ex)
     {
-      SbLogger.Logger?.ZLogError(ex, $"传输重连核心失败");
+      SbLogger.Instance.Logger?.ZLogError(ex, $"传输重连核心失败");
       connected = false;
     }
     finally
@@ -258,7 +258,7 @@ internal sealed class ReconnectGate
       catch (Exception ex)
       {
         // 结算异常不能变成未观察的 Task 异常（核心 Task 无人 await）
-        SbLogger.Logger?.ZLogError(ex, $"传输仲裁结算失败");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"传输仲裁结算失败");
       }
     }
   }
@@ -334,7 +334,7 @@ internal sealed class ReconnectGate
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"传输仲裁补偿断开失败");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"传输仲裁补偿断开失败");
       }
     });
   }
@@ -372,7 +372,7 @@ internal sealed class ReconnectGate
       catch (Exception ex)
       {
         // 取消回调抛出的异常不能阻断仲裁流程
-        SbLogger.Logger?.ZLogWarning(ex, $"传输仲裁：取消 owner 令牌失败");
+        SbLogger.Instance.Logger?.ZLogWarning(ex, $"传输仲裁：取消 owner 令牌失败");
       }
     }
 
@@ -384,7 +384,7 @@ internal sealed class ReconnectGate
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogDebug(ex, $"传输仲裁：释放操作 CTS 失败");
+        SbLogger.Instance.Logger?.ZLogDebug(ex, $"传输仲裁：释放操作 CTS 失败");
       }
     }
   }

@@ -14,7 +14,7 @@ public partial class ModbusTcpClient
   public override async ValueTask<BitMemory> ReadCoilsAsync(int unitIdentifier, int startingAddress,
     int count, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug($"ReadCoils: unit={unitIdentifier}, address={startingAddress}, count={count}");
+    SbLogger.Instance.Logger?.ZLogDebug($"ReadCoils: unit={unitIdentifier}, address={startingAddress}, count={count}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.ReadCoils, startingAddress,
       ConvertUshort(count).WithEndianness(true));
     // 响应帧长度 = MBAP头(7) + 功能码(1) + 字节数(1) + 线圈数据
@@ -38,7 +38,7 @@ public partial class ModbusTcpClient
   public override async ValueTask<BitMemory> ReadDiscreteInputsAsync(int unitIdentifier,
     int startingAddress, int count, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"ReadDiscreteInputs: unit={unitIdentifier}, address={startingAddress}, count={count}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.ReadDiscreteInputs, startingAddress,
       ConvertUshort(count).WithEndianness(true));
@@ -61,7 +61,7 @@ public partial class ModbusTcpClient
     ReadOnlyMemory<byte> data, CancellationToken ct = default)
   {
     ValidateSingleCoilData(data);
-    SbLogger.Logger?.ZLogDebug($"WriteSingleCoil: unit={unitIdentifier}, address={startingAddress}");
+    SbLogger.Instance.Logger?.ZLogDebug($"WriteSingleCoil: unit={unitIdentifier}, address={startingAddress}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteSingleCoil, startingAddress, data.Span);
     // 响应帧长度 = MBAP头(7) + 功能码(1) + 起始地址(2) + 值(2)
     const int length = 7 + 1 + 2 + 2;
@@ -79,7 +79,7 @@ public partial class ModbusTcpClient
       throw ModbusException.Throw(ModbusErrorMessages.ModbusClient_ArrayLengthMustBeEqualToTwo);
     }
 
-    SbLogger.Logger?.ZLogDebug($"WriteSingleRegister: unit={unitIdentifier}, address={startingAddress}");
+    SbLogger.Instance.Logger?.ZLogDebug($"WriteSingleRegister: unit={unitIdentifier}, address={startingAddress}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteSingleRegister, startingAddress, data.Span);
     const int length = 7 + 1 + 2 + 2;
     var temp = MemoryMarshal.AsMemory(buffer.WrittenMemory);
@@ -97,7 +97,7 @@ public partial class ModbusTcpClient
       throw ModbusException.Throw(ModbusErrorMessages.ModbusClient_ArrayLengthMustBeGreaterThanTwoAndEven);
     }
 
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"WriteMultipleRegisters: unit={unitIdentifier}, address={startingAddress}, registers={l / 2}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteMultipleRegisters, startingAddress, data.Span,
       writer =>
@@ -115,7 +115,7 @@ public partial class ModbusTcpClient
   public override async ValueTask WriteMultipleCoilsAsync(int unitIdentifier, int startingAddress, int quantity,
     ReadOnlyMemory<byte> data, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"WriteMultipleCoils: unit={unitIdentifier}, address={startingAddress}, coils={quantity}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteMultipleCoils, startingAddress, data.Span,
       writer =>
@@ -133,7 +133,7 @@ public partial class ModbusTcpClient
   protected override async ValueTask<Memory<byte>> ReadRegistersAsync(int unitIdentifier,
     ModbusFunctionCode functionCode, int startingAddress, int count, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"ReadRegisters: unit={unitIdentifier}, function=0x{(int)functionCode:X2}, address={startingAddress}, count={count}");
     var buffer = CreateFrame(unitIdentifier, functionCode, startingAddress,
       ConvertUshort(count).WithEndianness(true));
@@ -215,7 +215,7 @@ public partial class ModbusTcpClient
         return false;
       }
 
-      SbLogger.Logger?.ZLogDebug(
+      SbLogger.Instance.Logger?.ZLogDebug(
         $"TCP response length taken from MBAP header: declared={declared}, expected={expectedLength} -> {frameLength}");
       expectedLength = frameLength;
       return true;

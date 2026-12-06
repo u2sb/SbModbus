@@ -71,20 +71,20 @@ public partial class ModbusRtuClient(ITransport transport) : BaseModbusClient(tr
   {
     if (data.Length < 5)
     {
-      SbLogger.Logger?.ZLogError($"RTU VerifyFrame: response too short ({data.Length} bytes), expected at least 5");
+      SbLogger.Instance.Logger?.ZLogError($"RTU VerifyFrame: response too short ({data.Length} bytes), expected at least 5");
       throw ModbusException.Throw("The response message length is invalid.");
     }
 
     if (data[0] != expectedSlaveId)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"RTU VerifyFrame: slave address mismatch, expected={expectedSlaveId}, actual={data[0]}");
       throw ModbusException.Throw("The response slave address does not match the request.");
     }
 
     if ((data[1] & 0x7F) != (byte)expectedFunctionCode)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"RTU VerifyFrame: function code mismatch, expected=0x{(int)expectedFunctionCode:X2}, actual=0x{data[1]:X2}");
       throw ModbusException.Throw("The response function code does not match the request.");
     }
@@ -93,7 +93,7 @@ public partial class ModbusRtuClient(ITransport transport) : BaseModbusClient(tr
     var crc = ModbusCrc16.CalculateCrc16(data[..^2]);
     if (crc != data[^2..].ToUInt16())
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"RTU VerifyFrame: CRC error, calculated=0x{crc:X4}, received=0x{data[^2..].ToUInt16():X4}");
       // CRC 失败属传输性错误（链路噪声），标记可重试；是否自动重发由 RetryOnCrcError 控制
       throw ModbusException.ThrowRetryable("CRC16 check error");
@@ -102,7 +102,7 @@ public partial class ModbusRtuClient(ITransport transport) : BaseModbusClient(tr
     // 检查错误标志位（bit 7），处理异常响应
     if ((data[1] & 0x80) != 0)
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         $"RTU exception response: slave={data[0]}, function=0x{data[1]:X2}, exceptionCode=0x{data[2]:X2}");
       ProcessError((ModbusFunctionCode)(data[1] & 0x7F), (ModbusExceptionCode)data[2]);
     }
@@ -137,14 +137,14 @@ public partial class ModbusRtuClient(ITransport transport) : BaseModbusClient(tr
     {
       if (actualBytes > expectedBytes)
       {
-        SbLogger.Logger?.ZLogWarning(
+        SbLogger.Instance.Logger?.ZLogWarning(
           $"RTU response has more data than requested: slave={data[0]}, function=0x{function:X2}, requested={expectedBytes}B, device={actualBytes}B, returning device byte count");
       }
 
       return;
     }
 
-    SbLogger.Logger?.ZLogError(
+    SbLogger.Instance.Logger?.ZLogError(
       $"RTU response has less data than requested: slave={data[0]}, function=0x{function:X2}, requested={expectedBytes}B, device={actualBytes}B");
     throw ModbusException.Throw(
       $"The response data length is shorter than requested ({actualBytes} < {expectedBytes} bytes).");

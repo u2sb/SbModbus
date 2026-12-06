@@ -1,4 +1,4 @@
-using SbModbus.Transports.PipeTransports;
+using SbModbus.PipeStream;
 
 namespace SbModbus.Tests;
 

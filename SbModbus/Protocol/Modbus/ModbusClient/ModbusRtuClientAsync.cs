@@ -13,7 +13,7 @@ public partial class ModbusRtuClient
   public override async ValueTask<BitMemory> ReadCoilsAsync(int unitIdentifier, int startingAddress,
     int count, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug($"ReadCoils: slave={unitIdentifier}, address={startingAddress}, count={count}");
+    SbLogger.Instance.Logger?.ZLogDebug($"ReadCoils: slave={unitIdentifier}, address={startingAddress}, count={count}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.ReadCoils, startingAddress,
       ConvertUshort(count).WithEndianness(true));
     // 响应帧长度 = 地址(1) + 功能码(1) + 字节数(1) + 线圈数据 + CRC(2)
@@ -30,7 +30,7 @@ public partial class ModbusRtuClient
   public override async ValueTask<BitMemory> ReadDiscreteInputsAsync(int unitIdentifier,
     int startingAddress, int count, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"ReadDiscreteInputs: slave={unitIdentifier}, address={startingAddress}, count={count}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.ReadDiscreteInputs, startingAddress,
       ConvertUshort(count).WithEndianness(true));
@@ -47,7 +47,7 @@ public partial class ModbusRtuClient
     CancellationToken ct = default)
   {
     ValidateSingleCoilData(data);
-    SbLogger.Logger?.ZLogDebug($"WriteSingleCoil: slave={unitIdentifier}, address={startingAddress}");
+    SbLogger.Instance.Logger?.ZLogDebug($"WriteSingleCoil: slave={unitIdentifier}, address={startingAddress}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteSingleCoil, startingAddress, data.Span);
     // 响应帧长度 = 地址(1) + 功能码(1) + 起始地址(2) + 值(2) + CRC(2)
     const int length = 1 + 1 + 2 + 2 + 2;
@@ -63,7 +63,7 @@ public partial class ModbusRtuClient
       throw ModbusException.Throw(ModbusErrorMessages.ModbusClient_ArrayLengthMustBeEqualToTwo);
     }
 
-    SbLogger.Logger?.ZLogDebug($"WriteSingleRegister: slave={unitIdentifier}, address={startingAddress}");
+    SbLogger.Instance.Logger?.ZLogDebug($"WriteSingleRegister: slave={unitIdentifier}, address={startingAddress}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteSingleRegister, startingAddress, data.Span);
     const int length = 1 + 1 + 2 + 2 + 2;
     _ = await WriteAndReadWithTimeoutAsync(buffer.WrittenMemory, length, ReadTimeout, ct).ConfigureAwait(false);
@@ -79,7 +79,7 @@ public partial class ModbusRtuClient
       throw ModbusException.Throw(ModbusErrorMessages.ModbusClient_ArrayLengthMustBeGreaterThanTwoAndEven);
     }
 
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"WriteMultipleRegisters: slave={unitIdentifier}, address={startingAddress}, registers={l / 2}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteMultipleRegisters, startingAddress, data.Span,
       writer =>
@@ -95,7 +95,7 @@ public partial class ModbusRtuClient
   public override async ValueTask WriteMultipleCoilsAsync(int unitIdentifier, int startingAddress, int quantity,
     ReadOnlyMemory<byte> data, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"WriteMultipleCoils: slave={unitIdentifier}, address={startingAddress}, coils={quantity}");
     var buffer = CreateFrame(unitIdentifier, ModbusFunctionCode.WriteMultipleCoils, startingAddress, data.Span,
       writer =>
@@ -161,7 +161,7 @@ public partial class ModbusRtuClient
       if (received.Length >= 2 && (received[1] & 0x80) != 0 && expectedLength > ExceptionFrameLength)
       {
         expectedLength = ExceptionFrameLength;
-        SbLogger.Logger?.ZLogDebug(
+        SbLogger.Instance.Logger?.ZLogDebug(
           $"RTU exception response detected, adjusting expected length to {ExceptionFrameLength}, bytesRead={received.Length}");
         return true;
       }
@@ -176,7 +176,7 @@ public partial class ModbusRtuClient
         var frameLength = ReadHeaderLength + received[2] + 2;
         if (frameLength is >= 5 and <= ModbusRtuClient.MaxRtuFrameLength && frameLength != expectedLength)
         {
-          SbLogger.Logger?.ZLogDebug(
+          SbLogger.Instance.Logger?.ZLogDebug(
             $"RTU response length taken from device byte count: function=0x{function:X2}, deviceBytes={received[2]}, expectedLength={expectedLength} -> {frameLength}");
           expectedLength = frameLength;
           return true;
@@ -230,7 +230,7 @@ public partial class ModbusRtuClient
   protected override async ValueTask<Memory<byte>> ReadRegistersAsync(int unitIdentifier,
     ModbusFunctionCode functionCode, int startingAddress, int count, CancellationToken ct = default)
   {
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"ReadRegisters: slave={unitIdentifier}, function=0x{(int)functionCode:X2}, address={startingAddress}, count={count}");
     var buffer = CreateFrame(unitIdentifier, functionCode, startingAddress, ReadOnlySpan<byte>.Empty, writer =>
       writer.Write(ConvertUshort(count).WithEndianness(true)));

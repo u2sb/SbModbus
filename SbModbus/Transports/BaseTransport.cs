@@ -316,7 +316,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
         }
         catch (Exception ex)
         {
-          SbLogger.Logger?.ZLogError(ex, $"OnConnectStateChanged callback threw an exception");
+          SbLogger.Instance.Logger?.ZLogError(ex, $"OnConnectStateChanged callback threw an exception");
         }
       }
     }
@@ -345,7 +345,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
     var old = _state;
     _state = state;
 
-    SbLogger.Logger?.ZLogDebug(
+    SbLogger.Instance.Logger?.ZLogDebug(
       $"{GetType().Name} state changed [{Name} {GetTransportInfo()}]: {old} -> {state}");
 
     var stateHandlers = OnStateChanged;
@@ -363,7 +363,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"OnStateChanged callback threw an exception");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"OnStateChanged callback threw an exception");
       }
     }
   }
@@ -378,9 +378,9 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
   protected virtual void DataSent(ITransport sender, ReadOnlyMemory<byte> data)
   {
     // 逐帧原始字节属于 Trace：协议层已在 Debug 记录请求/响应十六进制，此处仅用于排查 socket 分段/部分写。
-    if (SbLogger.IsTraceEnabled)
+    if (SbLogger.Instance.IsTraceEnabled)
     {
-      SbLogger.Logger?.ZLogTrace($"Data sent [{sender.GetTransportInfo()}]: {SbLogger.ToHexString(data.Span)}");
+      SbLogger.Instance.Logger?.ZLogTrace($"Data sent [{sender.GetTransportInfo()}]: {SbLogger.Instance.ToHexString(data.Span)}");
     }
 
     var sentHandlers = OnDataSent;
@@ -398,7 +398,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"OnDataSent callback threw an exception");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"OnDataSent callback threw an exception");
       }
     }
   }
@@ -549,7 +549,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
 
     if (_disposed)
     {
-      SbLogger.Logger?.ZLogWarning($"Attempted to write buffer after dispose, ignoring");
+      SbLogger.Instance.Logger?.ZLogWarning($"Attempted to write buffer after dispose, ignoring");
       return;
     }
 
@@ -605,7 +605,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogError(ex, $"OnDataReceived callback threw an exception");
+        SbLogger.Instance.Logger?.ZLogError(ex, $"OnDataReceived callback threw an exception");
       }
     }
   }
@@ -757,7 +757,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       catch (Exception ex)
       {
         // 取消回调抛出的异常不能阻断后续清理
-        SbLogger.Logger?.ZLogWarning(ex, $"Cancel dispose token failed");
+        SbLogger.Instance.Logger?.ZLogWarning(ex, $"Cancel dispose token failed");
       }
 
       // 逐步清理：任一步抛异常都不阻断后续步骤，也不让 Dispose 违约抛异常
@@ -779,7 +779,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       // 释放会让等待者抛 ObjectDisposedException 或永久挂起；二者无定时器与句柄，交由 GC 回收。
     }
 
-    SbLogger.Logger?.ZLogInformation($"Transport disposed [{Name} {GetTransportInfo()}]");
+    SbLogger.Instance.Logger?.ZLogInformation($"Transport disposed [{Name} {GetTransportInfo()}]");
     GC.SuppressFinalize(this);
 
     void TryCleanup(string step, Action action)
@@ -790,7 +790,7 @@ public abstract class BaseTransport : ITransport, IAsyncDisposable, IReceiveSink
       }
       catch (Exception ex)
       {
-        SbLogger.Logger?.ZLogWarning(ex, $"Transport dispose step {step} failed [{Name}]");
+        SbLogger.Instance.Logger?.ZLogWarning(ex, $"Transport dispose step {step} failed [{Name}]");
       }
     }
   }

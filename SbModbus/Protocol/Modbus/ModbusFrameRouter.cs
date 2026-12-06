@@ -93,7 +93,7 @@ public static class ModbusFrameRouter
       catch (Exception ex)
       {
         // 兜底：解析器抛异常时丢弃剩余数据，防止坏帧永久卡在缓冲区头部导致会话路由失效
-        SbLogger.Logger?.ZLogError(ex,
+        SbLogger.Instance.Logger?.ZLogError(ex,
           $"Sequence frame parser threw on {remaining.Length} bytes, discarding remaining window");
         return consumedTotal + (int)remaining.Length;
       }
@@ -136,7 +136,7 @@ public static class ModbusFrameRouter
       {
         // 兜底：解析器抛异常（未来改动引入的越界等）时丢弃剩余数据，
         // 防止坏帧永久卡在缓冲区头部导致会话路由失效
-        SbLogger.Logger?.ZLogError(ex,
+        SbLogger.Instance.Logger?.ZLogError(ex,
           $"Frame parser threw on {remaining.Length} bytes, discarding remaining window");
         return len;
       }

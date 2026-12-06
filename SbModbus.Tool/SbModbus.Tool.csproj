@@ -31,5 +31,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SbModbus\SbModbus.csproj" />
+    <ProjectReference Include="..\SbModbus.TcpStream\SbModbus.TcpStream.csproj" />
+    <ProjectReference Include="..\SbModbus.SerialPortStream\SbModbus.SerialPortStream.csproj" />
+    <ProjectReference Include="..\SbModbus.PipeStream\SbModbus.PipeStream.csproj" />
   </ItemGroup>
 </Project>

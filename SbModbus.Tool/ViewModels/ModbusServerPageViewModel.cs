@@ -12,8 +12,8 @@ using SbModbus.Protocol.Modbus;
 using SbModbus.Protocol.Modbus.ModbusServer;
 using SbModbus.Tool.Infrastructure;
 using SbModbus.Transports;
-using SbModbus.Transports.NetTransports;
-using SbModbus.Transports.SerialPortTransports;
+using SbModbus.TcpStream;
+using SbModbus.SerialPortStream;
 
 namespace SbModbus.Tool.ViewModels;
 

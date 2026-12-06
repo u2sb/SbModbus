@@ -48,7 +48,7 @@ public static class FrameParser
     var protocolId = BinaryPrimitives.ReadUInt16BigEndian(buffer.Slice(2, 2));
     if (protocolId != 0)
     {
-      SbLogger.Logger?.ZLogError($"TCP protocol identifier invalid: 0x{protocolId:X4}");
+      SbLogger.Instance.Logger?.ZLogError($"TCP protocol identifier invalid: 0x{protocolId:X4}");
       ProtocolFrameValidation.ThrowIfStrict(
         new ModbusException($"Modbus TCP 协议标识非法：0x{protocolId:X4}（严格帧校验模式）。"));
       buffer = default;
@@ -59,7 +59,7 @@ public static class FrameParser
 
     if (length is < 2 or > 253)
     {
-      SbLogger.Logger?.ZLogError($"TCP PDU length out of range: {length}");
+      SbLogger.Instance.Logger?.ZLogError($"TCP PDU length out of range: {length}");
       ProtocolFrameValidation.ThrowIfStrict(
         new ModbusException($"Modbus TCP PDU 长度越界：{length}（严格帧校验模式）。"));
       buffer = default;
@@ -99,7 +99,7 @@ public static class FrameParser
 
     if (isBadFrame)
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         $"TCP malformed PDU from device: FC=0x{(byte)functionCode:X2}, pduLength={pdu.Length}, byteCount={(pdu.Length > 6 ? pdu[6] : -1)}, skipping frame");
       buffer = buffer[totalLength..];
       return false;
@@ -220,7 +220,7 @@ public static class FrameParser
         // byteCount 上限 246 且必须与 quantity 匹配；不符按坏帧滑窗重同步（不信任长度字段）
         if (byteCnt > MaxWriteMultipleByteCount || byteCnt != expectedByteCnt)
         {
-          SbLogger.Logger?.ZLogDebug(
+          SbLogger.Instance.Logger?.ZLogDebug(
             $"RTU malformed PDU from device: FC=0x{(rawFc & 0x7F):X2}, quantity={pduQuantity}, byteCount={byteCnt}, resyncing");
           ProtocolFrameValidation.ThrowIfStrict(
             new ModbusException($"Modbus RTU PDU byteCount 与 quantity 不匹配：FC=0x{(rawFc & 0x7F):X2}, quantity={pduQuantity}, byteCount={byteCnt}（严格帧校验模式）。"));
@@ -234,16 +234,16 @@ public static class FrameParser
       default:
         if (ResyncUnknownFunctionCodes)
         {
-          if (SbLogger.IsTraceEnabled)
+          if (SbLogger.Instance.IsTraceEnabled)
           {
-            SbLogger.Logger?.ZLogTrace($"RTU unknown function code 0x{rawFc:X2}, resyncing one byte");
+            SbLogger.Instance.Logger?.ZLogTrace($"RTU unknown function code 0x{rawFc:X2}, resyncing one byte");
           }
 
           buffer = buffer[1..];
           return false;
         }
 
-        SbLogger.Logger?.ZLogDebug(
+        SbLogger.Instance.Logger?.ZLogDebug(
           $"RTU unknown function code 0x{rawFc:X2}, parsed as fixed 6-byte frame (set FrameParser.ResyncUnknownFunctionCodes=true to resync)");
         totalLength = 4 + 2; // header + CRC
         break;
@@ -251,9 +251,9 @@ public static class FrameParser
 
     if (totalLength > MaxRtuFrameLength)
     {
-      if (SbLogger.IsTraceEnabled)
+      if (SbLogger.Instance.IsTraceEnabled)
       {
-        SbLogger.Logger?.ZLogTrace($"RTU frame length {totalLength} exceeds {MaxRtuFrameLength}, resyncing");
+        SbLogger.Instance.Logger?.ZLogTrace($"RTU frame length {totalLength} exceeds {MaxRtuFrameLength}, resyncing");
       }
 
       buffer = buffer[1..];
@@ -270,7 +270,7 @@ public static class FrameParser
     var receivedCrc = BinaryPrimitives.ReadUInt16LittleEndian(frame.Slice(totalLength - 2, 2));
     if (crc != receivedCrc)
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         $"RTU CRC error: calculated=0x{crc:X4}, received=0x{receivedCrc:X4}, resyncing one byte");
       ProtocolFrameValidation.ThrowIfStrict(
         new ModbusException($"Modbus RTU CRC 校验失败：期望 0x{crc:X4}，实际 0x{receivedCrc:X4}（严格帧校验模式）。",

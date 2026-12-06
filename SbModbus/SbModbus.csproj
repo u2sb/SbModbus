@@ -31,6 +31,9 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="SbModbus.Tests" />
+    <InternalsVisibleTo Include="SbModbus.TcpStream" />
+    <InternalsVisibleTo Include="SbModbus.SerialPortStream" />
+    <InternalsVisibleTo Include="SbModbus.PipeStream" />
   </ItemGroup>
 
   <ItemGroup>
@@ -52,13 +55,6 @@
     <PackageReference Include="System.Threading.Channels" Version="11.0.0" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' OR '$(TargetFramework)' == 'net11.0' OR '$(TargetFramework)' == 'net8.0'">
-    <PackageReference Include="System.IO.Ports" Version="11.0.0"/>
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net6.0' OR '$(TargetFramework)' == 'netstandard2.1' OR '$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="System.IO.Ports" Version="6.0.0"/>
-  </ItemGroup>
-
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
     <PackageReference Include="PolySharp" Version="1.17.1">
       <PrivateAssets>all</PrivateAssets>
@@ -68,6 +64,7 @@
 
   <ItemGroup>
     <Using Include="SbModbus.Transports.Utils" />
+    <Using Include="SbModbus.Utils" />
   </ItemGroup>
 
   <!-- 同步锁：net9+ 用 BCL 的 System.Threading.Lock，旧 TFM 用 object；经别名统一写作 Lock，调用点只用 lock 语句（两种类型都支持） -->

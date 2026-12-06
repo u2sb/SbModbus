@@ -1,5 +1,5 @@
 using System.IO.Ports;
-using SbModbus.Transports.SerialPortTransports;
+using SbModbus.SerialPortStream;
 
 namespace SbModbus.Tests;
 

@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using SbModbus.Transports.NetTransports;
+using SbModbus.TcpStream;
 
 namespace SbModbus.Tests;
 

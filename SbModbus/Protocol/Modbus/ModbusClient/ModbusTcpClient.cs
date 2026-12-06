@@ -73,20 +73,20 @@ public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(tr
   {
     if (data.Length < 9)
     {
-      SbLogger.Logger?.ZLogError($"TCP VerifyFrame: response too short ({data.Length} bytes), expected at least 9");
+      SbLogger.Instance.Logger?.ZLogError($"TCP VerifyFrame: response too short ({data.Length} bytes), expected at least 9");
       throw ModbusException.Throw("The response message length is invalid.");
     }
 
     if (data[..2].ToUInt16() != tid)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"TCP VerifyFrame: transaction ID mismatch, expected={tid}, actual={data[..2].ToUInt16()}");
       throw ModbusException.Throw("The response TransactionsId is invalid.");
     }
 
     if (data[2] != 0 || data[3] != 0)
     {
-      SbLogger.Logger?.ZLogError($"TCP VerifyFrame: protocol identifier invalid (expected 0x0000)");
+      SbLogger.Instance.Logger?.ZLogError($"TCP VerifyFrame: protocol identifier invalid (expected 0x0000)");
       throw ModbusException.Throw("The protocol identifier is invalid.");
     }
 
@@ -94,21 +94,21 @@ public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(tr
     var declaredLength = (data[4] << 8) | data[5];
     if (data.Length != 6 + declaredLength)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"TCP VerifyFrame: frame length mismatch, MBAP declares {declaredLength} (total {6 + declaredLength}), actual {data.Length}");
       throw ModbusException.Throw("The response message length is invalid.");
     }
 
     if (data[6] != expectedUnitId)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"TCP VerifyFrame: unit identifier mismatch, expected={expectedUnitId}, actual={data[6]}");
       throw ModbusException.Throw("The response unit identifier does not match the request.");
     }
 
     if ((data[7] & 0x7F) != (byte)expectedFunctionCode)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"TCP VerifyFrame: function code mismatch, expected=0x{(int)expectedFunctionCode:X2}, actual=0x{data[7]:X2}");
       throw ModbusException.Throw("The response function code does not match the request.");
     }
@@ -119,7 +119,7 @@ public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(tr
         && (data[7] & 0x7F) is 0x01 or 0x02 or 0x03 or 0x04
         && data[8] != data.Length - 9)
     {
-      SbLogger.Logger?.ZLogError(
+      SbLogger.Instance.Logger?.ZLogError(
         $"TCP VerifyFrame: byte count mismatch, declared={data[8]}, frame data={data.Length - 9}");
       throw ModbusException.Throw("The response message length is invalid.");
     }
@@ -127,7 +127,7 @@ public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(tr
     // 检查错误标志位（bit 7）
     if ((data[7] & 0x80) != 0)
     {
-      SbLogger.Logger?.ZLogWarning(
+      SbLogger.Instance.Logger?.ZLogWarning(
         $"TCP exception response: unit={data[6]}, function=0x{data[7]:X2}, exceptionCode=0x{data[8]:X2}");
       throw ModbusException.Throw((ModbusFunctionCode)(data[7] & 0x7F), (ModbusExceptionCode)data[8]);
     }
