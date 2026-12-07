@@ -1,73 +1,101 @@
 # SbModbus
 
-也许是性能最好的 Modbus 库
+构造、校验、配对 Modbus 帧。介质交给传输包：以太网用 `SbModbus.TcpStream`，串口用 `SbModbus.SerialPortStream`，管道用 `SbModbus.PipeStream`。
 
-[Nuget](https://www.nuget.org/packages/SbModbus/)
+[NuGet](https://www.nuget.org/packages/SbModbus/)　|　[快速上手](https://github.com/u2sb/SbModbus/blob/master/docs/getting-started.md)　|　[协议](https://github.com/u2sb/SbModbus/blob/master/docs/protocol.md)　|　[客户端](https://github.com/u2sb/SbModbus/blob/master/docs/client.md)　|　[服务端](https://github.com/u2sb/SbModbus/blob/master/docs/server.md)　|　[排障](https://github.com/u2sb/SbModbus/blob/master/docs/operations.md)
 
-[文档](https://www.u2sb.com/OpenSw/SbModbus/)　|　[使用指南](https://github.com/u2sb/SbModbus/blob/master/docs/guide.md)　|　[Modbus 指南](https://github.com/u2sb/SbModbus/blob/master/docs/modbus-guide.md)
+## 安装
 
-## 特点
+```bash
+dotnet add package SbModbus
+dotnet add package SbModbus.TcpStream          # 以太网
+dotnet add package SbModbus.SerialPortStream   # 串口
+dotnet add package SbModbus.PipeStream         # 命名管道 / 匿名管道
+```
 
-- 高性能 使用 Span / Memory / 零拷贝位视图（`BitMemory`）构建高性能 Modbus 库
-- 异步优先 客户端 / 服务端 / 传输层全异步 API（`ValueTask` + `CancellationToken`），不做同步桥接
-- 协议租户模型 一个传输连接可被多个客户端共享（多从站轮询），客户端不拥有连接
-- 传输与协议分离 `ITransport` 三接口抽象（TCP / UDP / UDS / 串口 / 命名管道 / 匿名管道），帧边界归协议层
-- 可靠的请求-响应交换 统一交换引擎：重试、写超时、按帧内声明动态定长、校验后才消费、CRC 可选重发
-- 完整服务端 有界帧队列、响应超时保护、广播站号、写事件 handler、TCP/UDP/UDS 多会话
-- 监听模式 仅 `ModbusRtuClient` 提供多主站旁听（回调 + Channel 双消费方式）
-- 依托 [SbBitConverter](https://www.nuget.org/packages/SbBitConverter)（DCBA/ABCD/BADC/CDAB 四种端序、`BitMemory` / `AsyncLock` / SPSC 环）
+主包加至少一个传输包。四个包版本必须完全一致，混版本能编译，运行时报 `TypeLoadException`。
 
-## 包结构
-
-| 包 | 内容 |
-|----|------|
-| `SbModbus` | 协议层与传输抽象（`ITransport` / `BaseTransport` / `TransportServer<T>`），不含具体介质 |
-| `SbModbus.TcpStream` | TCP / UDP / UDS 传输与 NetCore 网络引擎 |
-| `SbModbus.SerialPortStream` | 串口（RS-232/485）传输与服务端 |
-| `SbModbus.PipeStream` | 命名管道 / 匿名管道传输 |
-
-三个传输包共享主库的 `SbModbus.Utils.SbLogger` 日志单例。
-
-## 三种客户端组合
-
-| 组合 | 传输 | 客户端 | 帧格式 | 校验 |
-|------|------|--------|--------|------|
-| ModbusRTU | `SerialPortTransport` | `ModbusRtuClient` | RTU（地址+FC+数据+CRC16） | CRC16 |
-| ModbusRtuOverTCP | `TcpClientTransport` | `ModbusRtuClient` | RTU 帧经 TCP 承载 | CRC16 |
-| ModbusTCP | `TcpClientTransport` | `ModbusTcpClient` | MBAP 头 + PDU | 无 |
+## 第一个请求
 
 ```csharp
+using System.Net;
+using SbModbus.Protocol.Modbus.ModbusClient;
+using SbModbus.TcpStream;
+
 var transport = new TcpClientTransport
 {
     RemoteAddress = IPAddress.Parse("192.168.1.101"),
     RemotePort = 502
 };
-transport.Init();
-await transport.ConnectAsync(ct);
+
+transport.Init();                     // 必须先 Init
+if (!await transport.ConnectAsync())   // 失败返回 false，不抛异常
+{
+    throw new InvalidOperationException("连接失败，原因见日志");
+}
 
 using var client = new ModbusTcpClient(transport) { RetryCount = 3 };
 
-var registers = await client.ReadHoldingRegistersAsync(1, 0, 10, ct);   // ReadOnlyMemory<byte>，大端原始字节
-var coils = await client.ReadCoilsAsync(1, 0, 16, ct);                   // BitMemory 零拷贝位视图（LSB0）
-await client.WriteSingleRegisterAsync(1, 0, 0x1234, ct: ct);
+var registers = await client.ReadHoldingRegistersAsync(1, 0, 10);  // 大端原始字节
+var coils = await client.ReadCoilsAsync(1, 0, 16);                 // BitMemory，LSB0
+await client.WriteSingleRegisterAsync(1, 0, (ushort)0x1234);
 ```
 
-更多用法（`ModbusRequest` 复用轮询、服务端、监听模式）见 [docs/modbus-guide.md](https://github.com/u2sb/SbModbus/blob/master/docs/modbus-guide.md)。
+## 三种组合
+
+| 组合 | 传输 | 客户端 | 帧格式 | 校验 |
+|---|---|---|---|---|
+| Modbus RTU | `SerialPortTransport` | `ModbusRtuClient` | 地址 + PDU + CRC16 | CRC16 |
+| RTU over TCP | `TcpClientTransport` | `ModbusRtuClient` | RTU 帧走 TCP | CRC16 |
+| Modbus TCP | `TcpClientTransport` | `ModbusTcpClient` | MBAP + PDU | 无 |
+
+不支持 Modbus ASCII。
+
+## 功能码
+
+| 功能码 | 客户端 | 服务端 |
+|---|---|---|
+| FC01 / 02 / 03 / 04 / 05 / 06 / 15 / 16 | 已实现 | 已实现 |
+| FC07 / 20 / 21 / 22 / 23 / 24 | 仅枚举 | 回 `IllegalFunction` |
+
+服务端支持广播站号 0：写功能码执行但不回帧，读功能码静默忽略。
+
+## 包结构
+
+| 包 | 内容 |
+|---|---|
+| `SbModbus` | 协议层与传输抽象：`ITransport` / `BaseTransport` / `TransportServer<T>` |
+| `SbModbus.TcpStream` | TCP / UDP / UDS 传输与网络引擎，含会话服务器 |
+| `SbModbus.SerialPortStream` | 串口传输与 RTU 服务端 |
+| `SbModbus.PipeStream` | 命名管道 / 匿名管道 |
+
+`SbModbus.Tool` 是调试助手（Avalonia），不随包发布。
 
 ## 目标框架
 
-netstandard2.0 / netstandard2.1 / net6.0 / net8.0 / net10.0 / net11.0
+主包：`netstandard2.0` / `netstandard2.1` / `net6.0` / `net8.0` / `net10.0` / `net11.0`
 
-传输实现包（`SbModbus.TcpStream` / `SbModbus.SerialPortStream` / `SbModbus.PipeStream`）额外支持 net462。
+传输包额外支持 `net462`。
 
-## 注意事项
+## 性能
 
-本项目仍处于开发阶段，存在部分已知和未知 BUG，后续接口可能会有修改，不建议用于生产环境。
+i5-12400、.NET 10、Release，单线程：
 
-This project is still under development and contains some known and unknown bugs. Future interfaces may undergo changes,
-so it is not recommended for use in production environments.
+| 操作 | 平均耗时 | 分配 |
+|---|---|---|
+| 解析 8 字节 RTU 请求帧 | 85 ns | 0 |
+| CRC16 计算，8 字节 | 3.4 ns | 0 |
+
+这是纯帧处理的开销，不含 IO。复现方法见 [performance.md](https://github.com/u2sb/SbModbus/blob/master/docs/performance.md)。
+
+## 状态
+
+项目仍在开发中，接口可能调整，不建议直接上生产。传输层从 1.x 的 `IModbusStream` 体系换成了 `ITransport`，具体实现拆到三个传输包；客户端全部异步，同步方法已删除。
 
 ## 感谢
 
-- [FluentModbus](https://github.com/Apollo3zehn/FluentModbus) - [MIT](https://github.com/Apollo3zehn/FluentModbus/blob/dev/LICENSE.md)
-- [SbBitConverter](https://github.com/u2sb/SbBitConverter) - 端序转换与位视图基础件
+- [FluentModbus](https://github.com/Apollo3zehn/FluentModbus) - MIT
+- [SbBitConverter](https://github.com/u2sb/SbBitConverter) - 端序转换与位视图
+
+License: Apache-2.0
+

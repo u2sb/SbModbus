@@ -12,7 +12,7 @@ namespace SbModbus.Transports;
 /// 显式重连统一由 <see cref="BaseTransport" /> 的仲裁门控制（用户断开后不自动爬起）；UDP 无连接级重连；
 /// 串口写超时/IO 异常会置故障关端口，需显式 <see cref="ReconnectAsync" />；管道需重建流/重新等待连接；
 /// 文件/共享内存为介质自恢复。服务端 <c>StopAsync</c> 后即使底层传输自行重连也不路由，必须重新 <c>StartAsync</c>。
-/// 完整矩阵见 <c>docs/guide.md</c>。
+/// 完整矩阵见 <c>docs/transports.md</c> 的“重连”一节。
 /// </para>
 /// <para>
 /// 实现 <see cref="BaseTransport" /> 的传输：<see cref="ConnectAsync" /> / <see cref="DisconnectAsync" /> 是正常操作，
@@ -90,3 +90,4 @@ public interface ITransportConnection
   /// <returns>格式化的传输层描述字符串，如 <c>"TCP:192.168.1.1:502"</c>。</returns>
   public string GetTransportInfo();
 }
+

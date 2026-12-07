@@ -108,7 +108,7 @@ public class ModbusResponse
   ///     <see cref="SbModbus.Protocol.Modbus.ModbusClient.IModbusClient.ReadDiscreteInputsAsync" />
   ///     （返回 <see cref="Sb.Extensions.System.BitMemory" /> 视图，生命周期随返回值）或
   ///     <see cref="SbModbus.Protocol.Modbus.ModbusClient.IModbusClient.ReadHoldingRegistersAsync" />
-  ///     等底层方法。取舍详见 <c>docs/modbus-guide.md</c>“ModbusRequest 与底层 API 的选择”。
+  ///     等底层方法。取舍详见 <c>docs/client.md</c> 的“请求复用”一节。
   ///   </para>
   /// </remarks>
   public byte[] Data { get; set; } = [];
@@ -138,3 +138,4 @@ public class ModbusResponse
   /// </summary>
   public bool IsBreakdown => Status is ResponseStatus.Timeout or ResponseStatus.Exception;
 }
+
