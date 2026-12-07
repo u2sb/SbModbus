@@ -29,7 +29,7 @@ public class SerialPortTransport : ConnectedTransportBase, ITransport
   private readonly ISerialPortIo _io;
 
   // 故障标志：写超时/IO 失败后置位，参与 IsConnected，重新 Connect 时清除
-  private bool _faulted;
+  private volatile bool _faulted;
 
   /// <summary>创建串口传输（使用真实串口 IO）。</summary>
   public SerialPortTransport() : this(new SerialPortIo())
@@ -282,7 +282,7 @@ public class SerialPortTransport : ConnectedTransportBase, ITransport
     }
     catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
     {
-      MarkFaulted(ex, "接收链路失效（疑似拔插/驱动异常）");
+      MarkFaultedFromReceive(ex, "接收链路失效（疑似拔插/驱动异常）");
     }
     catch (Exception ex)
     {
@@ -308,17 +308,55 @@ public class SerialPortTransport : ConnectedTransportBase, ITransport
   /// <summary>置链路故障：关闭端口（Close 失败也继续），再派发断开通知（只一次）。</summary>
   private void MarkFaulted(Exception? ex, string reason)
   {
-    if (_faulted)
+    if (!TryMarkFaulted(ex, reason))
     {
       return;
     }
 
-    _faulted = true;
-    SbLogger.Instance.Logger?.ZLogError(ex, $"SerialPort [{Name} {GetTransportInfo()}] {reason}：置故障并关闭端口");
-
-    _io.DataReceived -= OnSerialDataReceived;
     TryClose();
     MarkDisconnected();
+  }
+
+  /// <summary>接收回调线程上的故障处理：只置标志并退订，关闭端口与断开通知交给线程池执行。</summary>
+  /// <remarks>
+  ///   不能在 <see cref="System.IO.Ports.SerialPort.DataReceived" /> 回调里同步关闭端口：
+  ///   <c>SerialPort.Close()</c> 需要等内部事件循环退出，而当前回调正跑在该事件循环上，可能互等卡死。
+  /// </remarks>
+  private void MarkFaultedFromReceive(Exception? ex, string reason)
+  {
+    if (!TryMarkFaulted(ex, reason))
+    {
+      return;
+    }
+
+    _ = Task.Run(() =>
+    {
+      try
+      {
+        TryClose();
+        MarkDisconnected();
+      }
+      catch (Exception closeEx)
+      {
+        SbLogger.Instance.Logger?.ZLogError(
+          closeEx, $"SerialPort [{Name} {GetTransportInfo()}] 故障收尾失败");
+      }
+    });
+  }
+
+  /// <summary>置位故障标志并退订接收事件（只第一次生效）。</summary>
+  /// <returns>本次调用是否为首次置故障。</returns>
+  private bool TryMarkFaulted(Exception? ex, string reason)
+  {
+    if (_faulted)
+    {
+      return false;
+    }
+
+    _faulted = true;
+    SbLogger.Instance.Logger?.ZLogError(ex, $"SerialPort [{Name} {GetTransportInfo()}] {reason}：置故障并关闭端口");
+    _io.DataReceived -= OnSerialDataReceived;
+    return true;
   }
 
   /// <summary>关闭端口并吞掉关闭异常（Windows 上 Close 可能抛；失败也必须继续断开流程）。</summary>

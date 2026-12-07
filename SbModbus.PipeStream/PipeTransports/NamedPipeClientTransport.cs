@@ -115,13 +115,18 @@ public sealed class NamedPipeClientTransport : StreamTransportBase, ITransport
     return ValueTaskCompat.CompletedTask;
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  ///   重连：NamedPipeClientStream 不支持重连，内部重建流后重新连接。
+  /// </summary>
+  /// <remarks>
+  ///   拆除必须静默：断开核心会经 <c>MarkDisconnected</c> 作废仲裁门里的在飞操作，而当前这次重连正是在飞操作，
+  ///   作废会取消自己的令牌，重连必然以取消结束。拆除不派发断开通知，连接成功后由连接路径派发已连接通知。
+  /// </remarks>
   protected override async ValueTask<bool> ReconnectCoreAsync(CancellationToken ct)
   {
     ct.ThrowIfCancellationRequested();
 
-    // NamedPipeClientStream 不支持重连，需重建流（走内部重建，不能调 Init：连接中调用 Init 会被守卫拒绝）
-    await DisconnectCoreAsync(ct).ConfigureAwait(false);
+    // 走内部重建（不能调 Init：连接中调用 Init 会被守卫拒绝）
     RecreateStream();
     return await ConnectCoreAsync(ct).ConfigureAwait(false);
   }

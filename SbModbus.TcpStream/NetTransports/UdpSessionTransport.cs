@@ -35,6 +35,9 @@ public class UdpSessionTransport : BaseTransport, ITransport
 
     session.AttachSink(ReceiveSink);
     _connected = true;
+
+    // 会话由服务器首次收到报文时创建，出生即已连接：State 必须与 IsConnected 一致
+    SetState(TransportState.Connected);
     Name = $"UDP-Session:{RemoteEndPoint.Address}:{RemoteEndPoint.Port}";
   }
 

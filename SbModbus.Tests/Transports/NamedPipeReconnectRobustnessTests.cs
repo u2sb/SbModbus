@@ -109,4 +109,42 @@ public class NamedPipeReconnectRobustnessTests
     // 被取代的 rearm 必须有新的断开通知接续（否则服务器会停在"无人等待连接"的状态）
     Assert.True(rearmCalls >= Volatile.Read(ref rearmSuperseded));
   }
+
+  /// <summary>已连接状态下直接重连：静默拆除后重建，不能因仲裁门作废自身令牌而以取消结束。</summary>
+  [Fact]
+  public async Task NamedPipe_ReconnectWhileConnected_Succeeds()
+  {
+    var pipeName = $"sb-reconnect-connected-{Guid.NewGuid():N}";
+    using var server = new NamedPipeServerTransport { PipeName = pipeName };
+    server.Init();
+
+    // 真实用法：断开通知里重新等待连接（命名管道重连需要服务端处于等待状态）
+    server.OnConnectStateChanged += (sender, connected) =>
+    {
+      if (!connected)
+      {
+        _ = server.ConnectAsync().AsTask();
+      }
+    };
+
+    var waiting = server.ConnectAsync().AsTask();
+    using var client = new NamedPipeClientTransport { PipeName = pipeName, ConnectTimeoutMs = 3000 };
+    client.Init();
+
+    Assert.True(await client.ConnectAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)));
+    Assert.True(await waiting.WaitAsync(TimeSpan.FromSeconds(5)));
+
+    // 客户端：已连接 → 重连（原先会抛 TaskCanceledException）
+    Assert.True(await client.ReconnectAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)));
+    Assert.True(client.IsConnected);
+
+    // 服务端：已连接 → 重连需拆掉当前客户端并等待下一条连接
+    var serverReconnect = server.ReconnectAsync().AsTask();
+    using var next = new NamedPipeClientTransport { PipeName = pipeName, ConnectTimeoutMs = 5000 };
+    next.Init();
+
+    Assert.True(await next.ConnectAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)));
+    Assert.True(await serverReconnect.WaitAsync(TimeSpan.FromSeconds(5)));
+    Assert.True(server.IsConnected);
+  }
 }

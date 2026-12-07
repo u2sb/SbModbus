@@ -21,7 +21,7 @@ public interface IModbusClient : IDisposable
   public ITransport? ModbusTransport { get; }
 
   /// <summary>
-  ///   重试次数
+  ///   单次请求的总尝试次数（含首次发送）。大于等于 1；0 或负数按 1 处理，即关闭重试。
   /// </summary>
   public int RetryCount { get; set; }
 

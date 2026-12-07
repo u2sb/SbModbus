@@ -4,7 +4,7 @@ using SbModbus.Protocol.Modbus.ModbusClient;
 namespace SbModbus.Tests;
 
 /// <summary>Modbus TCP 事务 ID（TID）字节序锁定（黄金帧）。</summary>
-/// <remarks>读侧 <c>FrameParser</c> 按小端解析 TID，写侧 <c>CreateFrame</c> 亦按小端写 2 字节；本测试用黄金帧锁定该字节序，避免后续改成网络字节序导致无法配对。TID 由 <c>Interlocked.Increment</c> 生成并自然回绕到 0（协议允许 TID=0）。</remarks>
+/// <remarks>读侧 <c>FrameParser</c> 按大端解析 TID，写侧 <c>CreateFrame</c> 亦按大端写 2 字节（MBAP 全字段网络字节序）；本测试用黄金帧锁定该字节序。TID 由 <c>Interlocked.Increment</c> 生成并自然回绕到 0（协议允许 TID=0）。</remarks>
 [Trait("Kind", "Protocol")]
 public class ModbusTidGoldenFrameTests
 {
@@ -20,9 +20,9 @@ public class ModbusTidGoldenFrameTests
       WriteTimeout = 2000
     };
 
-  /// <summary>黄金帧：TID 小端（01 00 / 02 00），其余 MBAP+PDU 字节固定。</summary>
+  /// <summary>黄金帧：TID 大端（00 01 / 00 02），其余 MBAP+PDU 字节固定。</summary>
   [Fact]
-  public async Task Tcp_TID_黄金帧_小端字节序且逐次自增()
+  public async Task Tcp_TID_黄金帧_大端字节序且逐次自增()
   {
     var requests = new List<byte[]>();
     var transport = new ScriptedTransport
@@ -45,9 +45,9 @@ public class ModbusTidGoldenFrameTests
 
     Assert.Equal(2, requests.Count);
 
-    // 第 1/2 次请求 TID = 1/2，线上低字节在前（小端）：01 00 / 02 00
-    Assert.Equal("0100", Convert.ToHexString(requests[0][..2]));
-    Assert.Equal("0200", Convert.ToHexString(requests[1][..2]));
+    // 第 1/2 次请求 TID = 1/2，线上高字节在前（大端）：00 01 / 00 02
+    Assert.Equal("0001", Convert.ToHexString(requests[0][..2]));
+    Assert.Equal("0002", Convert.ToHexString(requests[1][..2]));
 
     // 除 TID 外的黄金尾：protocol id=0、length=6、unit=1、FC=01、addr=0、qty=8
     byte[] goldenTail = [0x00, 0x00, 0x00, 0x06, 0x01, 0x01, 0x00, 0x00, 0x00, 0x08];

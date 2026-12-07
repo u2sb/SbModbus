@@ -108,14 +108,40 @@ public sealed class NamedPipeServerTransport : StreamTransportBase, ITransport
     return ValueTaskCompat.CompletedTask;
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  ///   重连：断开当前客户端后重新等待连接（保留服务器管道）。
+  /// </summary>
+  /// <remarks>
+  ///   拆除必须静默：断开核心会经 <c>MarkDisconnected</c> 作废仲裁门里的在飞操作，而当前这次重连正是在飞操作，
+  ///   作废会取消自己的令牌，重连必然以取消结束。拆除不派发断开通知，连接成功后由连接路径派发已连接通知。
+  /// </remarks>
   protected override async ValueTask<bool> ReconnectCoreAsync(CancellationToken ct)
   {
     ct.ThrowIfCancellationRequested();
 
-    // 命名管道服务器断开后可重新等待连接（保留服务器管道，不重建）
-    await DisconnectCoreAsync(ct).ConfigureAwait(false);
+    TeardownSilently();
     return await ConnectCoreAsync(ct).ConfigureAwait(false);
+  }
+
+  /// <summary>静默拆掉当前客户端连接（停止读循环、断开管道、复位状态），不派发任何通知；供重连核心使用。</summary>
+  private void TeardownSilently()
+  {
+    StopReadLoop();
+
+    try
+    {
+      if (_stream is { IsConnected: true })
+      {
+        _stream.Disconnect();
+      }
+    }
+    catch (Exception ex)
+    {
+      // 对端已关闭时 Disconnect 可能抛：重连仍要继续等待新客户端
+      SbLogger.Instance.Logger?.ZLogDebug(ex, $"NamedPipeServer [{Name} {GetTransportInfo()}] disconnect warning");
+    }
+
+    ResetToDisconnected();
   }
 
   /// <inheritdoc />

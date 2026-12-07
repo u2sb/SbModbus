@@ -31,7 +31,7 @@ public sealed class ModbusNetworkSmokeTests
 
       // 正常响应：读 1 个保持寄存器 = 0x1234（11 字节）
       var response = new byte[11];
-      response[0] = header[0]; // 回显 TID（小端）
+      response[0] = header[0]; // 回显 TID 两个字节
       response[1] = header[1];
       response[4] = 0x00;
       response[5] = 0x05; // MBAP 长度 = unit + FC + byteCount + data(2)

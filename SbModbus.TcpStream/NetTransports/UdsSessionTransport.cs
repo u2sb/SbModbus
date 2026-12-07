@@ -30,6 +30,9 @@ internal sealed class UdsSessionTransport : BaseTransport
     _onClosed = onClosed;
     SessionId = Guid.NewGuid();
     Name = "UDS-Session";
+
+    // 会话在 accept 之后创建，出生即已连接：State 必须与 IsConnected 一致
+    SetState(TransportState.Connected);
     _readLoop = Task.Run(() => ReadLoopAsync(_lifetime.Token));
   }
 
@@ -167,6 +170,7 @@ internal sealed class UdsSessionTransport : BaseTransport
       SbLogger.Instance.Logger?.ZLogWarning(ex, $"UDS session socket dispose failed");
     }
 
+    SetState(TransportState.Disconnected);
     _onClosed(this);
   }
 }

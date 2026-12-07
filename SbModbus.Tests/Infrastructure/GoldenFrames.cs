@@ -32,13 +32,13 @@ internal static class GoldenFrames
     return [..pdu, (byte)crc, (byte)(crc >> 8)];
   }
 
-  /// <summary>构造 Modbus TCP 帧（MBAP 头 + PDU；TID 小端，长度=unit+PDU 字节数）。</summary>
+  /// <summary>构造 Modbus TCP 帧（MBAP 头 + PDU；TID 大端，长度=unit+PDU 字节数）。</summary>
   public static byte[] ModbusTcpFrame(ushort tid, byte unitId, ReadOnlySpan<byte> pdu)
   {
     var length = pdu.Length + 1;
     var frame = new byte[7 + pdu.Length];
-    frame[0] = (byte)tid;
-    frame[1] = (byte)(tid >> 8);
+    frame[0] = (byte)(tid >> 8);
+    frame[1] = (byte)tid;
     frame[2] = 0x00;
     frame[3] = 0x00;
     frame[4] = (byte)(length >> 8);

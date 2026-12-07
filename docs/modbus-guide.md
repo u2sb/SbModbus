@@ -550,10 +550,10 @@ using (var locked = server.Coils.Lock())
 {
     locked[3] = true;                       // 索引器 = BitMemory.Set
     locked.Data.Set(4, true);               // 等价写法
-    BitMemory all = locked.Data;            // Length = ModbusCoils.MaxCount（65536），LSB0
+    BitSpan all = locked.Data;              // Length = ModbusCoils.MaxCount（65536），LSB0
 }
 
-// 线圈写事件：args.Data（锁定句柄）/ args.OldData（写入前位快照）均为 BitMemory
+// 线圈写事件：args.Data 是锁定句柄（LockedModbusCoils），args.OldData 是写入前位快照（BitMemory）
 server.AddHandler(new ModbusCoilsWriteHandler(0, 16, args =>
 {
     bool before = args.OldData.Get(3);      // Length = 16（本次写入数量）

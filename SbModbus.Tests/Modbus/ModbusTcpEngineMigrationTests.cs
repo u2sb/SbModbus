@@ -13,7 +13,7 @@ public sealed class ModbusTcpEngineMigrationTests
   {
     var pduLength = 1 + pduData.Length; // FC + 数据
     var frame = new byte[7 + pduLength];
-    frame[0] = request[0]; // TID 小端回显
+    frame[0] = request[0]; // 回显 TID 两个字节
     frame[1] = request[1];
     frame[4] = (byte)((pduLength + 1) >> 8); // MBAP 长度 = unitId + PDU
     frame[5] = (byte)(pduLength + 1);
@@ -31,7 +31,7 @@ public sealed class ModbusTcpEngineMigrationTests
     (byte)((byte)functionCode | 0x80), (byte)code
   ];
 
-  /// <summary>引擎路径仍按旧规则构造 MBAP 请求帧（TID 小端、长度=unit+PDU），并解析正常响应。</summary>
+  /// <summary>引擎路径仍按旧规则构造 MBAP 请求帧（TID 大端、长度=unit+PDU），并解析正常响应。</summary>
   [Fact]
   public async Task Tcp_引擎路径_黄金MBAP请求帧与响应解析保持()
   {
@@ -53,7 +53,7 @@ public sealed class ModbusTcpEngineMigrationTests
     Assert.Single(transport.WrittenBytes);
 
     var request = transport.WrittenBytes[0];
-    var tid = (ushort)(request[0] | (request[1] << 8));
+    var tid = (ushort)((request[0] << 8) | request[1]);
     var golden = GoldenFrames.ModbusTcpFrame(tid, 1, new byte[] { 0x03, 0x00, 0x00, 0x00, 0x01 });
     Assert.Equal(Convert.ToHexString(golden), Convert.ToHexString(request));
   }

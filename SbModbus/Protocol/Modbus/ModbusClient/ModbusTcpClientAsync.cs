@@ -223,7 +223,7 @@ public partial class ModbusTcpClient
 
     /// <inheritdoc />
     public void VerifyResponse(ReadOnlySpan<byte> response, ReadOnlySpan<byte> request) =>
-      ModbusTcpClient.VerifyFrame(response, request[..2].ToUInt16(), request[6],
+      ModbusTcpClient.VerifyFrame(response, (ushort)((request[0] << 8) | request[1]), request[6],
         (ModbusFunctionCode)request[7]);
 
     /// <inheritdoc />
@@ -237,7 +237,7 @@ public partial class ModbusTcpClient
 
     /// <inheritdoc />
     public int ResolveAttemptLimit(ReadOnlyMemory<byte> request, int configuredRetryCount) =>
-      configuredRetryCount;
+      Math.Max(1, configuredRetryCount);
 
     /// <inheritdoc />
     public int GetLateReplyWindowMs(ReadOnlyMemory<byte> request) => 0;

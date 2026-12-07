@@ -32,6 +32,9 @@ public class TcpSessionTransport : BaseTransport, ITransport
     session.BindSink(ReceiveSink);
     session.OnDisconnected += OnSessionDisconnected;
     _connected = true;
+
+    // 会话由服务器接受连接时创建，出生即已连接：State 必须与 IsConnected 一致，否则遍历会话判状态的调用方会全判成断开
+    SetState(TransportState.Connected);
     Name = $"TCP-Session:{RemoteEndPoint?.ToString() ?? "(uds)"}";
   }
 

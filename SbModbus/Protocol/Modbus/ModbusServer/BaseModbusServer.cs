@@ -327,7 +327,8 @@ public abstract class BaseModbusServer : IModbusServer
     }
 
     _server = server;
-    _runningCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    var runningCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    _runningCts = runningCts;
 
     server.FrameParser = FrameParser;
 
@@ -342,12 +343,19 @@ public abstract class BaseModbusServer : IModbusServer
     // 注册广播地址（unitId=0）：广播写帧需到达服务器执行写入，但不回响应
     server.RegisterStation(0, _frameChannel.Writer);
 
-    _ = ProcessLoopAsync(_runningCts.Token).ContinueWith(t =>
+    _ = ProcessLoopAsync(runningCts.Token).ContinueWith(t =>
     {
       if (t.IsFaulted)
       {
         SbLogger.Instance.Logger?.ZLogError(
           $"ProcessLoopAsync crashed unexpectedly: {t.Exception?.Flatten().Message}");
+      }
+
+      // 已被 Stop 或下一次 Start 取代：旧代次的收尾不得注销新代次注册的站号，也不得清空 _server，
+      // 否则重启后的服务端会在无站号状态下静默丢弃所有帧。
+      if (!ReferenceEquals(_runningCts, runningCts))
+      {
+        return;
       }
 
       foreach (var unitId in UnitIdentifier)

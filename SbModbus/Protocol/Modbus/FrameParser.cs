@@ -35,7 +35,7 @@ public static class FrameParser
   /// <summary>
   ///   尝试解析 TCP / MBAP 帧：成功返回 true 并产出消息；失败返回 false（数据不足或格式错误）。
   /// </summary>
-  /// <remarks>MBAP 事务 ID 按小端读取（<c>ReadUInt16LittleEndian</c>），与写侧 <c>ModbusTcpClient.CreateFrame</c> 的小端写入一致。</remarks>
+  /// <remarks>MBAP 事务 ID 按大端读取（<c>ReadUInt16BigEndian</c>），与写侧 <c>ModbusTcpClient.CreateFrame</c> 的大端写入一致。</remarks>
   public static bool TryParseTcp(ITransport session, ref ReadOnlySpan<byte> buffer, out ModbusFrameMessage message)
   {
     message = default;
@@ -75,7 +75,7 @@ public static class FrameParser
 
     var frame = buffer[..totalLength];
 
-    var tid = BinaryPrimitives.ReadUInt16LittleEndian(frame[..2]);
+    var tid = BinaryPrimitives.ReadUInt16BigEndian(frame[..2]);
     var pdu = frame.Slice(6, length);
 
     var unitId = pdu[0];

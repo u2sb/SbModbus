@@ -15,6 +15,7 @@ param(
   - Removes all .xml and .pdb files under `build/`
   - Compresses each publish output into `<ProjName>.win-x64.<Version>.7z` (uses 7z if available with max compression),
     otherwise falls back to `.zip` using `Compress-Archive`.
+  - Any step failing makes the script exit with code 1, so a partially successful pack never looks green.
 #>
 
 Set-StrictMode -Version Latest
@@ -34,6 +35,9 @@ $tools = @(
 )
 
 $outputDir = "build"
+
+# 失败项累计：任一步失败时脚本最终返回非 0，避免把“部分打包成功”当成功
+$failures = [System.Collections.Generic.List[string]]::new()
 
 function Ensure-Directory
 {
@@ -128,10 +132,12 @@ foreach ($proj in $projects)
     Write-Host "Packing: $proj (Version: $Version)" -ForegroundColor Green
     try
     {
-        dotnet pack $proj -o $outputDir --configuration Release -p:PackageVersion=$Version
+        # 用 Version 而不是 PackageVersion：同时写入 AssemblyVersion / FileVersion，否则 DLL 内部版本永远是 1.0.0
+        dotnet pack $proj -o $outputDir --configuration Release -p:Version=$Version
         if ($LASTEXITCODE -ne 0)
         {
             Write-Host "dotnet pack returned exit code $LASTEXITCODE for $proj" -ForegroundColor Red
+            $failures.Add("pack: $proj")
         } else
         {
             Write-Host "Packed: $proj" -ForegroundColor Cyan
@@ -155,6 +161,13 @@ foreach ($tool in $tools)
     $projName = [System.IO.Path]::GetFileNameWithoutExtension($projFileName)
 
     $publishOut = Join-Path $outputDir (Join-Path "publish" (Join-Path $projName (Join-Path "win-x64" $Version)))
+
+    # 清掉上一次发布的残留（运行过 Tool 会留下 Logs / settings，不能打进发行包）
+    if (Test-Path $publishOut)
+    {
+        Remove-Item -LiteralPath $publishOut -Recurse -Force
+    }
+
     Ensure-Directory $publishOut
 
     Write-Host "Publishing: $projName -> $publishOut" -ForegroundColor Green
@@ -166,6 +179,7 @@ foreach ($tool in $tools)
         if ($LASTEXITCODE -ne 0)
         {
             Write-Host "dotnet publish returned exit code $LASTEXITCODE for $projName" -ForegroundColor Red
+            $failures.Add("publish: $projName")
         } else
         {
             Write-Host "Published: $projName" -ForegroundColor Cyan
@@ -256,7 +270,19 @@ foreach ($p in $published)
     } catch
     {
         Write-Host "ZIP compression failed: $($_.Exception.Message)" -ForegroundColor Red
+        $failures.Add("compress: $projName")
     }
+}
+
+if ($failures.Count -gt 0)
+{
+    Write-Host "构建未完全成功，失败项：" -ForegroundColor Red
+    foreach ($item in $failures)
+    {
+        Write-Host "  - $item" -ForegroundColor Red
+    }
+
+    exit 1
 }
 
 Write-Host "Build and publish complete. Output directory: $((Get-Location).Path)\$outputDir" -ForegroundColor Green

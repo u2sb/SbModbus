@@ -93,8 +93,9 @@ public class SerialPortTransportTests
   }
 
   /// <summary>接收路径 IO 异常（拔插）时置故障并断开，不必等上层命令超时才发现。</summary>
+  /// <remarks>置故障同步生效；关闭端口与断开通知不能在 SerialPort 事件回调里同步执行，故延后到线程池，需有界等待。</remarks>
   [Fact]
-  public void 接收IO异常_置故障断开()
+  public async Task 接收IO异常_置故障断开()
   {
     var io = new FakeSerialIo();
     using var transport = Create(io);
@@ -106,8 +107,9 @@ public class SerialPortTransportTests
     io.RaiseData();
 
     Assert.False(transport.IsConnected);
-    Assert.True(io.CloseCount >= 1);
     Assert.Equal(1, io.ReadCalls);
+
+    await TestWait.WaitUntilAsync(() => io.CloseCount >= 1);
   }
 
   /// <summary>WriteTimeout&lt;=0 视为无限：应用 -1 到串口，写路径不强加超时。</summary>

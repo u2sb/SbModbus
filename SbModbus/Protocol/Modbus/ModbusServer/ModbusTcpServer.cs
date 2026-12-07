@@ -23,7 +23,7 @@ public class ModbusTcpServer : BaseModbusServer
     var pduLength = (ushort)(1 + 1 + pduBody.Length);
     using var buffer = new PooledBufferWriter(512);
 
-    buffer.Write(tid);
+    WriteTransactionId(buffer, tid);
     buffer.Write("\0\0"u8);
     var span = buffer.GetSpan(2);
     pduLength.WriteTo(span, BigAndSmallEndianEncodingMode.ABCD);
@@ -45,7 +45,7 @@ public class ModbusTcpServer : BaseModbusServer
   {
     using var buffer = new PooledBufferWriter(16);
 
-    buffer.Write(tid);
+    WriteTransactionId(buffer, tid);
     buffer.Write("\0\0"u8);
     var span = buffer.GetSpan(2);
     ((ushort)3).WriteTo(span, BigAndSmallEndianEncodingMode.ABCD);
@@ -58,5 +58,14 @@ public class ModbusTcpServer : BaseModbusServer
 
     SbLogger.Instance.Logger?.ZLogWarning(
       $"TCP error response: tid={tid}, unit={unitId}, FC=0x{(int)functionCode:X2}, EC=0x{(int)exceptionCode:X2}");
+  }
+
+  /// <summary>按网络字节序写入 2 字节事务标识符（MBAP 全字段大端）。</summary>
+  private static void WriteTransactionId(PooledBufferWriter buffer, ushort tid)
+  {
+    var span = buffer.GetSpan(2);
+    span[0] = (byte)(tid >> 8);
+    span[1] = (byte)tid;
+    buffer.Advance(2);
   }
 }

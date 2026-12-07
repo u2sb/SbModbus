@@ -50,10 +50,10 @@ internal interface IBusExchangeHooks
   /// <returns>协议异常。</returns>
   public Exception CreateException(string message, Exception? inner = null);
 
-  /// <summary>解析请求的最大尝试次数：状态改变命令返回 1，幂等命令沿用 <paramref name="configuredRetryCount" />。</summary>
+  /// <summary>解析请求的最大尝试次数（含首次发送）。</summary>
   /// <param name="request">请求帧（原始字节）。</param>
-  /// <param name="configuredRetryCount">客户端配置的重试次数。</param>
-  /// <returns>最大尝试次数（&lt;= 0 表示不尝试，与 RetryCount 语义一致）。</returns>
+  /// <param name="configuredRetryCount">客户端配置的 <c>RetryCount</c>（总尝试次数）。</param>
+  /// <returns>最大尝试次数（至少 1；0 或负数按 1 处理）。</returns>
   public int ResolveAttemptLimit(ReadOnlyMemory<byte> request, int configuredRetryCount);
 
   /// <summary>重试前等待迟到应答的窗口（毫秒）：等待、清缓冲、重发；默认 0（不等待）。</summary>
@@ -94,7 +94,7 @@ internal sealed class BusExchangeContext
   /// <summary>可重试帧错误（CRC / 校验和失败）时是否自动重发。</summary>
   public required bool RetryOnFrameError { get; init; }
 
-  /// <summary>客户端配置的重试次数（同时用于"Retry more than N times"消息）。</summary>
+  /// <summary>客户端配置的 <c>RetryCount</c>（总尝试次数，至少 1；同时用于"Retry more than N times"消息）。</summary>
   public required int RetryCount { get; init; }
 
   /// <summary>不同站号通信间隔（毫秒；0 不启用延时）。</summary>
@@ -213,12 +213,38 @@ internal static class BusExchangeEngine
     var succeeded = false;
     var sentCount = 0;
 
+    // 等锁同样受读超时约束：共享传输被其他使用者长时间占用时，传 CancellationToken.None 也不能无限等待
+    CancellationTokenSource? lockWaitCts = null;
+
     try
     {
-      using (var lt = await transport.LockAsync(ct).ConfigureAwait(false))
+      var lockToken = ct;
+      if (effectiveReadTimeout > 0)
+      {
+        lockWaitCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        lockWaitCts.CancelAfter(effectiveReadTimeout);
+        lockToken = lockWaitCts.Token;
+      }
+
+      ITransport.LockedTransport lease;
+      try
+      {
+        lease = await transport.LockAsync(lockToken).ConfigureAwait(false);
+      }
+      catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+      {
+        throw hooks.CreateException(
+          $"Timeout occurred after {effectiveReadTimeout} milliseconds while waiting for the transport lock");
+      }
+
+      // 锁已到手：等锁计时器不再有意义，立即释放，避免它在交换中途误取消
+      lockWaitCts?.Dispose();
+      lockWaitCts = null;
+
+      using (lease)
       {
         // 交换门内创建主动读取器：同一传输同一时刻只允许一个消费者推进 Head。
-        // 声明在锁块内，保证锁释放前一定归还租约（Dispose 在块结束、lt.Dispose 之前执行）。
+        // 声明在锁块内，保证锁释放前一定归还租约（Dispose 在块结束、lease.Dispose 之前执行）。
         using var reader = transport.OpenReader();
 
         for (var i = 0; i < attemptLimit; i++)
@@ -229,7 +255,7 @@ internal static class BusExchangeEngine
             await Task.Delay(lateReplyWindowMs, ct).ConfigureAwait(false);
           }
 
-          await lt.ClearReadBufferAsync(ct).ConfigureAwait(false);
+          await lease.ClearReadBufferAsync(ct).ConfigureAwait(false);
 
           var ct2 = ct;
           CancellationTokenSource? cts = null;
@@ -251,7 +277,7 @@ internal static class BusExchangeEngine
               writeCts.CancelAfter(context.WriteTimeout);
             }
 
-            await lt.WriteAsync(request, writeCts?.Token ?? ct).ConfigureAwait(false);
+            await lease.WriteAsync(request, writeCts?.Token ?? ct).ConfigureAwait(false);
             sentCount++;
 
             // 读路径只用 Peek/Advance：不拷贝、不推进 Head，凑齐整帧后一次复制到结果缓冲
@@ -349,6 +375,8 @@ internal static class BusExchangeEngine
     }
     finally
     {
+      lockWaitCts?.Dispose();
+
       // 锁已释放：每次成功写出的 attempt 各派发一次 Sent（按序），慢处理器不持传输锁
       for (var sent = 0; sent < sentCount; sent++)
       {

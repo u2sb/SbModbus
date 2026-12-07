@@ -258,9 +258,9 @@ public class ModbusTcpIntegrationTests : IAsyncLifetime
     Assert.Equal((byte)0x66, result.Span[1]);
   }
 
-  /// <summary>TID：TCP 请求的 TID 为小端 2 字节，逐次自增（每次交换一个）。</summary>
+  /// <summary>TID：TCP 请求的 TID 为大端 2 字节，逐次自增（每次交换一个）。</summary>
   [Fact]
-  public async Task Requests_TidIsLittleEndianAndIncrements()
+  public async Task Requests_TidIsBigEndianAndIncrements()
   {
     _clientTransport.CaptureWritten = true;
     using var client = CreateClient();
@@ -273,12 +273,12 @@ public class ModbusTcpIntegrationTests : IAsyncLifetime
 
     var first = frames[0];
     var second = frames[1];
-    var tid1 = (ushort)(first[0] | (first[1] << 8));
-    var tid2 = (ushort)(second[0] | (second[1] << 8));
+    var tid1 = (ushort)((first[0] << 8) | first[1]);
+    var tid2 = (ushort)((second[0] << 8) | second[1]);
 
-    // 小端字节序：低字节在 [0]、高字节在 [1]。
-    Assert.Equal((byte)tid1, first[0]);
-    Assert.Equal((byte)(tid1 >> 8), first[1]);
+    // 大端字节序：高字节在 [0]、低字节在 [1]。
+    Assert.Equal((byte)(tid1 >> 8), first[0]);
+    Assert.Equal((byte)tid1, first[1]);
     Assert.Equal((ushort)(tid1 + 1), tid2);
   }
 }

@@ -114,8 +114,8 @@ public interface ITransport : ITransportConnection, ITransportIO, IDisposable
 
   /// <summary>
   ///   获取传输同步锁（异步）。
-  ///   返回一个 <see cref="LockedTransport" /> 结构体，在 <see langword="await using" /> 块内可安全操作传输层读写，
-  ///   释放时自动解锁。
+  ///   返回一个 <see cref="LockedTransport" /> 结构体，在 <see langword="using" /> 块内可安全操作传输层读写，
+  ///   释放时自动解锁（结构体只实现 <see cref="IDisposable" />，不能用 <c>await using</c>）。
   /// </summary>
   /// <param name="ct">取消令牌。</param>
   public ValueTask<LockedTransport> LockAsync(CancellationToken ct = default) => LockedTransport.LockAsync(this, ct);

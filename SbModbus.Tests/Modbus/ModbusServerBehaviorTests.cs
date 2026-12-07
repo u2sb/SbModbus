@@ -30,6 +30,22 @@ public class ModbusServerBehaviorTests : IAsyncLifetime
   private ModbusTcpClient CreateClient(int retryCount = 1, int readTimeoutMs = 2000) =>
     new(_clientTransport) { RetryCount = retryCount, ReadTimeout = readTimeoutMs, WriteTimeout = 2000 };
 
+  /// <summary>停止后立即重启：旧处理循环的收尾不得注销新代次注册的站号，请求仍需得到响应。</summary>
+  [Fact]
+  public async Task StopThenStart_RoutesFramesAgain()
+  {
+    using var client = CreateClient();
+
+    await client.WriteSingleRegisterAsync(1, 3, new byte[] { 0x11, 0x22 }).AsTask().WaitAsync(TimeSpan.FromSeconds(2));
+
+    await _server.StopAsync();
+    await _server.StartAsync(_transportServer);
+
+    var data = await client.ReadHoldingRegistersAsync(1, 3, 1).AsTask().WaitAsync(TimeSpan.FromSeconds(2));
+
+    Assert.Equal(new byte[] { 0x11, 0x22 }, data.ToArray());
+  }
+
   [Fact]
   public async Task ReadOutOfRangeAddress_ThrowsIllegalDataAddress()
   {

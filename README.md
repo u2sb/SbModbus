@@ -4,7 +4,7 @@
 
 [Nuget](https://www.nuget.org/packages/SbModbus/)
 
-[文档](https://www.u2sb.com/OpenSw/SbModbus/)　|　[使用指南](docs/guide.md)　|　[Modbus 指南](docs/modbus-guide.md)
+[文档](https://www.u2sb.com/OpenSw/SbModbus/)　|　[使用指南](https://github.com/u2sb/SbModbus/blob/master/docs/guide.md)　|　[Modbus 指南](https://github.com/u2sb/SbModbus/blob/master/docs/modbus-guide.md)
 
 ## 特点
 
@@ -49,26 +49,16 @@ using var client = new ModbusTcpClient(transport) { RetryCount = 3 };
 
 var registers = await client.ReadHoldingRegistersAsync(1, 0, 10, ct);   // ReadOnlyMemory<byte>，大端原始字节
 var coils = await client.ReadCoilsAsync(1, 0, 16, ct);                   // BitMemory 零拷贝位视图（LSB0）
-await client.WriteSingleRegisterAsync(1, 0, 0x1234, ct);
+await client.WriteSingleRegisterAsync(1, 0, 0x1234, ct: ct);
 ```
 
-更多用法（`ModbusRequest` 复用轮询、服务端、监听模式）见 [docs/modbus-guide.md](docs/modbus-guide.md)。
+更多用法（`ModbusRequest` 复用轮询、服务端、监听模式）见 [docs/modbus-guide.md](https://github.com/u2sb/SbModbus/blob/master/docs/modbus-guide.md)。
 
 ## 目标框架
 
 netstandard2.0 / netstandard2.1 / net6.0 / net8.0 / net10.0 / net11.0
 
 传输实现包（`SbModbus.TcpStream` / `SbModbus.SerialPortStream` / `SbModbus.PipeStream`）额外支持 net462。
-
-## 2.0 破坏性变更（相对 1.x）
-
-- 传输层完全重写：`IModbusStream` / `ModbusStream` 体系被 `ITransport` / `BaseTransport` 取代（`SbModbus.Transports.*` 命名空间）；主库只保留传输抽象，具体实现拆分为 `SbModbus.TcpStream`（TCP/UDP/UDS）、`SbModbus.SerialPortStream`、`SbModbus.PipeStream` 三个包；
-- 客户端全异步：同步方法与 `ModbusRtuClientAsync` / `ModbusTcpClientAsync` 独立类删除（partial 合并）；线圈/离散输入读返回 `BitMemory`；构造参数为 `ITransport`；
-- 服务端 `StartAsync` 立即返回（后台处理循环）；`ModbusCoils.Lock()` 只有同步形态；
-- TCP 不再内置自动重连，统一走 `ReconnectAsync` 单飞仲裁；
-- 默认接收环 4KB（覆盖最旧语义），`ReceiveCapacity` 可调；
-- 日志改为 Microsoft.Extensions.Logging（`SbModbus.Utils.SbLogger.Instance.Initialize(ILogger)`），源生成单例，默认未初始化（空操作）；
-- `SbModbusException` 更名 `ModbusException`（含 `IsRetryable`）。
 
 ## 注意事项
 

@@ -5,6 +5,7 @@
 ## 目录
 
 - [1. 分层](#1-分层)
+- [1.1 包版本一致性](#11-包版本一致性)
 - [2. 传输层概念](#2-传输层概念)
 - [3. 接收模型](#3-接收模型)
 - [4. 客户端与传输的关系（协议租户模型）](#4-客户端与传输的关系协议租户模型)
@@ -29,6 +30,10 @@
 
 依赖单向：协议层 → 传输抽象；三个传输包 → 传输抽象。字节序/位操作扩展来自 [SbBitConverter](https://www.nuget.org/packages/SbBitConverter)（`Sb.Extensions.*`，含 `BitMemory` / `AsyncLock` / `SpscRingBuffer`）。
 
+### 1.1 包版本一致性
+
+四个包（`SbModbus` 与三个传输包）必须使用完全相同的版本。主库通过 `InternalsVisibleTo` 把 `IReceiveSink`、`TransportReceiveLoop`、`TransportDisposeWait` 等内部类型暴露给传输包，二者是二进制耦合；而传输包对主库的 NuGet 依赖是开区间（`>=`），NuGet 不会拦截版本混用。混版本编译可以通过，运行时会以 `TypeLoadException` / `MissingMethodException` 失败。
+
 ## 2. 传输层概念
 
 传输层把"如何与物理介质通信"（TCP 套接字、UDP、UDS、串口、管道）抽象为统一接口，上层协议只管构造/解析协议帧。
@@ -44,7 +49,9 @@
 核心用法：`ITransport.LockAsync()` 返回 RAII 锁结构体，`using` 块内保证读写线程安全：
 
 ```csharp
-await using (var lt = await transport.LockAsync(ct))
+ITransport transport = ...;
+
+using (var lt = await transport.LockAsync(ct))
 {
     await lt.WriteAsync(data, ct);
     var read = await lt.ReadAsync(buffer, ct);
@@ -79,8 +86,8 @@ await using (var lt = await transport.LockAsync(ct))
 
 接收是常开的：连接建立后字节始终进入传输的接收环。
 
-> **默认 4KB**（`ReceiveCapacity`，取整到 2 的幂，未连接时可改）。写满时**覆盖最旧数据**，不阻塞接收。
-> **收到数据后必须及时消费或复制**；长期不消费，后续写入会覆盖最旧数据。Modbus 最大帧 256/260 字节，4KB 余量充足。
+> **默认 64KB**（`ReceiveCapacity`，取整到 2 的幂，未连接时可改）。写满时**覆盖最旧数据**，不阻塞接收。
+> **收到数据后必须及时消费或复制**；长期不消费，后续写入会覆盖最旧数据。Modbus 最大帧 256/260 字节，64KB 余量充足。
 
 消费方式在应用层选择，二者共用同一 `Head`，同一时刻只允许一个主动消费者：
 
@@ -247,8 +254,8 @@ if (FrameParser.TryParseRtu(null!, ref span, out var msg))
 |-------------------|--------|--------------------------------------------|
 | `ReadTimeout`     | 2000ms | 读取超时                                   |
 | `WriteTimeout`    | 2000ms | 写入超时                                   |
-| `ReceiveCapacity` | 4KB    | 接收环容量（取整到 2 的幂，未连接时可改） |
-| `RetryCount`      | 3      | 客户端操作失败重试次数                     |
+| `ReceiveCapacity` | 64KB   | 接收环容量（取整到 2 的幂，未连接时可改） |
+| `RetryCount`      | 3      | 客户端单次请求的总尝试次数（含首次）       |
 
 ### 服务端
 
@@ -261,7 +268,7 @@ if (FrameParser.TryParseRtu(null!, ref span, out var msg))
 
 | 属性 | 默认值 | 说明 |
 |------|--------|------|
-| `RetryCount` | 3 | 请求-响应循环重试次数 |
+| `RetryCount` | 3 | 单次请求的总尝试次数（含首次，0 按 1 处理） |
 | `RetryOnCrcError` | `false` | CRC 校验失败是否自动重发（串口/干扰环境建议开启） |
 | `DiffSidIntervalTime` | 0ms | 不同从站号通信间隔（共享连接多站轮询） |
 | `ReadTimeout` | 2000ms | 单次请求等待响应的最长时长 |

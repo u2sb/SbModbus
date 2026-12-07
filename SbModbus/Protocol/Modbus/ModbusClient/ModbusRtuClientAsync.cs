@@ -204,7 +204,7 @@ public partial class ModbusRtuClient
 
     /// <inheritdoc />
     public int ResolveAttemptLimit(ReadOnlyMemory<byte> request, int configuredRetryCount) =>
-      configuredRetryCount;
+      Math.Max(1, configuredRetryCount);
 
     /// <inheritdoc />
     public int GetLateReplyWindowMs(ReadOnlyMemory<byte> request) => 0;

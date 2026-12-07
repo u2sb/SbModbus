@@ -403,3 +403,6 @@ FodyWeavers.xsd
 
 # 参考副本（私有库源码，不入库）
 参考/
+
+# 语言服务缓存（*.csproj.lscache）
+*.lscache

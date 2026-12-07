@@ -31,6 +31,7 @@ public abstract class BaseModbusClient : IModbusClient
 
   /// <summary>
   ///   读取超时时间（毫秒）。单次请求中等待响应的最长时长，超时以取消方式中止读取。
+  ///   共享同一传输时，该时长同时约束等待传输锁的时间（0 表示不启用超时）。
   /// </summary>
   public int ReadTimeout { get; set; }
 
@@ -50,7 +51,8 @@ public abstract class BaseModbusClient : IModbusClient
   public ITransport? ModbusTransport { get; }
 
   /// <summary>
-  ///   重试次数
+  ///   单次请求的总尝试次数（含首次发送），默认 3。
+  ///   大于等于 1；0 或负数按 1 处理，即关闭重试。
   /// </summary>
   public int RetryCount { get; set; } = 3;
 

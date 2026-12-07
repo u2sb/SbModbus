@@ -11,11 +11,20 @@ namespace SbModbus.Protocol.Modbus.ModbusClient;
 /// <summary>
 ///   Modbus TCP 客户端（partial，辅助方法）：TCP 帧构造与校验逻辑。
 /// </summary>
-/// <remarks>事务 ID（TID）为 2 字节小端写入 MBAP 头（与读侧解析一致），由 <c>Interlocked.Increment</c> 生成并自然回绕到 0（协议允许 TID=0，不跳过 0）。</remarks>
+/// <remarks>事务 ID（TID）为 2 字节大端写入 MBAP 头（与读侧解析一致），由 <c>Interlocked.Increment</c> 生成并自然回绕到 0（协议允许 TID=0，不跳过 0）。</remarks>
 public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(transport), IModbusClient
 {
   // 事务标识符：每次请求自增，用于匹配请求与响应；自然回绕，65535 之后为 0，不跳过 0。
   private int _transactionsId;
+
+  /// <summary>按网络字节序写入 2 字节事务标识符（MBAP 全字段大端）。</summary>
+  private static void WriteTransactionId(ArrayBufferWriter<byte> buffer, ushort tid)
+  {
+    var span = buffer.GetSpan(2);
+    span[0] = (byte)(tid >> 8);
+    span[1] = (byte)tid;
+    buffer.Advance(2);
+  }
 
   /// <summary>
   ///   构造 TCP 请求帧：事务ID + 协议ID + 长度(占位) + 单元ID + 功能码 + 起始地址 + 扩展帧头 + 数据。
@@ -26,7 +35,7 @@ public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(tr
   {
     var buffer = new ArrayBufferWriter<byte>(256);
     var tid = (ushort)Interlocked.Increment(ref _transactionsId);
-    buffer.Write(tid);
+    WriteTransactionId(buffer, tid);
     buffer.Write("\0\0"u8); // 协议标识符 (0x0000)
     buffer.Write("\0\0"u8); // 长度占位，后续填充
     buffer.Write(ConvertByte(unitIdentifier));
@@ -49,7 +58,7 @@ public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(tr
   {
     var buffer = new ArrayBufferWriter<byte>(256);
     var tid = (ushort)Interlocked.Increment(ref _transactionsId);
-    buffer.Write(tid);
+    WriteTransactionId(buffer, tid);
     buffer.Write("\0\0"u8);
     buffer.Write("\0\0"u8);
     buffer.Write(ConvertByte(unitIdentifier));
@@ -77,10 +86,12 @@ public partial class ModbusTcpClient(ITransport transport) : BaseModbusClient(tr
       throw ModbusException.Throw("The response message length is invalid.");
     }
 
-    if (data[..2].ToUInt16() != tid)
+    // MBAP 全字段网络字节序：TID 高字节在前
+    var actualTid = (ushort)((data[0] << 8) | data[1]);
+    if (actualTid != tid)
     {
       SbLogger.Instance.Logger?.ZLogError(
-        $"TCP VerifyFrame: transaction ID mismatch, expected={tid}, actual={data[..2].ToUInt16()}");
+        $"TCP VerifyFrame: transaction ID mismatch, expected={tid}, actual={actualTid}");
       throw ModbusException.Throw("The response TransactionsId is invalid.");
     }
 
