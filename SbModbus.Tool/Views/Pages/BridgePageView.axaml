@@ -3,21 +3,312 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:bloc="using:SbModbus.Tool.Bridges"
+  xmlns:frames="using:SbModbus.Tool.Frames"
   xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+  xmlns:bl="using:SbModbus.Tool.Localization"
   x:DataType="vm:BridgePageViewModel">
 
-  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,*">
+  <UserControl.Resources>
+    <DataTemplate x:Key="BridgeFrameRow" x:DataType="frames:FrameSlot">
+      <Grid ColumnDefinitions="96,96,32,48,*">
+        <TextBlock Grid.Column="0" Classes="Mono" Text="{Binding TimeText}" />
+        <TextBlock Grid.Column="1" Classes="Mono" Text="{Binding ChannelText}" />
+        <TextBlock Grid.Column="2" Classes="Mono" Text="{Binding DirectionText}" />
+        <TextBlock Grid.Column="3" Classes="Mono" Text="{Binding LengthText}" />
+        <TextBlock Grid.Column="4" Classes="Mono" Text="{Binding PreviewText}" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,Auto,*">
     <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
 
-    <Border
-      Grid.Row="1"
-      Background="{DynamicResource BestLogBackground}"
-      BorderBrush="{DynamicResource BestLine}"
-      BorderThickness="1">
-      <bc:EmptyState
-        IsCompact="True"
-        Title="{Binding Title}"
-        Description="{Binding Subtitle}" />
-    </Border>
+    <WrapPanel Grid.Row="1" Margin="0,4,0,8" ItemSpacing="8" LineSpacing="6">
+      <Button
+        Classes="Small primary"
+        Command="{Binding StartBridgeCommand}"
+        IsEnabled="{Binding CanStartStop}"
+        Content="{Binding Bridge_Start, Source={x:Static bl:BridgeLang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding StopBridgeCommand}"
+        IsEnabled="{Binding CanStartStop}"
+        Content="{Binding Bridge_Stop, Source={x:Static bl:BridgeLang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding ClearFramesCommand}"
+        Content="{Binding Monitor_Clear, Source={x:Static bl:BridgeLang.Instance}}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small Secondary" Text="{Binding Status}" />
+    </WrapPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="420,*" ColumnSpacing="12">
+
+      <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="{DynamicResource BestSectionGap}">
+
+          <!--  端点  -->
+          <bc:SectionCard Title="{Binding Endpoint_Group, Source={x:Static bl:BridgeLang.Instance}}">
+            <bc:SectionCard.HeaderActions>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button
+                  Classes="Small"
+                  Command="{Binding AddEndpointCommand}"
+                  Content="{Binding Endpoint_Add, Source={x:Static bl:BridgeLang.Instance}}" />
+                <Button
+                  Classes="Small"
+                  Command="{Binding RemoveEndpointCommand}"
+                  Content="{Binding Endpoint_Delete, Source={x:Static bl:BridgeLang.Instance}}" />
+              </StackPanel>
+            </bc:SectionCard.HeaderActions>
+
+            <StackPanel Spacing="8">
+              <TextBlock
+                Classes="Micro Tertiary"
+                Text="{Binding Endpoint_Hint, Source={x:Static bl:BridgeLang.Instance}}"
+                TextWrapping="Wrap" />
+
+              <ListBox
+                Height="120"
+                Background="Transparent"
+                BorderThickness="0"
+                ItemsSource="{Binding Endpoints}"
+                SelectedItem="{Binding SelectedEndpoint, Mode=TwoWay}">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightNormal}" />
+                    <Setter Property="Padding" Value="4,0" />
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="bloc:BridgeEndpointProfile">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="Small Secondary" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <StackPanel Spacing="{DynamicResource BestFormRowGap}" IsVisible="{Binding HasEndpoint}">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Endpoint_Name, Source={x:Static bl:BridgeLang.Instance}}">
+                    <TextBox Text="{Binding SelectedEndpoint.Name, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Endpoint_Kind, Source={x:Static bl:BridgeLang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding EndpointKindNames}"
+                      SelectedIndex="{Binding EndpointKindIndex, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  串口  -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsSerialEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Endpoint_SerialPort, Source={x:Static bl:BridgeLang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      IsEditable="True"
+                      ItemsSource="{Binding SerialPorts}"
+                      Text="{Binding SelectedEndpoint.PortName, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Endpoint_BaudRate, Source={x:Static bl:BridgeLang.Instance}}">
+                    <TextBox Text="{Binding SelectedEndpoint.BaudRate, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  网络客户端  -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsClientEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Endpoint_Host, Source={x:Static bl:BridgeLang.Instance}}">
+                    <TextBox Text="{Binding SelectedEndpoint.Host, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Endpoint_Port, Source={x:Static bl:BridgeLang.Instance}}">
+                    <TextBox Text="{Binding SelectedEndpoint.Port, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  网络服务端  -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsServerEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Endpoint_BindAddress, Source={x:Static bl:BridgeLang.Instance}}">
+                    <TextBox Text="{Binding SelectedEndpoint.BindAddress, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Endpoint_ServerPort, Source={x:Static bl:BridgeLang.Instance}}">
+                    <TextBox Text="{Binding SelectedEndpoint.ServerPort, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  管道  -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsPipeEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Endpoint_PipeName, Source={x:Static bl:BridgeLang.Instance}}">
+                    <TextBox Text="{Binding SelectedEndpoint.PipeName, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <Button
+                  Classes="Small"
+                  HorizontalAlignment="Left"
+                  Command="{Binding SaveDefinitionsCommand}"
+                  Content="{Binding Endpoint_Save, Source={x:Static bl:BridgeLang.Instance}}" />
+              </StackPanel>
+            </StackPanel>
+          </bc:SectionCard>
+
+          <!--  桥接  -->
+          <bc:SectionCard Title="{Binding Bridge_Group, Source={x:Static bl:BridgeLang.Instance}}">
+            <bc:SectionCard.HeaderActions>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button
+                  Classes="Small"
+                  Command="{Binding AddBridgeCommand}"
+                  Content="{Binding Bridge_Add, Source={x:Static bl:BridgeLang.Instance}}" />
+                <Button
+                  Classes="Small"
+                  Command="{Binding RemoveBridgeCommand}"
+                  Content="{Binding Bridge_Delete, Source={x:Static bl:BridgeLang.Instance}}" />
+              </StackPanel>
+            </bc:SectionCard.HeaderActions>
+
+            <StackPanel Spacing="8">
+              <ListBox
+                Height="100"
+                Background="Transparent"
+                BorderThickness="0"
+                ItemsSource="{Binding Bridges}"
+                SelectedItem="{Binding SelectedBridge, Mode=TwoWay}">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightNormal}" />
+                    <Setter Property="Padding" Value="4,0" />
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:BridgeItem">
+                    <Grid ColumnDefinitions="16,*" RowDefinitions="Auto,Auto">
+                      <TextBlock Grid.RowSpan="2" VerticalAlignment="Center" Text="{Binding StateText}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Classes="Small Secondary"
+                        Text="{Binding Summary}"
+                        TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <StackPanel Spacing="{DynamicResource BestFormRowGap}" IsVisible="{Binding HasBridge}">
+                <bc:FormItem Label="{Binding Bridge_Name, Source={x:Static bl:BridgeLang.Instance}}">
+                  <TextBox Text="{Binding SelectedBridge.Profile.Name, Mode=TwoWay}" />
+                </bc:FormItem>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Bridge_EndpointA, Source={x:Static bl:BridgeLang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Endpoints}"
+                      DisplayMemberBinding="{Binding Name}"
+                      SelectedValue="{Binding SelectedBridge.Profile.EndpointAId, Mode=TwoWay}"
+                      SelectedValueBinding="{Binding Id}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Bridge_EndpointB, Source={x:Static bl:BridgeLang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Endpoints}"
+                      DisplayMemberBinding="{Binding Name}"
+                      SelectedValue="{Binding SelectedBridge.Profile.EndpointBId, Mode=TwoWay}"
+                      SelectedValueBinding="{Binding Id}" />
+                  </bc:FormItem>
+                </Grid>
+                <CheckBox
+                  IsChecked="{Binding SelectedBridge.Profile.AutoStart, Mode=TwoWay}"
+                  Content="{Binding Bridge_AutoStart, Source={x:Static bl:BridgeLang.Instance}}" />
+                <TextBlock Classes="Small Secondary" Text="{Binding SelectedBridge.Message}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+          </bc:SectionCard>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!--  监视与使用说明  -->
+      <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="8">
+        <bc:SectionCard Grid.Row="0" Title="{Binding Monitor_Group, Source={x:Static bl:BridgeLang.Instance}}">
+          <Border
+            Background="{DynamicResource BestLogBackground}"
+            BorderBrush="{DynamicResource BestLine}"
+            BorderThickness="1">
+            <Grid>
+              <ListBox
+                Background="Transparent"
+                BorderThickness="0"
+                ItemsSource="{Binding Slots}"
+                ItemTemplate="{StaticResource BridgeFrameRow}"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                    <Setter Property="Padding" Value="4,0" />
+                  </Style>
+                </ListBox.Styles>
+              </ListBox>
+
+              <bc:EmptyState
+                IsCompact="True"
+                IsVisible="{Binding !HasFrames}"
+                Title="{Binding Monitor_EmptyTitle, Source={x:Static bl:BridgeLang.Instance}}"
+                Description="{Binding Monitor_Empty, Source={x:Static bl:BridgeLang.Instance}}" />
+            </Grid>
+          </Border>
+        </bc:SectionCard>
+
+        <Expander
+          Grid.Row="1"
+          IsExpanded="{Binding IsGuideExpanded, Mode=TwoWay}"
+          Header="{Binding Guide_Title, Source={x:Static bl:BridgeLang.Instance}}">
+          <StackPanel Spacing="6" Margin="8">
+            <TextBlock Classes="Small BodyStrong" Text="{Binding Guide_PairTitle, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_PairStep1, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_PairStep2, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_PairStep3, Source={x:Static bl:BridgeLang.Instance}}" />
+
+            <TextBlock Classes="Small BodyStrong" Text="{Binding Guide_PipeTitle, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_PipeStep1, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_PipeStep2, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_PipeStep3, Source={x:Static bl:BridgeLang.Instance}}" />
+
+            <TextBlock Classes="Small BodyStrong" Text="{Binding Guide_TcpTitle, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_TcpStep1, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_TcpStep2, Source={x:Static bl:BridgeLang.Instance}}" />
+            <TextBlock Classes="Small" TextWrapping="Wrap" Text="{Binding Guide_TcpStep3, Source={x:Static bl:BridgeLang.Instance}}" />
+
+            <TextBlock
+              Classes="Micro Tertiary"
+              TextWrapping="Wrap"
+              Text="{Binding Guide_Note, Source={x:Static bl:BridgeLang.Instance}}" />
+          </StackPanel>
+        </Expander>
+      </Grid>
+    </Grid>
   </Grid>
 </UserControl>
