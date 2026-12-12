@@ -97,6 +97,23 @@ internal static class AppBootstrap
 
     timeline.Mark("主窗口");
 
+    // 诊断用：SBMODBUS_SELF_TEST=1 启动即注入合成帧核对实时显示；=2 注入后再清空核对清空语义。
+    var selfTest = Environment.GetEnvironmentVariable("SBMODBUS_SELF_TEST");
+    if (selfTest is "1" or "2")
+    {
+      var source = host.Services.GetRequiredService<Frames.SyntheticFrameSource>();
+      _ = Task.Run(async () =>
+      {
+        await source.RunAsync(2000, TimeSpan.FromSeconds(1), 4).ConfigureAwait(false);
+        if (selfTest == "2")
+        {
+          await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+          var frames = host.Services.GetRequiredService<ViewModels.Pages.FramesPageViewModel>();
+          Avalonia.Threading.Dispatcher.UIThread.Post(() => frames.ClearCommand.Execute(null));
+        }
+      });
+    }
+
     var startupLogger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Bootstrap");
     startupLogger.LogInformation("启动完成：{Summary}", timeline.Summary);
     startupLogger.LogInformation("界面语言：{Culture}，文案目录：{Directory}，导航首项：{Nav}",
