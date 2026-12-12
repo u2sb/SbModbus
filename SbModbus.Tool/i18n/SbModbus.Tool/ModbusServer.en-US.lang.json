@@ -1,0 +1,73 @@
+{
+  "page": {
+    "title": "Modbus Server",
+    "subtitle": "Slave simulation: RTU over serial / TCP listen / TCP connect / UDP"
+  },
+  "protocol": {
+    "label": "Protocol",
+    "rtu": "RTU",
+    "tcp": "TCP"
+  },
+  "transport": {
+    "label": "Transport",
+    "serial": "Serial",
+    "tcpListener": "TCP listen",
+    "tcpConnector": "TCP connect",
+    "udpListener": "UDP"
+  },
+  "serial": {
+    "portName": "Serial port",
+    "baudRate": "Baud rate",
+    "dataBits": "Data bits",
+    "parity": "Parity",
+    "stopBits": "Stop bits",
+    "handshake": "Flow control",
+    "refreshPorts": "Refresh ports"
+  },
+  "network": {
+    "localAddress": "Local address",
+    "localPort": "Local port",
+    "targetAddress": "Target address",
+    "targetPort": "Target port"
+  },
+  "station": {
+    "label": "Station",
+    "placeholder": "1,2,3",
+    "hint": "Separate multiple stations with commas"
+  },
+  "action": {
+    "start": "Start",
+    "stop": "Stop",
+    "clear": "Clear"
+  },
+  "binding": {
+    "group": "Data bindings",
+    "add": "Add binding",
+    "delete": "Delete",
+    "area": "Area",
+    "areaCoil": "Coil",
+    "areaDiscreteInput": "Discrete input",
+    "areaHoldingRegister": "Holding register",
+    "areaInputRegister": "Input register",
+    "address": "Address",
+    "dec": "Decimal",
+    "hex": "Hexadecimal",
+    "valueType": "Value type",
+    "byteOrder": "Byte order",
+    "preset": "Preset value",
+    "echo": "Write echo",
+    "applyFailed": "Apply binding failed: {message}"
+  },
+  "status": {
+    "group": "Status",
+    "running": "Running",
+    "stopped": "Stopped",
+    "sessions": "Sessions",
+    "listening": "Listening: {endpoint}",
+    "startFailed": "Start failed: {message}",
+    "invalidLocalAddress": "Invalid local address: {address}",
+    "invalidTargetAddress": "Invalid target address: {address}",
+    "sessionConnected": "Session connected: {endpoint}",
+    "sessionDisconnected": "Session disconnected: {endpoint}"
+  }
+}

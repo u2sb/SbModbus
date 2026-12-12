@@ -21,13 +21,24 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
-    <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Semi.Avalonia" />
+    <PackageReference Include="ZLogger" />
+    <PackageReference Include="Zio" />
   </ItemGroup>
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 测试工程访问 internal 类型与成员 -->
+    <InternalsVisibleTo Include="SbModbus.Tool.Tests" />
+    <!-- 双语文案随包分发，运行时加载；目录由 Localization 波次创建 -->
+    <Content Include="i18n\**\*.lang.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

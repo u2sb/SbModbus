@@ -1,0 +1,9 @@
+{
+  "$schema": "https://xunit.net/schema/current/xunit.runner.schema.json",
+  "parallelizeTestCollections": false,
+  "maxParallelThreads": 4,
+  "parallelizeAssembly": false,
+  "preEnumerateTheories": true,
+  "diagnosticMessages": false,
+  "longRunningTestSeconds": 60
+}

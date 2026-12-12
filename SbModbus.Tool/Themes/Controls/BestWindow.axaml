@@ -1,0 +1,275 @@
+<!--
+BestWindow 主题（Themes/Controls/BestWindow.axaml）。
+自绘 chrome：WindowDecorations=None + ExtendClientAreaToDecorationsHint=True（BestWindow.cs 中设置），
+模板内 PART_TitleBar 标记 ElementRole=TitleBar（原生拖动/双击最大化），系统按钮标记对应 ElementRole。
+WindowDecorations=None 的窗口没有系统可拖边框，四边/四角缩放由模板末尾的 PART_Resize* 热区 + BeginResizeDrag 提供（CanResize=true 时生效）。
+用户可交互内容插槽 PART_LogoContent / PART_TitleBarRightContent 标记 ElementRole=User：
+Avalonia 命中测试沿 VisualParent 向上取第一个非 None 角色，只有插槽自身放行输入（User → Win32 HTCLIENT）
+插槽内的按钮才收得到点击，否则会继承外层 TitleBar 角色被当成拖动区（HTCAPTION）。
+PART_TitleBarLeftContent 保持 TitleBar 拖动区（副标题/状态文本语义）；调用方若在其中放交互控件，需在交互控件根上自行标 User。
+颜色/尺寸只引用 Best* token，禁止 hex。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <!-- 系统按钮基主题（局部 key，仅同文件模板引用；Base 的全局 Button 样式不覆盖此模板内容） -->
+  <ControlTheme x:Key="BestCaptionButton" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Button">
+        <Border Name="PART_CaptionBackground"
+                Background="{TemplateBinding Background}"
+                Width="{DynamicResource BestCaptionButtonWidth}"
+                Height="{DynamicResource BestCaptionButtonHeight}">
+          <ContentPresenter Name="PART_CaptionContent"
+                            Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ Border#PART_CaptionBackground">
+      <Setter Property="Background" Value="{DynamicResource BestCaptionButtonHoverBackground}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#PART_CaptionBackground">
+      <Setter Property="Background" Value="{DynamicResource BestCaptionButtonPressedBackground}" />
+    </Style>
+    <Style Selector="^.close:pointerover /template/ Border#PART_CaptionBackground">
+      <Setter Property="Background" Value="{DynamicResource BestCloseButtonHoverBackground}" />
+    </Style>
+    <Style Selector="^.close:pressed /template/ Border#PART_CaptionBackground">
+      <Setter Property="Background" Value="{DynamicResource BestCloseButtonHoverBackground}" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type bc:BestWindow}" TargetType="bc:BestWindow">
+    <Setter Property="Background" Value="{DynamicResource BestSurface1}" />
+    <!--
+    默认前景色：Window 是 TemplatedControl，Foreground 为继承属性；模板内未显式设置颜色的文本
+    （如仅用 Classes 定字号/字重的 TextBlock）靠它下发主题文字色。
+    必须显式设置：Semi 的 Window ControlTheme 有 Foreground（语义 Text0），
+    BestWindow 用自己的 ControlTheme 替换了 Window 主题，若缺此项，内容区文本会落回 TextBlock 默认黑
+    （亮色正常、暗色不可读，D-035）。
+    -->
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:BestWindow">
+        <Grid Name="PART_Root" RowDefinitions="Auto,*,Auto"
+              Background="{DynamicResource BestSurface1}">
+
+          <!--  品牌蓝标题栏：Logo / 标题 / 左内容 / 右自定义内容 / 系统按钮  -->
+          <Border Name="PART_TitleBar"
+                  Grid.Row="0"
+                  Height="{TemplateBinding TitleBarHeight}"
+                  Background="{DynamicResource BestTitleBarBackground}"
+                  BorderBrush="{DynamicResource BestTitleBarBorder}"
+                  BorderThickness="0,0,0,1"
+                  WindowDecorationProperties.ElementRole="TitleBar">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Stretch">
+              <Panel Name="PART_Logo"
+                     Grid.Column="0"
+                     Margin="10,0,0,0"
+                     VerticalAlignment="Center">
+                <Image Name="PART_LogoImage"
+                       Width="20"
+                       Height="20"
+                       Stretch="Uniform"
+                       Source="{TemplateBinding LogoSource}" />
+                <!--  Logo 插槽：任意控件语义 → User 放行输入（否则继承外层 TitleBar 拖动）  -->
+                <ContentPresenter Name="PART_LogoContent"
+                                  Content="{TemplateBinding LogoContent}"
+                                  VerticalAlignment="Center"
+                                  WindowDecorationProperties.ElementRole="User" />
+              </Panel>
+
+              <TextBlock Name="PART_TitleText"
+                         Grid.Column="1"
+                         Margin="8,0,0,0"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis"
+                         Text="{TemplateBinding Title}"
+                         FontSize="{TemplateBinding TitleFontSize}"
+                         FontWeight="{TemplateBinding TitleFontWeight}"
+                         Foreground="{DynamicResource BestTitleBarForeground}" />
+
+              <!--  左侧内容插槽：副标题/状态文本语义，保持 TitleBar 拖动区（不放行输入）  -->
+              <ContentPresenter Name="PART_TitleBarLeftContent"
+                                Grid.Column="2"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding TitleBarLeftContent}" />
+
+              <!--  右侧自定义内容插槽（设置/帮助等按钮）：User 放行输入，插槽内按钮才能收到点击  -->
+              <ContentPresenter Name="PART_TitleBarRightContent"
+                                Grid.Column="4"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding TitleBarRightContent}"
+                                WindowDecorationProperties.ElementRole="User" />
+
+              <StackPanel Name="PART_CaptionButtons"
+                          Grid.Column="5"
+                          Orientation="Horizontal"
+                          VerticalAlignment="Top">
+                <Button Name="PART_MinimizeButton"
+                        Classes="caption"
+                        Theme="{StaticResource BestCaptionButton}"
+                        Width="{DynamicResource BestCaptionButtonWidth}"
+                        Height="{DynamicResource BestCaptionButtonHeight}"
+                        MinWidth="0"
+                        MinHeight="0"
+                        Padding="0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{DynamicResource BestCaptionButtonForeground}"
+                        IsVisible="{TemplateBinding CanMinimize}"
+                        WindowDecorationProperties.ElementRole="MinimizeButton">
+                  <Path Width="{DynamicResource BestCaptionButtonIconSize}"
+                        Height="{DynamicResource BestCaptionButtonIconSize}"
+                        Data="M1,5.5 L10,5.5"
+                        Stroke="{DynamicResource BestCaptionButtonForeground}"
+                        StrokeThickness="1.1" />
+                </Button>
+                <Button Name="PART_MaximizeButton"
+                        Classes="caption"
+                        Theme="{StaticResource BestCaptionButton}"
+                        Width="{DynamicResource BestCaptionButtonWidth}"
+                        Height="{DynamicResource BestCaptionButtonHeight}"
+                        MinWidth="0"
+                        MinHeight="0"
+                        Padding="0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{DynamicResource BestCaptionButtonForeground}"
+                        IsVisible="{TemplateBinding CanMaximize}"
+                        WindowDecorationProperties.ElementRole="MaximizeButton">
+                  <Panel Width="{DynamicResource BestCaptionButtonIconSize}" Height="{DynamicResource BestCaptionButtonIconSize}">
+                    <Path Name="PART_MaximizeGlyph"
+                          Width="{DynamicResource BestCaptionButtonIconSize}"
+                          Height="{DynamicResource BestCaptionButtonIconSize}"
+                          Data="M1.5,1.5 L9.5,1.5 L9.5,9.5 L1.5,9.5 Z"
+                          Stroke="{DynamicResource BestCaptionButtonForeground}"
+                          StrokeThickness="1.1" />
+                    <Path Name="PART_RestoreGlyph"
+                          Width="{DynamicResource BestCaptionButtonIconSize}"
+                          Height="{DynamicResource BestCaptionButtonIconSize}"
+                          IsVisible="False"
+                          Data="M3.5,1.5 L9.5,1.5 L9.5,7.5 M1.5,3.5 L7.5,3.5 L7.5,9.5 L1.5,9.5 Z"
+                          Stroke="{DynamicResource BestCaptionButtonForeground}"
+                          StrokeThickness="1.1" />
+                  </Panel>
+                </Button>
+                <Button Name="PART_CloseButton"
+                        Classes="caption close"
+                        Theme="{StaticResource BestCaptionButton}"
+                        Width="{DynamicResource BestCaptionButtonWidth}"
+                        Height="{DynamicResource BestCaptionButtonHeight}"
+                        MinWidth="0"
+                        MinHeight="0"
+                        Padding="0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{DynamicResource BestCaptionButtonForeground}"
+                        WindowDecorationProperties.ElementRole="CloseButton">
+                  <Path Width="{DynamicResource BestCaptionButtonIconSize}"
+                        Height="{DynamicResource BestCaptionButtonIconSize}"
+                        Data="M1.5,1.5 L9.5,9.5 M9.5,1.5 L1.5,9.5"
+                        Stroke="{DynamicResource BestCaptionButtonForeground}"
+                        StrokeThickness="1.1" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!--  内容区  -->
+          <ContentPresenter Name="PART_ContentHost"
+                            Grid.Row="1"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+          <!--  状态栏插槽（默认隐藏，高 26）  -->
+          <Border Name="PART_StatusBar"
+                  Grid.Row="2"
+                  Height="{TemplateBinding StatusBarHeight}"
+                  IsVisible="{TemplateBinding IsStatusBarVisible}"
+                  Background="{DynamicResource BestStatusBarBackground}"
+                  BorderBrush="{DynamicResource BestStatusBarBorder}"
+                  BorderThickness="0,1,0,0">
+            <ContentPresenter Margin="{DynamicResource BestStatusBarPadding}"
+                              VerticalAlignment="Center"
+                              Content="{TemplateBinding StatusBarContent}" />
+          </Border>
+
+          <!--
+          缩放命中带：WindowDecorations=None 后系统不再给窗口可拖边框（Win32 无 WS_THICKFRAME），
+          这里自绘 8 向热区，BestWindow.cs 在 OnApplyTemplate 中挂 PointerPressed → BeginResizeDrag。
+          ElementRole=User 让 Win32 命中测试返回 HTCLIENT：顶部热区与标题栏重叠，若不标记会被当成 HTCAPTION 拖动窗口。
+          宽度/角尺寸取 BestWindowResizeBorderThickness / BestWindowResizeCornerSize；角热区在后、压住边热区。
+          -->
+          <Panel Name="PART_ResizeGrips" Grid.RowSpan="3">
+            <Border Name="PART_ResizeNorth"
+                    Height="{DynamicResource BestWindowResizeBorderThickness}"
+                    VerticalAlignment="Top"
+                    Background="Transparent"
+                    Cursor="SizeNorthSouth"
+                    WindowDecorationProperties.ElementRole="User" />
+            <Border Name="PART_ResizeSouth"
+                    Height="{DynamicResource BestWindowResizeBorderThickness}"
+                    VerticalAlignment="Bottom"
+                    Background="Transparent"
+                    Cursor="SizeNorthSouth"
+                    WindowDecorationProperties.ElementRole="User" />
+            <Border Name="PART_ResizeWest"
+                    Width="{DynamicResource BestWindowResizeBorderThickness}"
+                    HorizontalAlignment="Left"
+                    Background="Transparent"
+                    Cursor="SizeWestEast"
+                    WindowDecorationProperties.ElementRole="User" />
+            <Border Name="PART_ResizeEast"
+                    Width="{DynamicResource BestWindowResizeBorderThickness}"
+                    HorizontalAlignment="Right"
+                    Background="Transparent"
+                    Cursor="SizeWestEast"
+                    WindowDecorationProperties.ElementRole="User" />
+            <Border Name="PART_ResizeNorthWest"
+                    Width="{DynamicResource BestWindowResizeCornerSize}"
+                    Height="{DynamicResource BestWindowResizeCornerSize}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Background="Transparent"
+                    Cursor="TopLeftCorner"
+                    WindowDecorationProperties.ElementRole="User" />
+            <Border Name="PART_ResizeNorthEast"
+                    Width="{DynamicResource BestWindowResizeCornerSize}"
+                    Height="{DynamicResource BestWindowResizeCornerSize}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Background="Transparent"
+                    Cursor="TopRightCorner"
+                    WindowDecorationProperties.ElementRole="User" />
+            <Border Name="PART_ResizeSouthWest"
+                    Width="{DynamicResource BestWindowResizeCornerSize}"
+                    Height="{DynamicResource BestWindowResizeCornerSize}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Background="Transparent"
+                    Cursor="BottomLeftCorner"
+                    WindowDecorationProperties.ElementRole="User" />
+            <Border Name="PART_ResizeSouthEast"
+                    Width="{DynamicResource BestWindowResizeCornerSize}"
+                    Height="{DynamicResource BestWindowResizeCornerSize}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Background="Transparent"
+                    Cursor="BottomRightCorner"
+                    WindowDecorationProperties.ElementRole="User" />
+          </Panel>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

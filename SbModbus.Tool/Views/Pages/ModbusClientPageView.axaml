@@ -1,0 +1,216 @@
+<UserControl
+  x:Class="SbModbus.Tool.Views.Pages.ModbusClientPageView"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:mloc="using:SbModbus.Tool.Localization"
+  xmlns:views="using:SbModbus.Tool.Views.Pages"
+  xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+  x:DataType="vm:ModbusClientPageViewModel">
+
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,Auto,*">
+    <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+
+    <WrapPanel Grid.Row="1" Margin="0,4,0,8" ItemSpacing="8" LineSpacing="6">
+      <RadioButton
+        VerticalAlignment="Center"
+        GroupName="ModbusFraming"
+        IsChecked="{Binding IsRtu, Mode=TwoWay}"
+        Content="{Binding Label_FrameRtu, Source={x:Static mloc:ModbusLang.Instance}}" />
+      <RadioButton
+        VerticalAlignment="Center"
+        GroupName="ModbusFraming"
+        IsChecked="{Binding IsTcp, Mode=TwoWay}"
+        Content="{Binding Label_FrameTcp, Source={x:Static mloc:ModbusLang.Instance}}" />
+
+      <TextBlock
+        VerticalAlignment="Center"
+        Classes="Small Secondary"
+        Text="{Binding Label_Channel, Source={x:Static mloc:ModbusLang.Instance}}" />
+      <ComboBox
+        Width="200"
+        ItemsSource="{Binding Channels}"
+        SelectedItem="{Binding SelectedChannel, Mode=TwoWay}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ChannelItem">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding StateText}" />
+              <TextBlock Text="{Binding Name}" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button
+        Classes="Small"
+        Command="{Binding OpenCommand}"
+        Content="{Binding Action_Open, Source={x:Static mloc:ModbusLang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding CloseCommand}"
+        Content="{Binding Action_Close, Source={x:Static mloc:ModbusLang.Instance}}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small Secondary" Text="{Binding StateText}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small" Text="{Binding Status}" />
+    </WrapPanel>
+
+    <TabControl Grid.Row="2">
+      <TabItem Header="{Binding Tab_ReadWrite, Source={x:Static mloc:ModbusLang.Instance}}">
+        <Grid ColumnDefinitions="*,340" ColumnSpacing="12" Margin="0,8,0,0">
+          <Grid Grid.Column="0" RowDefinitions="2*,*" RowSpacing="8">
+            <!--  寄存器表  -->
+            <bc:SectionCard Grid.Row="0" Title="{Binding Group_Registers, Source={x:Static mloc:ModbusLang.Instance}}">
+              <Grid>
+                <ListBox
+                  Background="Transparent"
+                  BorderThickness="0"
+                  ItemsSource="{Binding Registers}">
+                  <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                      <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                      <Setter Property="Padding" Value="4,0" />
+                    </Style>
+                  </ListBox.Styles>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ModbusRegisterRow">
+                      <Grid ColumnDefinitions="64,80,96,80,80">
+                        <TextBlock Grid.Column="0" Classes="Mono" Text="{Binding Address}" />
+                        <TextBlock Grid.Column="1" Classes="Mono" Text="{Binding HexText}" />
+                        <TextBlock Grid.Column="2" Classes="Mono" Text="{Binding UnsignedText}" />
+                        <TextBlock Grid.Column="3" Classes="Mono" Text="{Binding SignedText}" />
+                        <TextBlock Grid.Column="4" Classes="Mono" Text="{Binding DcbaText}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <bc:EmptyState
+                  IsCompact="True"
+                  IsVisible="{Binding !Registers.Count}"
+                  Title="{Binding Register_Empty, Source={x:Static mloc:ModbusLang.Instance}}" />
+              </Grid>
+            </bc:SectionCard>
+
+            <!--  事务记录  -->
+            <bc:SectionCard Grid.Row="1" Title="{Binding Group_Transactions, Source={x:Static mloc:ModbusLang.Instance}}">
+              <bc:SectionCard.HeaderActions>
+                <Button
+                  Classes="Small"
+                  Command="{Binding ClearTransactionsCommand}"
+                  Content="{Binding Action_ClearTransactions, Source={x:Static mloc:ModbusLang.Instance}}" />
+              </bc:SectionCard.HeaderActions>
+
+              <ListBox
+                Background="Transparent"
+                BorderThickness="0"
+                ItemsSource="{Binding Transactions}">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                    <Setter Property="Padding" Value="4,0" />
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ModbusTransaction">
+                    <TextBlock Classes="Mono" Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </bc:SectionCard>
+          </Grid>
+
+          <!--  读写参数  -->
+          <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="{DynamicResource BestSectionGap}">
+              <bc:SectionCard Title="{Binding Group_Request, Source={x:Static mloc:ModbusLang.Instance}}">
+                <StackPanel>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                  <bc:FormItem
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Label="{Binding Label_Station, Source={x:Static mloc:ModbusLang.Instance}}">
+                    <TextBox Text="{Binding StationId, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Label="{Binding Label_Function, Source={x:Static mloc:ModbusLang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding ReadFunctionNames}"
+                      SelectedIndex="{Binding ReadFunctionIndex, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Label="{Binding Label_Address, Source={x:Static mloc:ModbusLang.Instance}}">
+                    <TextBox Text="{Binding Address, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Label="{Binding Label_Quantity, Source={x:Static mloc:ModbusLang.Instance}}">
+                    <TextBox Text="{Binding Quantity, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0,8,0,0">
+                  <Button
+                    Classes="Small primary"
+                    Command="{Binding ReadCommand}"
+                    Content="{Binding Action_Read, Source={x:Static mloc:ModbusLang.Instance}}" />
+                  <Button
+                    Classes="Small"
+                    Command="{Binding TogglePollingCommand}"
+                    Content="{Binding PollLabel}" />
+                  <TextBox Width="72" Text="{Binding PollIntervalMs, Mode=TwoWay}" />
+                  <TextBlock
+                    VerticalAlignment="Center"
+                    Classes="Small Secondary"
+                    Text="{Binding Label_PollInterval, Source={x:Static mloc:ModbusLang.Instance}}" />
+                </WrapPanel>
+                </StackPanel>
+              </bc:SectionCard>
+
+              <bc:SectionCard Title="{Binding Label_WriteGroup, Source={x:Static mloc:ModbusLang.Instance}}">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="8">
+                  <bc:FormItem
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Label="{Binding Label_Function, Source={x:Static mloc:ModbusLang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding WriteFunctionNames}"
+                      SelectedIndex="{Binding WriteFunctionIndex, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Label="{Binding Label_Address, Source={x:Static mloc:ModbusLang.Instance}}">
+                    <TextBox Text="{Binding WriteAddress, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Label="{Binding Label_Value, Source={x:Static mloc:ModbusLang.Instance}}">
+                    <TextBox Text="{Binding WriteValue, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <Button
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Classes="Small"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Left"
+                    Command="{Binding WriteCommand}"
+                    Content="{Binding Action_Write, Source={x:Static mloc:ModbusLang.Instance}}" />
+                </Grid>
+              </bc:SectionCard>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="{Binding Group_Program, Source={x:Static mloc:ModbusProgramLang.Instance}}">
+        <views:ModbusProgramView DataContext="{Binding ProgramModule}" Margin="0,8,0,0" />
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

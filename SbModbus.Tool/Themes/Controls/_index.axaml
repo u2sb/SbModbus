@@ -1,0 +1,18 @@
+<!--
+SbModbus.Tool 控件主题入口，由 Themes/BestTheme.axaml 在 Styles.Resources.MergedDictionaries 中合并。
+规则：只列出实际存在的控件主题文件（ResourceInclude 指向不存在文件会导致主题加载失败）；一控件一文件
+（Themes/Controls/<Name>.axaml）；新增主题文件后在此登记。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/BestWindow.axaml" />
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/BestToolBar.axaml" />
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/BestStatusBar.axaml" />
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/PageHeader.axaml" />
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/SectionCard.axaml" />
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/FormItem.axaml" />
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/EmptyState.axaml" />
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/StatusIndicator.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

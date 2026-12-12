@@ -1,0 +1,71 @@
+<!--
+FormItem 主题（Themes/Controls/FormItem.axaml）。
+标签 14/500 BestTextSecondary 左对齐（宽 88）+ 必填星号紧跟 + 控件 + 帮助/错误文字 13 左对齐；
+行间距 8、标签-控件 6、帮助/错误上间距 4；错误文字 BestDangerText。
+布局：默认横排（标签左/控件右）；FormItem.IsLabelAbove=true 时由 C# 把 Grid 位置切成纵向（标签在上）。
+颜色/尺寸只引用 Best* token，禁止 hex。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <ControlTheme x:Key="{x:Type bc:FormItem}" TargetType="bc:FormItem">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:FormItem">
+        <Border Name="PART_Root"
+                Background="Transparent"
+                CornerRadius="{DynamicResource BestRadiusControl}">
+          <Grid Name="PART_Layout"
+                ColumnDefinitions="Auto,*"
+                RowDefinitions="Auto,Auto,Auto">
+            <StackPanel Name="PART_LabelHost"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        MinWidth="{DynamicResource BestFormLabelWidth}"
+                        Margin="0,0,6,0">
+              <TextBlock Name="PART_Label"
+                         VerticalAlignment="Center"
+                         Text="{TemplateBinding Label}"
+                         FontSize="{DynamicResource BestFontBody}"
+                         FontWeight="{DynamicResource BestFontWeightMedium}"
+                         Foreground="{DynamicResource BestTextSecondary}" />
+              <TextBlock Name="PART_RequiredMark"
+                         VerticalAlignment="Center"
+                         Margin="2,0,0,0"
+                         Text="*"
+                         FontSize="{DynamicResource BestFontBody}"
+                         Foreground="{DynamicResource BestDangerText}"
+                         IsVisible="{TemplateBinding IsRequired}" />
+            </StackPanel>
+
+            <ContentPresenter Name="PART_ContentHost"
+                              Grid.Row="0"
+                              Grid.Column="1"
+                              VerticalAlignment="Center"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+            <StackPanel Name="PART_MessageHost"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Margin="0,4,0,0"
+                        Spacing="2">
+              <TextBlock Name="PART_ErrorText"
+                         IsVisible="False"
+                         TextWrapping="Wrap"
+                         FontSize="{DynamicResource BestFontSmall}"
+                         Foreground="{DynamicResource BestDangerText}" />
+              <TextBlock Name="PART_HelpText"
+                         IsVisible="False"
+                         TextWrapping="Wrap"
+                         FontSize="{DynamicResource BestFontSmall}"
+                         Foreground="{DynamicResource BestTextTertiary}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

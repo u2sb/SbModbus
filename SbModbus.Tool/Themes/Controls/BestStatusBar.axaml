@@ -1,0 +1,47 @@
+<!--
+BestStatusBar / BestStatusBarItem 主题（Themes/Controls/BestStatusBar.axaml）。
+高 26、padding 0 8、项间距 12、底 BestStatusBarBackground、上边 1px。
+颜色/尺寸只引用 Best* token，禁止 hex。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <ControlTheme x:Key="{x:Type bc:BestStatusBar}" TargetType="bc:BestStatusBar">
+    <Setter Property="Height" Value="{DynamicResource BestStatusBarHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource BestStatusBarPadding}" />
+    <Setter Property="Background" Value="{DynamicResource BestStatusBarBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestStatusBarBorder}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:BestStatusBar">
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}">
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type bc:BestStatusBarItem}" TargetType="bc:BestStatusBarItem">
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:BestStatusBarItem">
+        <ContentPresenter Name="PART_ContentPresenter"
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,296 @@
+<UserControl
+  x:Class="SbModbus.Tool.Views.Pages.FramesPageView"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:floc="using:SbModbus.Tool.Localization"
+  xmlns:frames="using:SbModbus.Tool.Frames"
+  xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+  x:DataType="vm:FramesPageViewModel">
+
+  <UserControl.Resources>
+    <!--  实时槽位与历史行共用同一行模板（IFrameRow 契约）  -->
+    <DataTemplate x:Key="FrameRowTemplate" x:DataType="frames:IFrameRow">
+      <Grid ColumnDefinitions="96,80,32,48,*">
+        <TextBlock Grid.Column="0" Classes="Mono" Text="{Binding TimeText}" />
+        <TextBlock Grid.Column="1" Classes="Mono" Text="{Binding ChannelText}" />
+        <TextBlock Grid.Column="2" Classes="Mono" Text="{Binding DirectionText}" />
+        <TextBlock Grid.Column="3" Classes="Mono" Text="{Binding LengthText}" />
+        <TextBlock Grid.Column="4" Classes="Mono" Text="{Binding PreviewText}" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,Auto,*">
+    <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+
+    <StackPanel Grid.Row="1" Spacing="4" Margin="0,4,0,8">
+      <WrapPanel ItemSpacing="8" LineSpacing="6">
+        <RadioButton
+          GroupName="FramesMode"
+          VerticalAlignment="Center"
+          IsChecked="{Binding IsLiveMode, Mode=TwoWay}"
+          Content="{Binding Mode_Live, Source={x:Static floc:FramesLang.Instance}}" />
+        <RadioButton
+          GroupName="FramesMode"
+          VerticalAlignment="Center"
+          IsChecked="{Binding IsHistoryMode, Mode=TwoWay}"
+          Content="{Binding Mode_History, Source={x:Static floc:FramesLang.Instance}}" />
+
+        <TextBlock
+          VerticalAlignment="Center"
+          Classes="Small Secondary"
+          Text="{Binding Display_Group, Source={x:Static floc:FramesLang.Instance}}" />
+        <RadioButton
+          VerticalAlignment="Center"
+          GroupName="FramesDisplayMode"
+          IsChecked="{Binding IsHexDisplay, Mode=TwoWay}"
+          Content="{Binding Display_Hex, Source={x:Static floc:FramesLang.Instance}}" />
+        <RadioButton
+          VerticalAlignment="Center"
+          GroupName="FramesDisplayMode"
+          IsChecked="{Binding IsTextDisplay, Mode=TwoWay}"
+          Content="{Binding Display_Text, Source={x:Static floc:FramesLang.Instance}}" />
+        <StackPanel
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsTextDisplay}"
+          Orientation="Horizontal"
+          Spacing="6">
+          <TextBlock
+            VerticalAlignment="Center"
+            Classes="Small Secondary"
+            Text="{Binding Display_Encoding, Source={x:Static floc:FramesLang.Instance}}" />
+          <ComboBox
+            Width="150"
+            ItemsSource="{Binding DisplayEncodingOptions}"
+            SelectedItem="{Binding SelectedDisplayEncoding, Mode=TwoWay}"
+            ToolTip.Tip="{Binding Display_EncodingHint, Source={x:Static floc:FramesLang.Instance}}" />
+        </StackPanel>
+
+        <Button
+          Classes="Small"
+          Command="{Binding CopySelectedCommand}"
+          Content="{Binding Toolbar_Copy, Source={x:Static floc:FramesLang.Instance}}"
+          ToolTip.Tip="{Binding Toolbar_CopyHint, Source={x:Static floc:FramesLang.Instance}}" />
+        <Button
+          Classes="Small"
+          Command="{Binding TogglePauseCommand}"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Content="{Binding PauseLabel}" />
+        <Button
+          Classes="Small"
+          Command="{Binding ClearCommand}"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Content="{Binding Toolbar_Clear, Source={x:Static floc:FramesLang.Instance}}" />
+        <Button
+          Classes="Small"
+          Command="{Binding ExportCommand}"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Content="{Binding Toolbar_Export, Source={x:Static floc:FramesLang.Instance}}" />
+        <Button
+          Classes="Small"
+          Command="{Binding OpenExportFolderCommand}"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Content="{Binding Toolbar_OpenFolder, Source={x:Static floc:FramesLang.Instance}}" />
+        <Button
+          Classes="Small"
+          Command="{Binding RunSelfTestCommand}"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Content="{Binding Toolbar_SelfTest, Source={x:Static floc:FramesLang.Instance}}" />
+      </WrapPanel>
+
+      <!--  历史模式：不需要打开连接，直接选连接读该连接的帧日志  -->
+      <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding IsHistoryControlsVisible}">
+        <TextBlock
+          VerticalAlignment="Center"
+          Classes="Small Secondary"
+          Text="{Binding History_Connection, Source={x:Static floc:FramesLang.Instance}}" />
+        <ComboBox
+          Width="200"
+          ItemsSource="{Binding Connections}"
+          SelectedItem="{Binding SelectedConnection, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ConnectionOption">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{Binding StateText}" />
+                <TextBlock Text="{Binding Name}" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button
+          Classes="Small"
+          Command="{Binding RefreshHistoryCommand}"
+          Content="{Binding History_Refresh, Source={x:Static floc:FramesLang.Instance}}" />
+        <Button
+          Classes="Small"
+          Command="{Binding ClearHistoryCommand}"
+          Content="{Binding History_Clear, Source={x:Static floc:FramesLang.Instance}}" />
+        <TextBlock
+          VerticalAlignment="Center"
+          Classes="Small Secondary"
+          Text="{Binding HistoryStatus}" />
+      </WrapPanel>
+
+      <WrapPanel ItemSpacing="12" LineSpacing="4">
+        <TextBlock
+          VerticalAlignment="Center"
+          Classes="Small Secondary"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Text="{Binding Stats}" />
+        <TextBlock
+          VerticalAlignment="Center"
+          Classes="Small"
+          Text="{Binding CopyStatus}"
+          IsVisible="{Binding HasCopyStatus}" />
+        <TextBlock
+          VerticalAlignment="Center"
+          Classes="Small Secondary"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Text="{Binding ExportResult}" />
+        <TextBlock
+          VerticalAlignment="Center"
+          Classes="Small Secondary"
+          IsVisible="{Binding IsLiveControlsVisible}"
+          Text="{Binding SelfTestResult}" />
+      </WrapPanel>
+    </StackPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,360" ColumnSpacing="12">
+      <Border
+        Grid.Column="0"
+        Background="{DynamicResource BestLogBackground}"
+        CornerRadius="{DynamicResource BestRadiusCard}">
+        <Grid>
+          <!--  实时：环形区槽位  -->
+          <Grid IsVisible="{Binding IsLiveMode}">
+            <ListBox
+              Background="Transparent"
+              BorderThickness="0"
+              ItemsSource="{Binding Slots}"
+              ItemTemplate="{StaticResource FrameRowTemplate}"
+              SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.KeyBindings>
+                <KeyBinding Gesture="Ctrl+C" Command="{Binding CopySelectedCommand}" />
+              </ListBox.KeyBindings>
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                  <Setter Property="Padding" Value="4,0" />
+                </Style>
+              </ListBox.Styles>
+            </ListBox>
+
+            <bc:EmptyState
+              IsCompact="True"
+              IsVisible="{Binding HasNoFrames}"
+              Title="{Binding List_EmptyTitle, Source={x:Static floc:FramesLang.Instance}}"
+              Description="{Binding List_Empty, Source={x:Static floc:FramesLang.Instance}}" />
+          </Grid>
+
+          <!--  历史：帧日志文件解析出的行  -->
+          <Grid IsVisible="{Binding IsHistoryMode}">
+            <ListBox
+              Background="Transparent"
+              BorderThickness="0"
+              ItemsSource="{Binding HistoryRows}"
+              ItemTemplate="{StaticResource FrameRowTemplate}"
+              SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.KeyBindings>
+                <KeyBinding Gesture="Ctrl+C" Command="{Binding CopySelectedCommand}" />
+              </ListBox.KeyBindings>
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                  <Setter Property="Padding" Value="4,0" />
+                </Style>
+              </ListBox.Styles>
+            </ListBox>
+
+            <bc:EmptyState
+              IsCompact="True"
+              IsVisible="{Binding HasNoHistoryRows}"
+              Title="{Binding History_EmptyTitle, Source={x:Static floc:FramesLang.Instance}}"
+              Description="{Binding History_Empty, Source={x:Static floc:FramesLang.Instance}}" />
+          </Grid>
+        </Grid>
+      </Border>
+
+      <bc:SectionCard
+        Grid.Column="1"
+        Title="{Binding Detail_Title, Source={x:Static floc:FramesLang.Instance}}">
+        <bc:SectionCard.HeaderActions>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button
+              Classes="Small"
+              Command="{Binding CopyDetailHexCommand}"
+              IsEnabled="{Binding HasSelection}"
+              Content="{Binding Detail_CopyHex, Source={x:Static floc:FramesLang.Instance}}"
+              ToolTip.Tip="{Binding Detail_CopyHint, Source={x:Static floc:FramesLang.Instance}}" />
+          </StackPanel>
+        </bc:SectionCard.HeaderActions>
+
+        <Grid>
+          <ScrollViewer IsVisible="{Binding HasSelection}">
+            <StackPanel Spacing="8">
+              <TextBlock
+                Classes="Small Secondary"
+                Text="{Binding Detail_Info, Source={x:Static floc:FramesLang.Instance}}" />
+              <TextBlock Classes="Small Secondary" Text="{Binding DetailInfo}" TextWrapping="Wrap" />
+              <TextBlock
+                Classes="Small Secondary"
+                Text="{Binding Detail_Hex, Source={x:Static floc:FramesLang.Instance}}" />
+              <TextBlock Classes="Mono" Text="{Binding DetailHex}" TextWrapping="NoWrap" />
+              <TextBlock
+                Classes="Small Secondary"
+                Text="{Binding Detail_Ascii, Source={x:Static floc:FramesLang.Instance}}" />
+              <TextBlock Classes="Mono" Text="{Binding DetailAscii}" TextWrapping="Wrap" />
+              <TextBlock
+                Classes="Small Secondary"
+                Text="{Binding Modbus_Title, Source={x:Static floc:FramesLang.Instance}}" />
+              <TextBlock Classes="Small" Text="{Binding DetailModbus}" TextWrapping="Wrap" />
+              <TextBlock
+                Classes="Small Secondary"
+                Text="{Binding Detail_Encodings, Source={x:Static floc:FramesLang.Instance}}" />
+              <TextBlock
+                Classes="Small Secondary"
+                Text="{Binding Detail_EncodingHint, Source={x:Static floc:FramesLang.Instance}}"
+                TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding EncodingDetails}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="frames:FrameEncodingResult">
+                    <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="6" Margin="0,2">
+                      <TextBlock
+                        Grid.Column="0"
+                        Classes="Small Secondary"
+                        Text="{Binding Name}" />
+                      <TextBlock
+                        Grid.Column="1"
+                        Classes="Mono"
+                        Text="{Binding Text}"
+                        TextWrapping="Wrap" />
+                      <Button
+                        Grid.Column="2"
+                        Classes="Small"
+                        Command="{Binding $parent[ItemsControl].DataContext.CopyEncodingCommand}"
+                        CommandParameter="{Binding}"
+                        Content="{Binding Detail_CopyEncoding, Source={x:Static floc:FramesLang.Instance}}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+
+          <bc:EmptyState
+            IsCompact="True"
+            IsVisible="{Binding HasNoSelection}"
+            Title="{Binding Detail_EmptyTitle, Source={x:Static floc:FramesLang.Instance}}"
+            Description="{Binding Detail_Empty, Source={x:Static floc:FramesLang.Instance}}" />
+        </Grid>
+      </bc:SectionCard>
+    </Grid>
+  </Grid>
+</UserControl>

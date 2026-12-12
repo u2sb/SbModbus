@@ -1,38 +1,41 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Microsoft.Extensions.DependencyInjection;
-using SbModbus.Tool.Infrastructure;
-using SbModbus.Tool.ViewModels;
-using SbModbus.Tool.Views;
+using SbModbus.Tool.Bootstrap;
 
 namespace SbModbus.Tool;
 
+/// <summary>应用入口：挂主题样式、经 AppBootstrap 组装宿主与主窗口。</summary>
 public class App : Application
 {
-  public static IServiceProvider Services { get; private set; } = default!;
 
+  /// <inheritdoc />
   public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
+  /// <inheritdoc />
   public override void OnFrameworkInitializationCompleted()
   {
-    Services = new ServiceCollection()
-      .AddSingleton<AppSettings>()
-      .AddSingleton<ChannelManager>()
-      .AddSingleton<MainWindowViewModel>()
-      .AddTransient<ConnectionsPageViewModel>()
-      .AddTransient<SerialAssistantPageViewModel>()
-      .AddTransient<ModbusClientPageViewModel>()
-      .AddTransient<ModbusServerPageViewModel>()
-      .AddTransient<FramesPageViewModel>()
-      .BuildServiceProvider();
-
-    if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+    try
     {
-      desktop.MainWindow = new MainWindow
+      AppBootstrap.Initialize();
+      AppBootstrap.Start();
+
+      if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
       {
-        DataContext = Services.GetRequiredService<MainWindowViewModel>()
-      };
+        desktop.Exit += (_, _) => AppBootstrap.Shutdown();
+      }
+    }
+    catch (Exception ex)
+    {
+      // 启动期日志与对话框可能都不可用，只能留痕并退出。
+      Trace.TraceError($"SbModbus.Tool 启动失败：{ex}");
+      Debug.WriteLine($"SbModbus.Tool 启动失败：{ex}");
+
+      if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime failed)
+      {
+        failed.Shutdown(1);
+      }
     }
 
     base.OnFrameworkInitializationCompleted();

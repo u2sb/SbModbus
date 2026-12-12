@@ -1,0 +1,66 @@
+<!--
+EmptyState 主题（Themes/Controls/EmptyState.axaml）。
+图标 48 + 标题 18/600 + 描述 14 BestTextSecondary（最多 2 行）+ 操作按钮；
+padding 24、最小高度 BestEmptyStateMinHeight、内容最大宽 360、居中。
+迷你版（IsCompact）：图标 32、标题 13、无最小高，用于表格内空态。
+颜色/尺寸只引用 Best* token，禁止 hex。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <ControlTheme x:Key="{x:Type bc:EmptyState}" TargetType="bc:EmptyState">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:EmptyState">
+        <Border Name="PART_Root"
+                MinHeight="{DynamicResource BestEmptyStateMinHeight}"
+                Padding="24">
+          <StackPanel MaxWidth="360"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Spacing="8">
+            <ContentPresenter Name="PART_Icon"
+                              HorizontalAlignment="Center"
+                              IsVisible="False" />
+
+            <TextBlock Name="PART_Title"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       Text="{TemplateBinding Title}"
+                       FontSize="{DynamicResource BestFontH5}"
+                       FontWeight="{DynamicResource BestFontWeightSemiBold}"
+                       Foreground="{DynamicResource BestTextPrimary}" />
+
+            <TextBlock Name="PART_Description"
+                       IsVisible="False"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       MaxLines="2"
+                       Text="{TemplateBinding Description}"
+                       FontSize="{DynamicResource BestFontBody}"
+                       Foreground="{DynamicResource BestTextSecondary}" />
+
+            <ContentPresenter Name="PART_Action"
+                              Margin="0,8,0,0"
+                              HorizontalAlignment="Center"
+                              IsVisible="False"
+                              Content="{TemplateBinding Action}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <!--  表格内迷你版  -->
+    <Style Selector="^.compact /template/ Border#PART_Root">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="^.compact /template/ TextBlock#PART_Title">
+      <Setter Property="FontSize" Value="{DynamicResource BestFontSmall}" />
+    </Style>
+    <Style Selector="^.compact /template/ TextBlock#PART_Description">
+      <Setter Property="FontSize" Value="{DynamicResource BestFontSmall}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

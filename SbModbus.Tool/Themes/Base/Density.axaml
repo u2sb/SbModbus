@@ -1,0 +1,34 @@
+<!--
+Best 密度与基线对齐类（Themes/Base）。
+用法：在控件自身加类，可组合。
+Small：输入/选择紧凑档 28，字 13。
+Large：输入/选择宽松档 36，字 14。
+Touch：触摸档 44，字 16。
+Field：按钮与输入基线对齐（强制 Height=32，用于按钮与默认高输入同一行）。
+按钮自己的 Small/Large/Touch/Compact 在 Button.axaml；此处负责输入/选择家族与对齐总则。
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- 输入 / 选择家族密度档（28 / 32 / 36 / 44；默认 32 见 Base/Input） -->
+  <Style Selector="TextBox.Small, ComboBox.Small, NumericUpDown.Small, AutoCompleteBox.Small, CalendarDatePicker.Small, DatePicker.Small, TimePicker.Small">
+    <Setter Property="MinHeight" Value="{DynamicResource BestControlHeightSmall}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontSmall}" />
+  </Style>
+  <Style Selector="TextBox.Large, ComboBox.Large, NumericUpDown.Large, AutoCompleteBox.Large, CalendarDatePicker.Large, DatePicker.Large, TimePicker.Large">
+    <Setter Property="MinHeight" Value="{DynamicResource BestControlHeightLarge}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+  </Style>
+  <Style Selector="TextBox.Touch, ComboBox.Touch, NumericUpDown.Touch, AutoCompleteBox.Touch, CalendarDatePicker.Touch, DatePicker.Touch, TimePicker.Touch">
+    <Setter Property="MinHeight" Value="{DynamicResource BestControlHeightTouch}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH6}" />
+  </Style>
+
+  <!-- 按钮与输入基线对齐：同一行默认高输入旁的按钮用 Classes="Field" -->
+  <Style Selector="Button.Field, ToggleButton.Field">
+    <Setter Property="Height" Value="{DynamicResource BestControlHeight}" />
+    <Setter Property="MinHeight" Value="{DynamicResource BestControlHeight}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+</Styles>

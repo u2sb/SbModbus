@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="SbModbus.Tests/SbModbus.Tests.csproj" />
+  <Project Path="SbModbus.Tool.Tests/SbModbus.Tool.Tests.csproj" />
   <Project Path="SbModbus.Tool/SbModbus.Tool.csproj" />
   <Project Path="SbModbus/SbModbus.csproj" />
   <Project Path="SbModbus.TcpStream/SbModbus.TcpStream.csproj" />

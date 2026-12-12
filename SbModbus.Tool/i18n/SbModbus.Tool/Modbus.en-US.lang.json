@@ -1,0 +1,121 @@
+{
+  "page": {
+    "title": "Modbus",
+    "subtitle": "Master read/write, register decoding and transaction trace"
+  },
+  "guide": "Station: 1–247, shared by the coil and register blocks; Coils: FC01/02 read, FC05 single write, FC15 batch write; Registers: FC03/04 read, FC06/16 write; Programs: run steps in a loop.",
+  "tab": {
+    "readWrite": "Read/Write"
+  },
+  "group": {
+    "connection": "Connection & station",
+    "registerRequest": "Register read/write",
+    "request": "Read/write parameters",
+    "registers": "Register table",
+    "transactions": "Transactions",
+    "decode": "Decode"
+  },
+  "label": {
+    "channel": "Channel",
+    "station": "Station",
+    "function": "Function",
+    "address": "Address",
+    "quantity": "Quantity",
+    "value": "Value",
+    "values": "Values",
+    "pollInterval": "Poll interval",
+    "timeout": "Timeout",
+    "writeGroup": "Write",
+    "rtuFraming": "Framing",
+    "frameRtu": "RTU frame",
+    "frameTcp": "Modbus TCP"
+  },
+  "tip": {
+    "rtuFraming": "Check for serial-server pass-through: network endpoints then use Modbus RTU frames instead of Modbus TCP (MBAP).",
+    "copyDecode": "Copy the whole decoded result",
+    "copyDetailDecode": "Copy the detail decoded result",
+    "copyRequestFrame": "Copy the request frame",
+    "copyResponseFrame": "Copy the response frame",
+    "copyValue": "Copy this value"
+  },
+  "action": {
+    "copy": "Copy",
+    "read": "Read",
+    "write": "Write FC06",
+    "writeValues": "Write FC16",
+    "startPoll": "Start polling",
+    "stopPoll": "Stop polling",
+    "open": "Open",
+    "close": "Close",
+    "refresh": "Refresh channels",
+    "clearTransactions": "Clear",
+    "closeDetail": "Close"
+  },
+  "hint": {
+    "copied": "Copied",
+    "copyFailed": "Copy failed"
+  },
+  "program": {
+    "errInterval": "Cycle interval must be between 100 and 60000 ms.",
+    "stepError": "Step {index}: {message}",
+    "errName": "Program name is required.",
+    "errNameExists": "A program with this name already exists.",
+    "errLoad": "Cannot read the program file.",
+    "errVersion": "Program file version {version} is higher than the supported {supported}."
+  },
+  "step": {
+    "errUnit": "Station must be between 1 and 247.",
+    "errAddress": "Address must be between 0 and 65535.",
+    "errQuantity": "Quantity is invalid.",
+    "errValues": "The value list is empty or exceeds the limit.",
+    "errSleep": "Sleep must be between 0 and 86400000 ms."
+  },
+  "state": {
+    "closed": "Closed",
+    "opening": "Opening",
+    "open": "Open",
+    "faulted": "Faulted"
+  },
+  "function": {
+    "readCoils": "Read coils",
+    "readDiscreteInputs": "Read discrete inputs",
+    "readHoldingRegisters": "Read holding registers",
+    "readInputRegisters": "Read input registers"
+  },
+  "register": {
+    "bits": "Bits",
+    "empty": "No register data yet. Set address and quantity, then choose Read."
+  },
+  "decode": {
+    "bit": "Bit (low byte)",
+    "bitOrder": "Bit order",
+    "bitOrderHint": "bit7 … bit0",
+    "empty": "Select a register row to see the decoded values.",
+    "byteOrder": "Byte order"
+  },
+  "transaction": {
+    "empty": "No transactions yet.",
+    "ok": "OK",
+    "failed": "Failed",
+    "summary": "FC{code} · station {station} · {address} × {count}",
+    "detailTitle": "Transaction detail",
+    "detailMeta": "FC{code} · station {station} · address {address} · quantity {count}",
+    "sendTime": "Send time",
+    "receiveTime": "Receive time",
+    "elapsed": "Elapsed",
+    "rebuilt": "These frames are rebuilt from the request parameters and response values, not captured from the wire.",
+    "requestFrame": "Request frame (rebuilt)",
+    "responseFrame": "Response frame (rebuilt)",
+    "noResponse": "The request failed, so no response frame can be rebuilt.",
+    "mapping": "Register address → value"
+  },
+  "error": {
+    "invalidInput": "Station, address, quantity or value is invalid.",
+    "noChannel": "Select a channel first.",
+    "notReady": "The channel is not open.",
+    "invalidInterval": "Poll interval must be between 100 and 60000 ms.",
+    "invalidTimeout": "Request timeout must be between 1 and 60000 ms.",
+    "emptyValues": "The value list is empty or malformed.",
+    "requestFailed": "Request failed: {message}"
+  }
+}

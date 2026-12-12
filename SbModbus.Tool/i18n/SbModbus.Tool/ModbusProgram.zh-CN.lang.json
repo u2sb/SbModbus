@@ -1,0 +1,101 @@
+{
+  "group": {
+    "program": "程序块",
+    "library": "程序库",
+    "steps": "步骤",
+    "stepEdit": "步骤参数"
+  },
+  "label": {
+    "name": "程序名",
+    "interval": "循环间隔",
+    "stopOnError": "出错即停",
+    "function": "功能码",
+    "unitId": "站号",
+    "address": "地址",
+    "quantity": "数量",
+    "value": "值",
+    "values": "批量值",
+    "sleep": "休眠"
+  },
+  "item": {
+    "steps": "{count} 步"
+  },
+  "fileType": {
+    "flow": "Modbus 程序"
+  },
+  "action": {
+    "new": "新建",
+    "save": "保存",
+    "saveAs": "另存为",
+    "delete": "删除",
+    "import": "导入",
+    "export": "导出",
+    "refresh": "刷新",
+    "addStep": "添加步骤",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "duplicate": "复制",
+    "deleteStep": "删除步骤",
+    "run": "运行",
+    "stop": "停止",
+    "confirm": "确认",
+    "cancel": "取消"
+  },
+  "hint": {
+    "emptyLibrary": "还没有程序：点“新建”创建，或从 .flow 文件导入。",
+    "emptySteps": "还没有步骤：选择功能码后点“添加步骤”。",
+    "selectStep": "在步骤列表选中一行即可编辑参数。",
+    "unsaved": "切换程序会丢弃未保存的修改。",
+    "running": "程序运行中，先停止再编辑。",
+    "storagePath": "程序目录：{path}",
+    "values": "批量值用逗号或空格分隔；线圈写 0/1，寄存器写十进制或 0x 十六进制。"
+  },
+  "status": {
+    "idle": "未运行",
+    "progress": "第 {round} 轮 · 步骤 {index}/{total}",
+    "saved": "已保存：{name}",
+    "savedAs": "已另存为：{name}",
+    "imported": "已导入：{name}",
+    "exported": "已导出到：{path}",
+    "deleted": "已删除：{name}",
+    "loaded": "已载入：{name}",
+    "stopped": "已停止",
+    "channelLost": "通道已断开，程序已停止。",
+    "failed": "第 {index} 步失败：{message}",
+    "skipped": "{count} 个程序文件无法读取，已跳过。",
+    "dirty": "未保存"
+  },
+  "error": {
+    "noSteps": "程序没有步骤，无法运行。",
+    "polling": "轮询进行中，先停止轮询再运行程序。",
+    "noProgram": "请先新建或选中程序。",
+    "noSelection": "请先选中一个步骤。",
+    "save": "保存失败：{message}",
+    "import": "导入失败：{message}",
+    "export": "导出失败：{message}",
+    "storage": "程序目录不可用：{message}",
+    "run": "启动失败：{message}"
+  },
+  "confirm": {
+    "deleteProgram": "删除程序“{name}”？删除后无法恢复。"
+  },
+  "function": {
+    "sleep": "休眠",
+    "readCoils": "读线圈",
+    "readDiscreteInputs": "读离散输入",
+    "readHoldingRegisters": "读保持寄存器",
+    "readInputRegisters": "读输入寄存器",
+    "writeSingleCoil": "写单个线圈",
+    "writeSingleRegister": "写单个寄存器",
+    "writeMultipleCoils": "写多个线圈",
+    "writeMultipleRegisters": "写多个寄存器"
+  },
+  "step": {
+    "summary": "{name} · 站号 {unit} · {address} × {count}",
+    "summaryValue": "{name} · 站号 {unit} · {address} = {value}",
+    "summarySleep": "休眠 {ms} ms"
+  },
+  "name": {
+    "default": "程序"
+  }
+}

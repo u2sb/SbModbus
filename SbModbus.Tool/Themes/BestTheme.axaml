@@ -1,0 +1,100 @@
+<!--
+SbModbus.Tool 主题唯一入口（Styles）。
+用法：App.axaml 先挂官方 Semi 层，最后挂本入口（唯一，且置于末尾）：
+<Application.Styles>
+<semi:SemiTheme />
+<theme:BestTheme />
+</Application.Styles>
+合并顺序：Semi 层由官方 Semi.Avalonia（NuGet 12.1.0.2）先行挂载，本文件为 Best 覆盖层；
+同名资源由 Best 覆盖，变体字典内的画刷按 ThemeDictionaries 的 Light / Dark 解析。
+结构契约（勿随意改名）：
+ThemeDictionaries: Default / Light / Dark（Default 与 Light 同值）
+MergedDictionaries: Tokens/Dimensions.axaml（主题无关）、Controls/_index.axaml（控件 ControlTheme 汇总）
+StyleInclude: Base/_index.axaml（标准控件基样式 + 文字/密度类 + 对齐）
+资源覆盖：下方「Semi 圆角压平」区把官方 Semi 的圆角类资源覆盖为 0（方角约束，见设计稿 §5.1）。
+-->
+<Styles x:Class="SbModbus.Tool.Themes.BestTheme"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceInclude x:Key="Default" Source="avares://SbModbus.Tool/Themes/Tokens/Semantic.Light.axaml" />
+        <ResourceInclude x:Key="Light" Source="avares://SbModbus.Tool/Themes/Tokens/Semantic.Light.axaml" />
+        <ResourceInclude x:Key="Dark" Source="avares://SbModbus.Tool/Themes/Tokens/Semantic.Dark.axaml" />
+      </ResourceDictionary.ThemeDictionaries>
+
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://SbModbus.Tool/Themes/Tokens/Dimensions.axaml" />
+        <ResourceInclude Source="avares://SbModbus.Tool/Themes/Controls/_index.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!--  Semi 圆角压平（方角约束）：官方 Semi 的圆角 token 与控件圆角别名键统一覆盖为 0。
+          保留语义圆形：SliderThumbCornerRadius（滑块圆拇指）、LabelTagCircleCornerRadius（Tag 圆点）、
+          SemiIconCornerRadiusStroked（描边图标）、ToggleSwitchSmallCornerRadius / ToggleSwitchLargeCornerRadius
+          （开关轨道腰型，值 = 轨道高 / 2）；ToggleSwitchDefaultCornerRadius / ToggleSwitchIndicatorCornerRadius
+          由 Base/_index 覆盖为 10 / 8（腰型直边），此处不再覆盖。  -->
+      <CornerRadius x:Key="SemiBorderRadiusExtraSmall">0</CornerRadius>
+      <CornerRadius x:Key="SemiBorderRadiusSmall">0</CornerRadius>
+      <CornerRadius x:Key="SemiBorderRadiusMedium">0</CornerRadius>
+      <CornerRadius x:Key="SemiBorderRadiusLarge">0</CornerRadius>
+      <CornerRadius x:Key="SemiBorderRadiusFull">0</CornerRadius>
+      <CornerRadius x:Key="ListBoxItemCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="AdornerLayerCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="AutoCompleteBoxPopupCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ButtonSpinnerButtonGroupCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CalendarCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CalendarDatePickerCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CalendarItemCalendarButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CalendarItemCalendarDayButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CaptionButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CheckBoxBoxCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CheckBoxCardCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ComboBoxPopupBoxCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ComboBoxSelectorCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CommandBarButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CommandBarCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="CommandBarOverflowCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="DateTimePickerButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="DateTimePickerPopupCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="DrawerPageTopBarCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ExpanderCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="FlyoutCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="HeaderedContentControlCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="MenuFlyoutCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="MenuItemCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="NotificationCardCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="NumericUpDownCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ProgressBarBackgroundCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="RadioButtonBoxCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="RadioButtonButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="RadioButtonCardCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="RadioButtonGroupCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="RadiusCardCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ScrollBarThumbCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="SliderTrackCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="SplitButtonSpinnerLeftButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="SplitButtonSpinnerRightButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="TableViewCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="TextBoxDefaultCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="TextBlockCodeCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ToggleButtonCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="ToolTipCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="TreeViewItemDefaultCornerRadius">0</CornerRadius>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- 基样式：文字类 / 密度与对齐 / 按钮 / 输入选择 / 浮层列表菜单 -->
+  <StyleInclude Source="avares://SbModbus.Tool/Themes/Base/_index.axaml" />
+
+  <!--
+  全局字体 + 正文字号：在 TopLevel 上设置，经 Avalonia 继承属性下发到全部控件。
+  必须用 :is(TopLevel)：Avalonia 12 中裸 TopLevel 类型选择器不匹配 Window（Window : WindowBase : TopLevel）。
+  应用端可覆写 BestFontFamily（如换成思源宋体 CN），或直接设置 BestTheme.FontFamily。
+  -->
+  <Style Selector=":is(TopLevel)">
+    <Setter Property="FontFamily" Value="{DynamicResource BestFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+  </Style>
+</Styles>

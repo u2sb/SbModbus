@@ -1,0 +1,295 @@
+<UserControl
+  x:Class="SbModbus.Tool.Views.Pages.ConnectionsPageView"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:loc="using:SbModbus.Tool.Localization"
+  xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+  x:DataType="vm:ConnectionsPageViewModel">
+
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,*">
+    <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+
+    <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="12">
+
+      <!--  通道列表  -->
+      <bc:SectionCard
+        Grid.Column="0"
+        Title="{Binding Connections_Channels, Source={x:Static loc:Lang.Instance}}">
+        <Grid RowDefinitions="*,Auto" RowSpacing="8">
+          <ListBox
+            Grid.Row="0"
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding Channels}"
+            SelectedItem="{Binding SelectedChannel, Mode=TwoWay}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="Padding" Value="4,2" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ChannelItem">
+                <Grid ColumnDefinitions="16,*" RowDefinitions="Auto,Auto">
+                  <TextBlock
+                    Grid.Row="0"
+                    Grid.RowSpan="2"
+                    VerticalAlignment="Center"
+                    Classes="Small"
+                    Text="{Binding StateText}" />
+                  <TextBlock
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="{Binding Name}"
+                    TextTrimming="CharacterEllipsis" />
+                  <TextBlock
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Classes="Small Secondary"
+                    Text="{Binding Summary}"
+                    TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <WrapPanel Grid.Row="1" ItemSpacing="6" LineSpacing="6">
+            <Button
+              Classes="Small"
+              Command="{Binding AddChannelCommand}"
+              Content="{Binding Connections_NewChannel, Source={x:Static loc:Lang.Instance}}" />
+            <Button
+              Classes="Small"
+              Command="{Binding CopyChannelCommand}"
+              Content="{Binding Connections_Copy, Source={x:Static loc:Lang.Instance}}" />
+            <Button
+              Classes="Small"
+              Command="{Binding RemoveChannelCommand}"
+              Content="{Binding Connections_Delete, Source={x:Static loc:Lang.Instance}}" />
+            <Button
+              Classes="Small"
+              Command="{Binding CloseAllCommand}"
+              Content="{Binding Connections_CloseAll, Source={x:Static loc:Lang.Instance}}" />
+          </WrapPanel>
+        </Grid>
+      </bc:SectionCard>
+
+      <!--  通道编辑  -->
+      <Grid Grid.Column="1">
+        <bc:EmptyState
+          IsCompact="True"
+          IsVisible="{Binding HasNoSelection}"
+          Title="{Binding Connections_EmptySelectionTitle, Source={x:Static loc:Lang.Instance}}"
+          Description="{Binding Connections_EmptySelectionDescription, Source={x:Static loc:Lang.Instance}}" />
+
+        <ScrollViewer IsVisible="{Binding HasSelection}" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="{DynamicResource BestSectionGap}">
+
+            <bc:SectionCard Title="{Binding Connections_Channels, Source={x:Static loc:Lang.Instance}}">
+              <bc:SectionCard.HeaderActions>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button
+                    Classes="Small"
+                    Command="{Binding OpenChannelCommand}"
+                    Content="{Binding Connections_Open, Source={x:Static loc:Lang.Instance}}" />
+                  <Button
+                    Classes="Small"
+                    Command="{Binding CloseChannelCommand}"
+                    Content="{Binding Connections_Close, Source={x:Static loc:Lang.Instance}}" />
+                  <TextBlock VerticalAlignment="Center" Classes="Small Secondary" Text="{Binding SelectedState}" />
+                </StackPanel>
+              </bc:SectionCard.HeaderActions>
+
+              <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                <bc:FormItem
+                  Grid.Column="0"
+                  Label="{Binding Connections_Name, Source={x:Static loc:Lang.Instance}}">
+                  <TextBox Text="{Binding EditName, Mode=TwoWay}" />
+                </bc:FormItem>
+                <bc:FormItem
+                  Grid.Column="1"
+                  Label="{Binding Connections_EndpointRole, Source={x:Static loc:Lang.Instance}}">
+                  <ComboBox
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding RoleNames}"
+                    SelectedIndex="{Binding RoleIndex, Mode=TwoWay}" />
+                </bc:FormItem>
+                <CheckBox
+                  Grid.Column="2"
+                  VerticalAlignment="Bottom"
+                  IsChecked="{Binding AutoOpen, Mode=TwoWay}"
+                  Content="{Binding Connections_AutoOpen, Source={x:Static loc:Lang.Instance}}" />
+                <CheckBox
+                  Grid.Column="3"
+                  VerticalAlignment="Bottom"
+                  IsChecked="{Binding AutoReconnect, Mode=TwoWay}"
+                  Content="{Binding Connections_AutoReconnect, Source={x:Static loc:Lang.Instance}}" />
+              </Grid>
+            </bc:SectionCard>
+
+            <!--  端点  -->
+            <bc:SectionCard Title="{Binding Connections_Endpoint, Source={x:Static loc:Lang.Instance}}">
+              <StackPanel Spacing="{DynamicResource BestFormRowGap}">
+
+                <!--  客户端：串口  -->
+                <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="8" IsVisible="{Binding IsSerialEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Connections_PortName, Source={x:Static loc:Lang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      IsEditable="True"
+                      ItemsSource="{Binding SerialPorts}"
+                      Text="{Binding PortName, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Connections_BaudRate, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding BaudRate, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="2"
+                    Label="{Binding Connections_DataBits, Source={x:Static loc:Lang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding DataBitOptions}"
+                      SelectedItem="{Binding DataBits, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="3"
+                    Label="{Binding Connections_Parity, Source={x:Static loc:Lang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding ParityNames}"
+                      SelectedIndex="{Binding ParityIndex, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="4"
+                    Label="{Binding Connections_StopBits, Source={x:Static loc:Lang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding StopBitNames}"
+                      SelectedIndex="{Binding StopBitIndex, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="5"
+                    Label="{Binding Connections_Handshake, Source={x:Static loc:Lang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding HandshakeNames}"
+                      SelectedIndex="{Binding HandshakeIndex, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  客户端：网络  -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="{Binding IsTcpEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Connections_Host, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding Host, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Connections_Port, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding Port, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="{Binding IsUdpEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Connections_Host, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding Host, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Connections_Port, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding Port, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  客户端：命名管道  -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="{Binding IsPipeEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Connections_PipeName, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding PipeName, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Connections_ServerName, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding ServerName, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  客户端：Unix 域套接字  -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="{Binding IsUdsEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Connections_SocketPath, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding SocketPath, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  服务端：TCP / UDP 绑定  -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="{Binding IsServerEndpoint}">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Connections_ServerKind, Source={x:Static loc:Lang.Instance}}">
+                    <ComboBox
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding ServerKindNames}"
+                      SelectedIndex="{Binding ServerKindIndex, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Connections_BindAddress, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding BindAddress, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="2"
+                    Label="{Binding Connections_Port, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding Port, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+
+                <!--  超时  -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Connections_ReadTimeout, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding ReadTimeout, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Connections_WriteTimeout, Source={x:Static loc:Lang.Instance}}">
+                    <TextBox Text="{Binding WriteTimeout, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <Button
+                    Grid.Column="3"
+                    Classes="Small"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Left"
+                    Command="{Binding RefreshSerialPortsCommand}"
+                    Content="{Binding Connections_RefreshPorts, Source={x:Static loc:Lang.Instance}}" />
+                </Grid>
+              </StackPanel>
+            </bc:SectionCard>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button
+                Classes="Small"
+                Command="{Binding SaveChannelCommand}"
+                Content="{Binding Connections_Save, Source={x:Static loc:Lang.Instance}}" />
+              <TextBlock
+                VerticalAlignment="Center"
+                Classes="Small Secondary"
+                Text="{Binding StatusMessage}"
+                IsVisible="{Binding HasStatusMessage}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

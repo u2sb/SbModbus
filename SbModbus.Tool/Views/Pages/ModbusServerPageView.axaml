@@ -1,0 +1,204 @@
+<UserControl
+  x:Class="SbModbus.Tool.Views.Pages.ModbusServerPageView"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:srv="using:SbModbus.Tool.Localization"
+  xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+  x:DataType="vm:ModbusServerPageViewModel">
+
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,Auto,*">
+    <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+
+    <WrapPanel Grid.Row="1" Margin="0,4,0,8" ItemSpacing="8" LineSpacing="6">
+      <RadioButton
+        VerticalAlignment="Center"
+        GroupName="ServerProtocol"
+        IsChecked="{Binding IsRtu, Mode=TwoWay}"
+        Content="{Binding Protocol_Rtu, Source={x:Static srv:ModbusServerLang.Instance}}" />
+      <RadioButton
+        VerticalAlignment="Center"
+        GroupName="ServerProtocol"
+        IsChecked="{Binding IsTcp, Mode=TwoWay}"
+        Content="{Binding Protocol_Tcp, Source={x:Static srv:ModbusServerLang.Instance}}" />
+
+      <TextBlock
+        VerticalAlignment="Center"
+        Classes="Small Secondary"
+        Text="{Binding Transport_Label, Source={x:Static srv:ModbusServerLang.Instance}}" />
+      <ComboBox
+        Width="150"
+        ItemsSource="{Binding LinkTypeNames}"
+        SelectedIndex="{Binding LinkTypeIndex, Mode=TwoWay}" />
+
+      <TextBlock
+        VerticalAlignment="Center"
+        Classes="Small Secondary"
+        Text="{Binding Station_Label, Source={x:Static srv:ModbusServerLang.Instance}}" />
+      <TextBox Width="88" Text="{Binding StationIds, Mode=TwoWay}" />
+
+      <Button
+        Classes="Small primary"
+        Command="{Binding StartCommand}"
+        Content="{Binding Action_Start, Source={x:Static srv:ModbusServerLang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding StopCommand}"
+        Content="{Binding Action_Stop, Source={x:Static srv:ModbusServerLang.Instance}}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small Secondary" Text="{Binding Status}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small Secondary">
+        <Run Text="{Binding Status_Sessions, Source={x:Static srv:ModbusServerLang.Instance}}" />
+        <Run Text=" " />
+        <Run Text="{Binding SessionCount}" />
+      </TextBlock>
+    </WrapPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,320" ColumnSpacing="12">
+      <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+
+        <!--  串口参数  -->
+        <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="8" IsVisible="{Binding IsSerialLink}">
+          <bc:FormItem
+            Grid.Column="0"
+            Label="{Binding Serial_PortName, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <ComboBox
+              HorizontalAlignment="Stretch"
+              IsEditable="True"
+              ItemsSource="{Binding SerialPortNames}"
+              Text="{Binding PortName, Mode=TwoWay}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="1"
+            Label="{Binding Serial_BaudRate, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <TextBox Text="{Binding BaudRate, Mode=TwoWay}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="2"
+            Label="{Binding Serial_DataBits, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <ComboBox
+              HorizontalAlignment="Stretch"
+              ItemsSource="{Binding DataBitOptions}"
+              SelectedItem="{Binding DataBits, Mode=TwoWay}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="3"
+            Label="{Binding Serial_Parity, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <ComboBox
+              HorizontalAlignment="Stretch"
+              ItemsSource="{Binding ParityNames}"
+              SelectedIndex="{Binding ParityIndex, Mode=TwoWay}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="4"
+            Label="{Binding Serial_StopBits, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <ComboBox
+              HorizontalAlignment="Stretch"
+              ItemsSource="{Binding StopBitNames}"
+              SelectedIndex="{Binding StopBitIndex, Mode=TwoWay}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="5"
+            Label="{Binding Serial_Handshake, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <ComboBox
+              HorizontalAlignment="Stretch"
+              ItemsSource="{Binding HandshakeNames}"
+              SelectedIndex="{Binding HandshakeIndex, Mode=TwoWay}" />
+          </bc:FormItem>
+        </Grid>
+
+        <!--  网络参数  -->
+        <Grid
+          ColumnDefinitions="*,*,*,*"
+          ColumnSpacing="8"
+          IsVisible="{Binding !IsSerialLink}">
+          <bc:FormItem
+            Grid.Column="0"
+            Label="{Binding Network_LocalAddress, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <TextBox Text="{Binding LocalIp, Mode=TwoWay}" IsVisible="{Binding IsListenerLink}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="1"
+            Label="{Binding Network_LocalPort, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <TextBox Text="{Binding LocalPort, Mode=TwoWay}" IsVisible="{Binding IsListenerLink}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="2"
+            Label="{Binding Network_TargetAddress, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <TextBox Text="{Binding TargetIp, Mode=TwoWay}" IsVisible="{Binding IsConnectorLink}" />
+          </bc:FormItem>
+          <bc:FormItem
+            Grid.Column="3"
+            Label="{Binding Network_TargetPort, Source={x:Static srv:ModbusServerLang.Instance}}">
+            <TextBox Text="{Binding TargetPort, Mode=TwoWay}" IsVisible="{Binding IsConnectorLink}" />
+          </bc:FormItem>
+        </Grid>
+
+        <!--  绑定表  -->
+        <bc:SectionCard Grid.Row="2" Title="{Binding Binding_Group, Source={x:Static srv:ModbusServerLang.Instance}}">
+          <Grid RowDefinitions="*,Auto" RowSpacing="8">
+            <ListBox
+              Grid.Row="0"
+              Background="Transparent"
+              BorderThickness="0"
+              ItemsSource="{Binding Bindings}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                  <Setter Property="Padding" Value="4,0" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ModbusBindingRow">
+                  <Grid ColumnDefinitions="140,80,120,120,Auto" ColumnSpacing="6">
+                    <TextBlock Grid.Column="0" Classes="Small" Text="{Binding Area}" />
+                    <TextBlock Grid.Column="1" Classes="Mono" Text="{Binding Address}" />
+                    <TextBlock Grid.Column="2" Classes="Mono" Text="{Binding Preset}" />
+                    <TextBlock Grid.Column="3" Classes="Mono" Text="{Binding Current}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <WrapPanel Grid.Row="1" ItemSpacing="6" LineSpacing="6">
+              <ComboBox
+                Width="150"
+                ItemsSource="{Binding AreaNames}"
+                SelectedIndex="{Binding NewAreaIndex, Mode=TwoWay}" />
+              <TextBox Width="72" Text="{Binding NewAddress, Mode=TwoWay}" />
+              <TextBox Width="88" Text="{Binding NewPreset, Mode=TwoWay}" />
+              <Button
+                Classes="Small"
+                Command="{Binding AddBindingCommand}"
+                Content="{Binding Binding_Add, Source={x:Static srv:ModbusServerLang.Instance}}" />
+            </WrapPanel>
+          </Grid>
+        </bc:SectionCard>
+      </Grid>
+
+      <!--  收发记录  -->
+      <bc:SectionCard Grid.Column="1" Title="{Binding Status_Group, Source={x:Static srv:ModbusServerLang.Instance}}">
+        <bc:SectionCard.HeaderActions>
+          <Button
+            Classes="Small"
+            Command="{Binding ClearLogsCommand}"
+            Content="{Binding Action_Clear, Source={x:Static srv:ModbusServerLang.Instance}}" />
+        </bc:SectionCard.HeaderActions>
+
+        <Border
+          Background="{DynamicResource BestLogBackground}"
+          BorderBrush="{DynamicResource BestLine}"
+          BorderThickness="1">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Logs}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="Mono" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </bc:SectionCard>
+    </Grid>
+  </Grid>
+</UserControl>

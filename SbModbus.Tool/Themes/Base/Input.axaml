@@ -1,0 +1,267 @@
+<!--
+Best 输入 / 选择控件基样式（Themes/Base）。
+尺寸：输入 28/32/36（Touch 44，统一 token BestControlHeight*）；ComboBox 同高；下拉项 26 / padding 6 2 / 箭头区 24；
+勾选框与单选圆 16；开关轨道 40×20（圆角 10，腰型直边 20）/ 拇指 16；Tab 高 32 / padding 0 10 / 指示条 2。
+规则：只引用 Best* token + DynamicResource，禁止 hex。
+状态色挂在 Semi 模板的 /template/ 部件上（见每个控件注释），Property setter 与模板双重压制以保证 Light/Dark 均生效。
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- TextBox：32 高 / padding 4 2 / 字 14 / 左对齐 + 垂直居中（高度与 Button 同一 token） -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="{DynamicResource BestControlHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource TextBoxContentPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusInput}" />
+    <Setter Property="Background" Value="{DynamicResource BestSurface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource BestTextPlaceholder}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource BestCaretBrush}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource BestTextSelectionBackground}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource BestTextSelectionForeground}" />
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource BestFocusRingBrush}"
+                BorderThickness="2"
+                CornerRadius="{DynamicResource BestRadiusFocus}"
+                Margin="-1" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+  <!--  悬停/按下的底色由 Tokens/Semantic.* 的 K-10 区统一下发（浅品牌 tint，不用中性填充灰）；此处只负责边框加深与聚焦底  -->
+  <Style Selector="TextBox:pointerover /template/ Border#PART_ContentPresenterBorder">
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLineStrong}" />
+  </Style>
+  <!--  聚焦与悬停同底：避免点击进入编辑时底色再跳一次（边框仍切 BestLineFocus + 焦点环）  -->
+  <Style Selector="TextBox:focus /template/ Border#PART_ContentPresenterBorder">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTintHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLineFocus}" />
+  </Style>
+  <Style Selector="TextBox:disabled /template/ Border#PART_ContentPresenterBorder">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestVendoredColorDisabledBorder}" />
+  </Style>
+  <Style Selector="TextBox:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+  <Style Selector="TextBox:error /template/ Border#PART_ContentPresenterBorder">
+    <Setter Property="Background" Value="{DynamicResource BestValidatedTextBox.ModifiedBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestFieldErrorBorder}" />
+  </Style>
+  <!--  只读态（§6.2：底 BestSurface0 / 边框 BestLineSubtle / 文字 BestTextSecondary）。
+        Avalonia 12 无 :readonly 伪类，使用属性选择器 [IsReadOnly=True]（Semi 自身也用 [IsReadOnly=False]）。  -->
+  <Style Selector="TextBox[IsReadOnly=True]">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+  </Style>
+  <Style Selector="TextBox[IsReadOnly=True] /template/ Border#PART_ContentPresenterBorder">
+    <Setter Property="Background" Value="{DynamicResource BestSurface0}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLineSubtle}" />
+  </Style>
+  <Style Selector="TextBox.Multiline">
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Padding" Value="{DynamicResource TextBoxTextAreaContentPadding}" />
+    <Setter Property="MinHeight" Value="64" />
+  </Style>
+  <Style Selector="TextBox.Numeric">
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+
+  <!-- ComboBox：32 高 / 文字左 4 / 箭头区 24 / 下拉项 26（高度与 TextBox、Button 同一 token） -->
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="{DynamicResource BestControlHeight}" />
+    <Setter Property="Padding" Value="4 0 0 0" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusInput}" />
+    <Setter Property="Background" Value="{DynamicResource BestSurface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <!--  选择器状态：边框/背景与 Base TextBox 一致（§6.3）  -->
+  <Style Selector="ComboBox:pointerover /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLineStrong}" />
+  </Style>
+  <Style Selector="ComboBox:focus /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLineFocus}" />
+  </Style>
+  <Style Selector="ComboBox:disabled /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestVendoredColorDisabledBorder}" />
+  </Style>
+  <Style Selector="ComboBox:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!--  箭头（§6.3）：默认 BestTextTertiary；hover/focus/展开 BestTextSecondary；按下 BestTextPrimary；展开旋转 180°  -->
+  <Style Selector="ComboBox /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextTertiary}" />
+  </Style>
+  <Style Selector="ComboBox:pointerover /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+  </Style>
+  <Style Selector="ComboBox:focus /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+  </Style>
+  <Style Selector="ComboBox:pressed /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+  </Style>
+  <Style Selector="ComboBox:disabled /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+  </Style>
+
+  <!--  下拉项（§6.3）：高 26 / padding 6 2 / 透明底；hover 与键盘 focus 一致 BestSurface4；
+        选中 BestPrimaryTint + 左侧 2px 品牌条（BorderThickness）+ BestAccentText；禁用 BestTextDisabled  -->
+  <Style Selector="ComboBoxItem">
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="Padding" Value="6 2" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusControl}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface4}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+  </Style>
+  <Style Selector="ComboBoxItem:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface4}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+  </Style>
+  <Style Selector="ComboBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface5}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFill}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTint}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTintHover}" />
+  </Style>
+  <Style Selector="ComboBoxItem:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+  <Style Selector="ComboBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!-- CheckBox：方框 16 / 间距 6 / 字 14 / 圆角跟随 BestRadiusControl -->
+  <Style Selector="CheckBox">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusControl}" />
+    <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightNormal}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- RadioButton：圆 16 / 内圆 8 / 间距 6 / 字 14（圆为语义必需，不受方角 token 影响） -->
+  <Style Selector="RadioButton">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightNormal}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- ToggleSwitch：轨道 40×20 / 圆角 10（腰型直边 20px）/ 拇指 16 + 1px BestLine 边框
+       （尺寸/圆角由 _index 的 Semi 键覆盖；开/关轨道色见 Tokens/Semantic.* K-4 区）。
+       ToggleSwitch 继承 ToggleButton，会被 Base/Button.axaml 的全局 ToggleButton 样式加上按钮最小尺寸
+       （MinWidth 72 / MinHeight 32 / padding）——无文字时会被撑大，这里清零，控件与轨道同为 40×20（D-038）。 -->
+  <Style Selector="ToggleSwitch">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <!--
+  拇指与行程（D-038）：Semi 模板把 Canvas#PART_SwitchKnob / Panel#PART_MovingKnobs 的宽高都绑到
+  ToggleSwitchIndicatorDefaultWidth（模板 DynamicResource 优先级高于 Base Style，Style 无法直接改 Canvas 宽）。
+  Best 层把该 Semi 键设为 20（= 行程 = 轨道 40 - 拇指 16 - 2×间隙 2），拇指 Border 显式 16×16 居中：
+  ON 位移 20 → 拇指左 22/右 38，两端各留 2px，拇指真正到端点；Small/Large 档保持缩略尺寸。
+  -->
+  <Style Selector="ToggleSwitch /template/ Border#SwitchKnobIndicator">
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Width" Value="{DynamicResource BestSwitchThumb}" />
+    <Setter Property="Height" Value="{DynamicResource BestSwitchThumb}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleSwitch.Small /template/ Border#SwitchKnobIndicator">
+    <Setter Property="Width" Value="{DynamicResource BestSwitchThumbSmall}" />
+    <Setter Property="Height" Value="{DynamicResource BestSwitchThumbSmall}" />
+  </Style>
+  <Style Selector="ToggleSwitch.Large /template/ Border#SwitchKnobIndicator">
+    <Setter Property="Width" Value="{DynamicResource BestSwitchThumbLarge}" />
+    <Setter Property="Height" Value="{DynamicResource BestSwitchThumbLarge}" />
+  </Style>
+
+  <!--
+  无文字变体（D-038）：Avalonia ToggleSwitch 的 OnContent/OffContent 默认带 "On"/"Off" 文本，
+  即使不设置内容也会显示。Classes="NoText" 隐藏 Header 与 On/Off 文本并清零外边距，
+  控件尺寸收敛为轨道 40×20（紧凑工具栏/表格内使用）；工控场景仍推荐保留 ON/OFF 文字或图标。
+  -->
+  <Style Selector="ToggleSwitch.NoText /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="ToggleSwitch.NoText /template/ ContentPresenter#PART_OnContentPresenter">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="ToggleSwitch.NoText /template/ ContentPresenter#PART_OffContentPresenter">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+
+  <!-- TabControl：Tab 高 32 / padding 0 10 / 项间距 20 / 选中 2px 品牌指示 -->
+  <Style Selector="TabItem, TabStripItem">
+    <Setter Property="MinHeight" Value="{DynamicResource BestTabHeight}" />
+    <Setter Property="Padding" Value="0 10" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusControl}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+  </Style>
+  <Style Selector="TabItem[TabStripPlacement=Top], TabItem[TabStripPlacement=Bottom]">
+    <Setter Property="Margin" Value="0 0 20 0" />
+  </Style>
+  <Style Selector="TabItem:pointerover, TabStripItem:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+  </Style>
+  <Style Selector="TabItem:selected, TabStripItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+  </Style>
+  <Style Selector="TabItem:selected /template/ Border#PART_RootBorder">
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFill}" />
+  </Style>
+  <Style Selector="TabItem:pointerover /template/ Border#PART_RootBorder">
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLine}" />
+  </Style>
+  <Style Selector="TabItem:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+</Styles>

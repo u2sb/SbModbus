@@ -404,5 +404,10 @@ FodyWeavers.xsd
 # 参考副本（私有库源码，不入库）
 参考/
 
+# Tool 运行期数据（配置、日志、程序库）：写在程序目录，不随源码入库
+/settings/
+/Settings/
+/programs/
+
 # 语言服务缓存（*.csproj.lscache）
 *.lscache

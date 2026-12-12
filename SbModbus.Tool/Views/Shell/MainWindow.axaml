@@ -1,0 +1,241 @@
+<bc:BestWindow
+  x:Class="SbModbus.Tool.Views.Shell.MainWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:local="using:SbModbus.Tool.Localization"
+  xmlns:shell="using:SbModbus.Tool.ViewModels.Shell"
+  x:DataType="shell:MainWindowViewModel"
+  Title="{Binding App_Title, Source={x:Static local:Lang.Instance}}"
+  Width="1440"
+  Height="900"
+  MinWidth="1100"
+  MinHeight="720"
+  WindowStartupLocation="CenterScreen"
+  IsStatusBarVisible="True">
+
+  <bc:BestWindow.Styles>
+    <!--  导航：展开 220 / 折叠 56，选中项左侧 2px 品牌条  -->
+    <Style Selector="ListBox.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="MinHeight" Value="{DynamicResource BestNavItemHeight}" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0 1 0 0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BestNavHoverBackground}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BestNavSelectedBackground}" />
+    </Style>
+    <Style Selector="ListBox.nav TextBlock.nav-glyph">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Foreground" Value="{DynamicResource BestNavForeground}" />
+    </Style>
+    <Style Selector="ListBox.nav TextBlock.nav-title">
+      <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+      <Setter Property="Foreground" Value="{DynamicResource BestNavForeground}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected TextBlock.nav-title">
+      <Setter Property="Foreground" Value="{DynamicResource BestNavSelectedForeground}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected TextBlock.nav-glyph">
+      <Setter Property="Foreground" Value="{DynamicResource BestNavSelectedForeground}" />
+    </Style>
+    <Style Selector="Border.nav-indicator">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.nav-indicator">
+      <Setter Property="Background" Value="{DynamicResource BestNavSelectedIndicator}" />
+    </Style>
+    <Style Selector="ListBox.nav.collapsed ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.nav.collapsed TextBlock.nav-title">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBox.nav.collapsed Border.nav-indicator">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!--  标题栏语言按钮：未选中半透明，选中加粗  -->
+    <Style Selector="Button.Lang">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource BestCaptionButtonForeground}" />
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="Button.Lang /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource BestCaptionButtonForeground}" />
+    </Style>
+    <Style Selector="Button.Lang:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BestCaptionButtonHoverBackground}" />
+    </Style>
+  </bc:BestWindow.Styles>
+
+  <bc:BestWindow.TitleBarLeftContent>
+    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBlock
+        VerticalAlignment="Center"
+        FontWeight="Medium"
+        Foreground="{DynamicResource BestTitleBarForeground}"
+        Text="{Binding CurrentTitle}" />
+      <TextBlock
+        VerticalAlignment="Center"
+        FontSize="12"
+        Opacity="0.6"
+        Foreground="{DynamicResource BestTitleBarForeground}"
+        Text="·" />
+      <TextBlock
+        MaxWidth="560"
+        VerticalAlignment="Center"
+        FontSize="12"
+        Opacity="0.8"
+        Foreground="{DynamicResource BestTitleBarForeground}"
+        Text="{Binding CurrentSubtitle}"
+        TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+  </bc:BestWindow.TitleBarLeftContent>
+
+  <bc:BestWindow.TitleBarRightContent>
+    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+      <Button
+        Classes="Lang"
+        Command="{Binding SetLanguageCommand}"
+        CommandParameter="zh-CN"
+        ToolTip.Tip="{Binding Language_Tip, Source={x:Static local:Lang.Instance}}">
+        <TextBlock FontSize="11" Text="{Binding Language_Zh, Source={x:Static local:Lang.Instance}}" />
+      </Button>
+      <Button
+        Classes="Lang"
+        Margin="0,0,4,0"
+        Command="{Binding SetLanguageCommand}"
+        CommandParameter="en-US">
+        <TextBlock FontSize="11" Text="{Binding Language_En, Source={x:Static local:Lang.Instance}}" />
+      </Button>
+      <Button
+        Classes="Icon"
+        Width="28"
+        Height="28"
+        MinWidth="0"
+        MinHeight="0"
+        Padding="0"
+        Command="{Binding SetThemeCommand}"
+        CommandParameter="light"
+        ToolTip.Tip="{Binding Theme_Light, Source={x:Static local:Lang.Instance}}">
+        <TextBlock FontSize="14" Text="☀" />
+      </Button>
+      <Button
+        Classes="Icon"
+        Width="28"
+        Height="28"
+        MinWidth="0"
+        MinHeight="0"
+        Padding="0"
+        Command="{Binding SetThemeCommand}"
+        CommandParameter="dark"
+        ToolTip.Tip="{Binding Theme_Dark, Source={x:Static local:Lang.Instance}}">
+        <TextBlock FontSize="14" Text="☾" />
+      </Button>
+    </StackPanel>
+  </bc:BestWindow.TitleBarRightContent>
+
+  <bc:BestWindow.StatusBarContent>
+    <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <bc:StatusIndicator State="Idle" Text="{Binding StatusText}" />
+      </StackPanel>
+      <TextBlock
+        Grid.Column="1"
+        Margin="12,0"
+        VerticalAlignment="Center"
+        Classes="Small Secondary"
+        Text="{Binding RuntimeSummary}"
+        TextTrimming="CharacterEllipsis" />
+      <TextBlock
+        Grid.Column="2"
+        Classes="Small Tertiary"
+        VerticalAlignment="Center"
+        Text="{Binding App_Title, Source={x:Static local:Lang.Instance}}" />
+    </Grid>
+  </bc:BestWindow.StatusBarContent>
+
+  <Grid ColumnDefinitions="Auto,*">
+    <Border
+      Grid.Column="0"
+      Width="{Binding NavWidth}"
+      Background="{DynamicResource BestNavBackground}"
+      BorderBrush="{DynamicResource BestLine}"
+      BorderThickness="0,0,1,0">
+      <DockPanel>
+        <Border
+          DockPanel.Dock="Bottom"
+          Padding="4 6"
+          BorderBrush="{DynamicResource BestLine}"
+          BorderThickness="0,1,0,0">
+          <Button
+            Classes="Icon"
+            Width="24"
+            Height="24"
+            MinWidth="0"
+            MinHeight="0"
+            Padding="0"
+            HorizontalAlignment="Left"
+            Command="{Binding ToggleNavCommand}"
+            Content="{Binding NavToggleGlyph}" />
+        </Border>
+
+        <ListBox
+          x:Name="NavList"
+          Classes="nav"
+          Classes.collapsed="{Binding IsNavCollapsed}"
+          ItemsSource="{Binding NavItems}"
+          SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="shell:NavItem">
+              <Grid ColumnDefinitions="2,24,*">
+                <Border Grid.Column="0" Height="18" VerticalAlignment="Center" Classes="nav-indicator" />
+                <TextBlock
+                  Grid.Column="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Classes="nav-glyph"
+                  Text="{Binding Glyph}" />
+                <TextBlock
+                  Grid.Column="2"
+                  Margin="6,0,8,0"
+                  Classes="nav-title"
+                  Text="{Binding Title}"
+                  TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <ContentControl
+      Grid.Column="1"
+      HorizontalContentAlignment="Stretch"
+      VerticalContentAlignment="Stretch"
+      Content="{Binding CurrentPage}" />
+  </Grid>
+</bc:BestWindow>

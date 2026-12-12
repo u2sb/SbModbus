@@ -1,0 +1,83 @@
+{
+  "page": {
+    "title": "虚拟串口",
+    "subtitle": "HHD 虚拟串口对的创建、改名与删除"
+  },
+  "status": {
+    "installed": "已安装 HHD Virtual Serial Port Tools",
+    "notInstalled": "未安装 HHD Virtual Serial Port Tools",
+    "loading": "正在读取端口对…",
+    "noPairs": "还没有 HHD 虚拟串口对。",
+    "adminHint": "创建、删除和改 COM 号会请求管理员权限；备注名直接保存。HHD 使用用户态虚拟串口，不需要安装驱动证书。",
+    "driverHint": "若端口对没有出现在设备管理器，请确认 HHD 安装完整；创建/删除需要管理员授权。",
+    "guiGuide": "HHD 免费版：SbModbus 调试工具创建管道，HHD 连接管道。",
+    "pipeGuideTitle": "PipePort 使用方式",
+    "pipeNameLabel": "管道名",
+    "pipeGuide": "1. 设置或复制管道名，点“启动服务”；SbModbus 调试工具创建管道并等待 HHD。\n2. HHD GUI 新建 PipePort，选择 Connect to existing pipe，粘贴管道名；HHD 连接后创建虚拟 COM。\n3. 服务运行期间，桥接页会自动出现 HHD Pipe 端点；用它和真实 COM/TCP 建桥接。\n4. 第三方打开 HHD 虚拟 COM。\n5. 停止服务后该端点从桥接端点列表移除。",
+    "pipeCopied": "管道名已复制。",
+    "pipeNameSaved": "管道名已保存。",
+    "serviceRunning": "Pipe 服务运行中，等待 HHD 连接；桥接页已出现 HHD Pipe 端点。",
+    "serviceStopped": "Pipe 服务已停止。"
+  },
+  "download": {
+    "title": "下载安装 HHD Virtual Serial Port Tools",
+    "hint": "工具不内置安装程序：免费版即可满足虚拟串口对需求。到官网下载并安装后，回到本页点「重新检测」。",
+    "open": "打开下载页"
+  },
+  "pair": {
+    "group": "端口对",
+    "appPort": "应用侧",
+    "externalPort": "外部侧",
+    "alias": "备注名"
+  },
+  "create": {
+    "group": "创建端口对",
+    "appPort": "应用侧端口",
+    "appPortHint": "留空自动选择空闲 COM 号；例如 COM10 或 10。",
+    "externalPort": "外部侧端口",
+    "externalPortHint": "留空自动选择空闲 COM 号。",
+    "alias": "备注名",
+    "emuBr": "启用波特率模拟（EmuBR）",
+    "action": "创建"
+  },
+  "edit": {
+    "group": "编辑端口对",
+    "alias": "备注名",
+    "saveAlias": "保存备注名",
+    "renameSide": "要改名的端口",
+    "sideApp": "应用侧",
+    "sideExternal": "外部侧",
+    "newPort": "新 COM 号",
+    "newPortHint": "例如 20 或 COM20，范围 1–255。",
+    "rename": "应用 COM 号",
+    "delete": "删除端口对",
+    "deleteHint": "改名会先删除原端口对再按新 COM 号重建，正在运行的桥接会断开；删除只影响选中的端口对。"
+  },
+  "actions": {
+    "refresh": "重新检测",
+    "openGui": "打开 HHD GUI",
+    "copyPipe": "复制管道名",
+    "newPipe": "重新生成",
+    "savePipe": "保存管道名",
+    "startService": "启动服务",
+    "stopService": "停止服务"
+  },
+  "error": {
+    "noSelection": "请先选择一个端口对。",
+    "notInstalled": "未安装 HHD Virtual Serial Port Tools，请先安装。",
+    "appPortInvalid": "应用侧端口名非法。",
+    "externalPortInvalid": "外部侧端口名非法。",
+    "newPortInvalid": "新 COM 号非法或与原值相同。",
+    "duplicatePort": "两个 COM 号不能相同。",
+    "noFreePort": "没有找到足够多的空闲 COM 号。",
+    "createFailed": "创建失败：{message}",
+    "removeFailed": "删除失败：{message}",
+    "renameFailed": "改名失败：{message}",
+    "loadFailed": "读取失败：{message}",
+    "openGuiFailed": "打开 HHD GUI 失败：{message}",
+    "copyFailed": "复制管道名失败。",
+    "pipeNameInvalid": "管道名不能为空。",
+    "stopServiceFirst": "请先停止 Pipe 服务。",
+    "serviceFailed": "Pipe 服务操作失败：{message}"
+  }
+}

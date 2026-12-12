@@ -1,0 +1,33 @@
+<!--
+BestToolBar 主题（Themes/Controls/BestToolBar.axaml）。
+高 36、padding 6 8、底 BestToolBarBackground、底边 1px。
+颜色/尺寸只引用 Best* token，禁止 hex。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <ControlTheme x:Key="{x:Type bc:BestToolBar}" TargetType="bc:BestToolBar">
+    <Setter Property="Height" Value="{DynamicResource BestToolBarHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource BestToolBarPadding}" />
+    <Setter Property="Background" Value="{DynamicResource BestToolBarBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestToolBarBorder}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:BestToolBar">
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}">
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

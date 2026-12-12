@@ -1,0 +1,450 @@
+<!--
+Best Light 语义层（Semantic 层）：先合并同变体 Palette，再用 {StaticResource <Key>Color} 构造角色画刷
+（同文件链内解析，不跨 ThemeDictionary 引用）。ControlTheme 只允许引用该层颜色；控件主题禁止 hex 字面量。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://SbModbus.Tool/Themes/Tokens/Palette.Light.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!--  A. 品牌蓝（设计真源 BestBlue0..9，色相 208°；亮色 5=基准，暗色 5=主填充）  -->
+  <SolidColorBrush x:Key="BestBlue0" Color="{StaticResource BestBlue0Color}" />
+  <SolidColorBrush x:Key="BestBlue1" Color="{StaticResource BestBlue1Color}" />
+  <SolidColorBrush x:Key="BestBlue2" Color="{StaticResource BestBlue2Color}" />
+  <SolidColorBrush x:Key="BestBlue3" Color="{StaticResource BestBlue3Color}" />
+  <SolidColorBrush x:Key="BestBlue4" Color="{StaticResource BestBlue4Color}" />
+  <SolidColorBrush x:Key="BestBlue5" Color="{StaticResource BestBlue5Color}" />
+  <SolidColorBrush x:Key="BestBlue6" Color="{StaticResource BestBlue6Color}" />
+  <SolidColorBrush x:Key="BestBlue7" Color="{StaticResource BestBlue7Color}" />
+  <SolidColorBrush x:Key="BestBlue8" Color="{StaticResource BestBlue8Color}" />
+  <SolidColorBrush x:Key="BestBlue9" Color="{StaticResource BestBlue9Color}" />
+
+  <!--  A-2. BestVendoredBlue 兼容别名（值必须与 BestBlue 一致；仅过渡一个版本）  -->
+  <SolidColorBrush x:Key="BestVendoredBlue0" Color="{StaticResource BestVendoredBlue0Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue1" Color="{StaticResource BestVendoredBlue1Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue2" Color="{StaticResource BestVendoredBlue2Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue3" Color="{StaticResource BestVendoredBlue3Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue4" Color="{StaticResource BestVendoredBlue4Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue5" Color="{StaticResource BestVendoredBlue5Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue6" Color="{StaticResource BestVendoredBlue6Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue7" Color="{StaticResource BestVendoredBlue7Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue8" Color="{StaticResource BestVendoredBlue8Color}" />
+  <SolidColorBrush x:Key="BestVendoredBlue9" Color="{StaticResource BestVendoredBlue9Color}" />
+
+  <!--  B. 中性色（设计真源 BestNeutral0..9，0=面 / 9=字）  -->
+  <SolidColorBrush x:Key="BestNeutral0" Color="{StaticResource BestNeutral0Color}" />
+  <SolidColorBrush x:Key="BestNeutral1" Color="{StaticResource BestNeutral1Color}" />
+  <SolidColorBrush x:Key="BestNeutral2" Color="{StaticResource BestNeutral2Color}" />
+  <SolidColorBrush x:Key="BestNeutral3" Color="{StaticResource BestNeutral3Color}" />
+  <SolidColorBrush x:Key="BestNeutral4" Color="{StaticResource BestNeutral4Color}" />
+  <SolidColorBrush x:Key="BestNeutral5" Color="{StaticResource BestNeutral5Color}" />
+  <SolidColorBrush x:Key="BestNeutral6" Color="{StaticResource BestNeutral6Color}" />
+  <SolidColorBrush x:Key="BestNeutral7" Color="{StaticResource BestNeutral7Color}" />
+  <SolidColorBrush x:Key="BestNeutral8" Color="{StaticResource BestNeutral8Color}" />
+  <SolidColorBrush x:Key="BestNeutral9" Color="{StaticResource BestNeutral9Color}" />
+
+  <!--  B-2. BestVendoredGrey 兼容别名（值必须与 BestNeutral 一致；仅过渡一个版本）  -->
+  <SolidColorBrush x:Key="BestVendoredGrey0" Color="{StaticResource BestVendoredGrey0Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey1" Color="{StaticResource BestVendoredGrey1Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey2" Color="{StaticResource BestVendoredGrey2Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey3" Color="{StaticResource BestVendoredGrey3Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey4" Color="{StaticResource BestVendoredGrey4Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey5" Color="{StaticResource BestVendoredGrey5Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey6" Color="{StaticResource BestVendoredGrey6Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey7" Color="{StaticResource BestVendoredGrey7Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey8" Color="{StaticResource BestVendoredGrey8Color}" />
+  <SolidColorBrush x:Key="BestVendoredGrey9" Color="{StaticResource BestVendoredGrey9Color}" />
+
+  <!--  C. 表面 / 边框 / 文本 / 链接（§7.2-C）  -->
+  <SolidColorBrush x:Key="BestSurface0" Color="{StaticResource BestSurface0Color}" />
+  <SolidColorBrush x:Key="BestSurface1" Color="{StaticResource BestSurface1Color}" />
+  <SolidColorBrush x:Key="BestSurface2" Color="{StaticResource BestSurface2Color}" />
+  <SolidColorBrush x:Key="BestSurface3" Color="{StaticResource BestSurface3Color}" />
+  <SolidColorBrush x:Key="BestSurface4" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestSurface5" Color="{StaticResource BestSurface5Color}" />
+  <SolidColorBrush x:Key="BestLineSubtle" Color="{StaticResource BestLineSubtleColor}" />
+  <SolidColorBrush x:Key="BestLine" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="BestLineStrong" Color="{StaticResource BestLineStrongColor}" />
+  <SolidColorBrush x:Key="BestLineFocus" Color="{StaticResource BestLineFocusColor}" />
+  <SolidColorBrush x:Key="BestTextPrimary" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="BestTextSecondary" Color="{StaticResource BestTextSecondaryColor}" />
+  <SolidColorBrush x:Key="BestTextTertiary" Color="{StaticResource BestTextTertiaryColor}" />
+  <SolidColorBrush x:Key="BestTextPlaceholder" Color="{StaticResource BestTextPlaceholderColor}" />
+  <SolidColorBrush x:Key="BestTextDisabled" Color="{StaticResource BestTextDisabledColor}" />
+  <SolidColorBrush x:Key="BestTextInverse" Color="{StaticResource BestTextInverseColor}" />
+  <SolidColorBrush x:Key="BestAccentText" Color="{StaticResource BestAccentTextColor}" />
+  <SolidColorBrush x:Key="BestLinkText" Color="{StaticResource BestLinkTextColor}" />
+  <SolidColorBrush x:Key="BestLinkHover" Color="{StaticResource BestLinkHoverColor}" />
+  <SolidColorBrush x:Key="BestLinkPressed" Color="{StaticResource BestLinkPressedColor}" />
+
+  <!--  D. 主色 / 交互状态（§7.2-D；含语义族 Primary）  -->
+  <SolidColorBrush x:Key="BestPrimaryText" Color="{StaticResource BestPrimaryTextColor}" />
+  <SolidColorBrush x:Key="BestPrimaryFill" Color="{StaticResource BestPrimaryFillColor}" />
+  <SolidColorBrush x:Key="BestPrimaryFillHover" Color="{StaticResource BestPrimaryFillHoverColor}" />
+  <SolidColorBrush x:Key="BestPrimaryFillPressed" Color="{StaticResource BestPrimaryFillPressedColor}" />
+  <SolidColorBrush x:Key="BestPrimaryOnFill" Color="{StaticResource BestPrimaryOnFillColor}" />
+  <SolidColorBrush x:Key="BestPrimaryTint" Color="{StaticResource BestPrimaryTintColor}" />
+  <SolidColorBrush x:Key="BestPrimaryTintHover" Color="{StaticResource BestPrimaryTintHoverColor}" />
+  <SolidColorBrush x:Key="BestPrimaryTintPressed" Color="{StaticResource BestPrimaryTintPressedColor}" />
+  <SolidColorBrush x:Key="BestPrimaryBorder" Color="{StaticResource BestPrimaryBorderColor}" />
+  <SolidColorBrush x:Key="BestPrimaryBorderSubtle" Color="{StaticResource BestPrimaryBorderSubtleColor}" />
+  <SolidColorBrush x:Key="BestSelectionBackground" Color="{StaticResource BestSelectionBackgroundColor}" />
+  <SolidColorBrush x:Key="BestSelectionForeground" Color="{StaticResource BestSelectionForegroundColor}" />
+  <SolidColorBrush x:Key="BestSelectionHoverBackground" Color="{StaticResource BestSelectionHoverBackgroundColor}" />
+  <SolidColorBrush x:Key="BestSelectionIndicator" Color="{StaticResource BestSelectionIndicatorColor}" />
+  <!--  D-2. 文本选择（输入框 TextBox 家族）：与行选中分开，保证选中区在浅底上可见  -->
+  <SolidColorBrush x:Key="BestTextSelectionBackground" Color="{StaticResource BestPrimaryTintPressedColor}" />
+  <SolidColorBrush x:Key="BestTextSelectionForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="BestRowHoverBackground" Color="{StaticResource BestRowHoverBackgroundColor}" />
+  <SolidColorBrush x:Key="BestRowAlternateBackground" Color="{StaticResource BestRowAlternateBackgroundColor}" />
+  <SolidColorBrush x:Key="BestCaretBrush" Color="{StaticResource BestCaretBrushColor}" />
+  <SolidColorBrush x:Key="BestFieldErrorBorder" Color="{StaticResource BestFieldErrorBorderColor}" />
+  <SolidColorBrush x:Key="BestCellErrorBackground" Color="{StaticResource BestCellErrorBackgroundColor}" />
+  <SolidColorBrush x:Key="BestValidatedTextBox.ModifiedBackground" Color="{StaticResource BestValidatedTextBox.ModifiedBackgroundColor}" />
+
+  <!--  E. 语义色四轨（Text / Fill / FillHover / FillPressed / Graphic / Tint / TintHover / TintPressed / TintBorder / OnFill）  -->
+  <SolidColorBrush x:Key="BestSuccessText" Color="{StaticResource BestSuccessTextColor}" />
+  <SolidColorBrush x:Key="BestSuccessFill" Color="{StaticResource BestSuccessFillColor}" />
+  <SolidColorBrush x:Key="BestSuccessFillHover" Color="{StaticResource BestSuccessFillHoverColor}" />
+  <SolidColorBrush x:Key="BestSuccessFillPressed" Color="{StaticResource BestSuccessFillPressedColor}" />
+  <SolidColorBrush x:Key="BestSuccessGraphic" Color="{StaticResource BestSuccessGraphicColor}" />
+  <SolidColorBrush x:Key="BestSuccessTint" Color="{StaticResource BestSuccessTintColor}" />
+  <SolidColorBrush x:Key="BestSuccessTintHover" Color="{StaticResource BestSuccessTintHoverColor}" />
+  <SolidColorBrush x:Key="BestSuccessTintPressed" Color="{StaticResource BestSuccessTintPressedColor}" />
+  <SolidColorBrush x:Key="BestSuccessTintBorder" Color="{StaticResource BestSuccessTintBorderColor}" />
+  <SolidColorBrush x:Key="BestSuccessOnFill" Color="{StaticResource BestSuccessOnFillColor}" />
+  <SolidColorBrush x:Key="BestWarningText" Color="{StaticResource BestWarningTextColor}" />
+  <SolidColorBrush x:Key="BestWarningFill" Color="{StaticResource BestWarningFillColor}" />
+  <SolidColorBrush x:Key="BestWarningFillHover" Color="{StaticResource BestWarningFillHoverColor}" />
+  <SolidColorBrush x:Key="BestWarningFillPressed" Color="{StaticResource BestWarningFillPressedColor}" />
+  <SolidColorBrush x:Key="BestWarningGraphic" Color="{StaticResource BestWarningGraphicColor}" />
+  <SolidColorBrush x:Key="BestWarningTint" Color="{StaticResource BestWarningTintColor}" />
+  <SolidColorBrush x:Key="BestWarningTintHover" Color="{StaticResource BestWarningTintHoverColor}" />
+  <SolidColorBrush x:Key="BestWarningTintPressed" Color="{StaticResource BestWarningTintPressedColor}" />
+  <SolidColorBrush x:Key="BestWarningTintBorder" Color="{StaticResource BestWarningTintBorderColor}" />
+  <SolidColorBrush x:Key="BestWarningOnFill" Color="{StaticResource BestWarningOnFillColor}" />
+  <SolidColorBrush x:Key="BestDangerText" Color="{StaticResource BestDangerTextColor}" />
+  <SolidColorBrush x:Key="BestDangerFill" Color="{StaticResource BestDangerFillColor}" />
+  <SolidColorBrush x:Key="BestDangerFillHover" Color="{StaticResource BestDangerFillHoverColor}" />
+  <SolidColorBrush x:Key="BestDangerFillPressed" Color="{StaticResource BestDangerFillPressedColor}" />
+  <SolidColorBrush x:Key="BestDangerGraphic" Color="{StaticResource BestDangerGraphicColor}" />
+  <SolidColorBrush x:Key="BestDangerTint" Color="{StaticResource BestDangerTintColor}" />
+  <SolidColorBrush x:Key="BestDangerTintHover" Color="{StaticResource BestDangerTintHoverColor}" />
+  <SolidColorBrush x:Key="BestDangerTintPressed" Color="{StaticResource BestDangerTintPressedColor}" />
+  <SolidColorBrush x:Key="BestDangerTintBorder" Color="{StaticResource BestDangerTintBorderColor}" />
+  <SolidColorBrush x:Key="BestDangerOnFill" Color="{StaticResource BestDangerOnFillColor}" />
+  <SolidColorBrush x:Key="BestInfoText" Color="{StaticResource BestInfoTextColor}" />
+  <SolidColorBrush x:Key="BestInfoFill" Color="{StaticResource BestInfoFillColor}" />
+  <SolidColorBrush x:Key="BestInfoFillHover" Color="{StaticResource BestInfoFillHoverColor}" />
+  <SolidColorBrush x:Key="BestInfoFillPressed" Color="{StaticResource BestInfoFillPressedColor}" />
+  <SolidColorBrush x:Key="BestInfoGraphic" Color="{StaticResource BestInfoGraphicColor}" />
+  <SolidColorBrush x:Key="BestInfoTint" Color="{StaticResource BestInfoTintColor}" />
+  <SolidColorBrush x:Key="BestInfoTintHover" Color="{StaticResource BestInfoTintHoverColor}" />
+  <SolidColorBrush x:Key="BestInfoTintPressed" Color="{StaticResource BestInfoTintPressedColor}" />
+  <SolidColorBrush x:Key="BestInfoTintBorder" Color="{StaticResource BestInfoTintBorderColor}" />
+  <SolidColorBrush x:Key="BestInfoOnFill" Color="{StaticResource BestInfoOnFillColor}" />
+
+  <!--  F. 表格 / 日志（§7.2-F）  -->
+  <SolidColorBrush x:Key="BestDataGridHeaderBackground" Color="{StaticResource BestDataGridHeaderBackgroundColor}" />
+  <SolidColorBrush x:Key="BestDataGridBackground" Color="{StaticResource BestDataGridBackgroundColor}" />
+  <SolidColorBrush x:Key="BestDataGridBorder" Color="{StaticResource BestDataGridBorderColor}" />
+  <SolidColorBrush x:Key="BestGridLine" Color="{StaticResource BestGridLineColor}" />
+  <SolidColorBrush x:Key="BestGridLineStrong" Color="{StaticResource BestGridLineStrongColor}" />
+  <SolidColorBrush x:Key="BestLogBackground" Color="{StaticResource BestLogBackgroundColor}" />
+  <SolidColorBrush x:Key="BestLogText" Color="{StaticResource BestLogTextColor}" />
+  <SolidColorBrush x:Key="BestLogTimestamp" Color="{StaticResource BestLogTimestampColor}" />
+  <SolidColorBrush x:Key="BestLogTx" Color="{StaticResource BestLogTxColor}" />
+  <SolidColorBrush x:Key="BestLogRx" Color="{StaticResource BestLogRxColor}" />
+  <SolidColorBrush x:Key="BestLogError" Color="{StaticResource BestLogErrorColor}" />
+  <SolidColorBrush x:Key="BestLogWarn" Color="{StaticResource BestLogWarnColor}" />
+
+  <!--  G. 外壳 / 标题栏 / 状态栏 / 导航（§7.2-G；标题栏为品牌蓝实底）  -->
+  <SolidColorBrush x:Key="BestColorShellBackground" Color="{StaticResource BestColorShellBackgroundColor}" />
+  <SolidColorBrush x:Key="BestTitleBarBackground" Color="{StaticResource BestTitleBarBackgroundColor}" />
+  <SolidColorBrush x:Key="BestTitleBarForeground" Color="{StaticResource BestTitleBarForegroundColor}" />
+  <SolidColorBrush x:Key="BestTitleBarBorder" Color="{StaticResource BestTitleBarBorderColor}" />
+  <SolidColorBrush x:Key="BestTitleBarAccent" Color="{StaticResource BestTitleBarAccentColor}" />
+  <SolidColorBrush x:Key="BestCaptionButtonForeground" Color="{StaticResource BestCaptionButtonForegroundColor}" />
+  <SolidColorBrush x:Key="BestCaptionButtonHoverBackground" Color="{StaticResource BestCaptionButtonHoverBackgroundColor}" />
+  <SolidColorBrush x:Key="BestCaptionButtonPressedBackground" Color="{StaticResource BestCaptionButtonPressedBackgroundColor}" />
+  <SolidColorBrush x:Key="BestCloseButtonHoverBackground" Color="{StaticResource BestCloseButtonHoverBackgroundColor}" />
+  <SolidColorBrush x:Key="BestCloseButtonHoverForeground" Color="{StaticResource BestCloseButtonHoverForegroundColor}" />
+  <SolidColorBrush x:Key="BestStatusBarBackground" Color="{StaticResource BestStatusBarBackgroundColor}" />
+  <SolidColorBrush x:Key="BestStatusBarForeground" Color="{StaticResource BestStatusBarForegroundColor}" />
+  <SolidColorBrush x:Key="BestStatusBarBorder" Color="{StaticResource BestStatusBarBorderColor}" />
+  <SolidColorBrush x:Key="BestToolBarBackground" Color="{StaticResource BestToolBarBackgroundColor}" />
+  <SolidColorBrush x:Key="BestToolBarBorder" Color="{StaticResource BestToolBarBorderColor}" />
+  <SolidColorBrush x:Key="BestNavBackground" Color="{StaticResource BestNavBackgroundColor}" />
+  <SolidColorBrush x:Key="BestNavForeground" Color="{StaticResource BestNavForegroundColor}" />
+  <SolidColorBrush x:Key="BestNavHoverBackground" Color="{StaticResource BestNavHoverBackgroundColor}" />
+  <SolidColorBrush x:Key="BestNavSelectedBackground" Color="{StaticResource BestNavSelectedBackgroundColor}" />
+  <SolidColorBrush x:Key="BestNavSelectedForeground" Color="{StaticResource BestNavSelectedForegroundColor}" />
+  <SolidColorBrush x:Key="BestNavSelectedIndicator" Color="{StaticResource BestNavSelectedIndicatorColor}" />
+  <SolidColorBrush x:Key="BestNavGroupLabel" Color="{StaticResource BestNavGroupLabelColor}" />
+  <SolidColorBrush x:Key="BestLoadingOverlayBackground" Color="{StaticResource BestLoadingOverlayBackgroundColor}" />
+
+  <!--  H. 焦点环颜色（BoxShadows 见文件末尾）  -->
+  <SolidColorBrush x:Key="BestFocusRingBrush" Color="{StaticResource BestFocusRingBrushColor}" />
+
+  <!--  H. Semi 兼容语义画刷（§7.2-H）：只覆写画刷层，值必须与 Best 真源一致（诊断器校验）  -->
+
+  <!--  H-1. Semi Primary 语义画刷（Semi 控件消费；值 = BestPrimary*）  -->
+  <SolidColorBrush x:Key="BestVendoredColorPrimary" Color="{StaticResource BestPrimaryFillColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorPrimaryPointerover" Color="{StaticResource BestPrimaryFillHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorPrimaryActive" Color="{StaticResource BestPrimaryFillPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorPrimaryDisabled" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorPrimaryLight" Color="{StaticResource BestPrimaryTintColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorPrimaryLightPointerover" Color="{StaticResource BestPrimaryTintHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorPrimaryLightActive" Color="{StaticResource BestPrimaryTintPressedColor}" />
+
+  <!--  H-2. Semi Success / Warning / Danger / Information（Graphic 轨 + Tint 轨）  -->
+  <SolidColorBrush x:Key="BestVendoredColorSuccess" Color="{StaticResource BestSuccessGraphicColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorSuccessPointerover" Color="{StaticResource BestSuccessFillHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorSuccessActive" Color="{StaticResource BestSuccessFillPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorSuccessDisabled" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorSuccessLight" Color="{StaticResource BestSuccessTintColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorSuccessLightPointerover" Color="{StaticResource BestSuccessTintHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorSuccessLightActive" Color="{StaticResource BestSuccessTintPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorWarning" Color="{StaticResource BestWarningGraphicColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorWarningPointerover" Color="{StaticResource BestWarningFillHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorWarningActive" Color="{StaticResource BestWarningFillPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorWarningDisabled" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorWarningLight" Color="{StaticResource BestWarningTintColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorWarningLightPointerover" Color="{StaticResource BestWarningTintHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorWarningLightActive" Color="{StaticResource BestWarningTintPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDanger" Color="{StaticResource BestDangerGraphicColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDangerPointerover" Color="{StaticResource BestDangerFillHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDangerActive" Color="{StaticResource BestDangerFillPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDangerDisabled" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorDangerLight" Color="{StaticResource BestDangerTintColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDangerLightPointerover" Color="{StaticResource BestDangerTintHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDangerLightActive" Color="{StaticResource BestDangerTintPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorInformation" Color="{StaticResource BestInfoGraphicColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorInformationPointerover" Color="{StaticResource BestInfoFillHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorInformationActive" Color="{StaticResource BestInfoFillPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorInformationDisabled" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorInformationLight" Color="{StaticResource BestInfoTintColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorInformationLightPointerover" Color="{StaticResource BestInfoTintHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorInformationLightActive" Color="{StaticResource BestInfoTintPressedColor}" />
+
+  <!--  H-3. Semi 中性 / 文本 / 边框 / 背景 / 禁用（§7.2-H 映射）  -->
+  <SolidColorBrush x:Key="BestVendoredColorTertiary" Color="{StaticResource BestTextSecondaryColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorTertiaryPointerover" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorTertiaryActive" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorTertiaryLight" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorTertiaryLightPointerover" Color="{StaticResource BestSurface5Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorTertiaryLightActive" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorText0" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorText1" Color="{StaticResource BestTextSecondaryColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorText2" Color="{StaticResource BestTextTertiaryColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorText3" Color="{StaticResource BestTextDisabledColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorBorder" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorFocusBorder" Color="{StaticResource BestLineFocusColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorBackground0" Color="{StaticResource BestSurface2Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorBackground1" Color="{StaticResource BestSurface3Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorBackground2" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorBackground3" Color="{StaticResource BestSurface5Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorDisabledText" Color="{StaticResource BestTextDisabledColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDisabledBorder" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorDisabledBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="BestVendoredColorNavBackground" Color="{StaticResource BestNavBackgroundColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorLink" Color="{StaticResource BestLinkTextColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorLinkPointerover" Color="{StaticResource BestLinkHoverColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorLinkActive" Color="{StaticResource BestLinkPressedColor}" />
+  <SolidColorBrush x:Key="BestVendoredColorLinkVisited" Color="{StaticResource BestLinkTextColor}" />
+
+  <!--  H-4. 半透明兼容画刷（Palette 中存纯色，本层用 Opacity 还原规范透明度）  -->
+  <SolidColorBrush x:Key="BestOverlay" Color="{StaticResource BestOverlayColor}" Opacity="0.45" />
+  <SolidColorBrush x:Key="BestVendoredColorOverlayBackground" Color="{StaticResource BestOverlayColor}" Opacity="0.45" />
+  <SolidColorBrush x:Key="BestVendoredColorFill0" Color="{StaticResource BestVendoredColorFillBaseColor}" Opacity="0.05" />
+  <SolidColorBrush x:Key="BestVendoredColorFill1" Color="{StaticResource BestVendoredColorFillBaseColor}" Opacity="0.09" />
+  <SolidColorBrush x:Key="BestVendoredColorFill2" Color="{StaticResource BestVendoredColorFillBaseColor}" Opacity="0.13" />
+  <SolidColorBrush x:Key="BestVendoredColorFill3" Color="{StaticResource BestVendoredColorFillBaseColor}" Opacity="0.16" />
+  <SolidColorBrush x:Key="BestVendoredColorDisabledFill" Color="{StaticResource BestVendoredColorFillBaseColor}" Opacity="0.02" />
+
+  <!--  旧键别名（§8.4：v2 保留旧键作别名，新 ControlTheme 一律引用 Best* 真源）  -->
+  <SolidColorBrush x:Key="BestSelectionBackgroundBrush" Color="{StaticResource BestSelectionBackgroundColor}" />
+  <SolidColorBrush x:Key="BestSelectionForegroundBrush" Color="{StaticResource BestSelectionForegroundColor}" />
+  <SolidColorBrush x:Key="BestRowHoverBackgroundBrush" Color="{StaticResource BestRowHoverBackgroundColor}" />
+  <SolidColorBrush x:Key="BestGridLineBrush" Color="{StaticResource BestGridLineColor}" />
+  <SolidColorBrush x:Key="BestDataGridHeaderBackgroundBrush" Color="{StaticResource BestDataGridHeaderBackgroundColor}" />
+  <SolidColorBrush x:Key="BestDataGridAltRowBackgroundBrush" Color="{StaticResource BestRowAlternateBackgroundColor}" />
+  <SolidColorBrush x:Key="BestLogBackgroundBrush" Color="{StaticResource BestLogBackgroundColor}" />
+
+  <!--  焦点环 / 阴影（§7.3 焦点与阴影；BoxShadows 语法无法拆到 Palette，故此处内联规范值）  -->
+  <BoxShadows x:Key="BestFocusRing">0 0 0 1 #FFFFFF, 0 0 0 3 #2374BE</BoxShadows>
+  <BoxShadows x:Key="BestFocusRingCompact">0 0 0 2 #2374BE</BoxShadows>
+  <BoxShadows x:Key="BestShadowPopup">0 0 1 #14101828, 0 4 12 #1A101828</BoxShadows>
+  <BoxShadows x:Key="BestShadowDialog">0 0 1 #1A101828, 0 12 32 #26101828</BoxShadows>
+  <BoxShadows x:Key="BestVendoredShadowElevated">0 0 1 #14101828, 0 4 12 #1A101828</BoxShadows>
+
+  <!--  J. Semi 原生弹层资源别名（FIX-11：ComboBox / DatePicker / TimePicker 下拉弹层统一为 Best 语义；Light/Dark 键集严格对称）  -->
+  <SolidColorBrush x:Key="ComboBoxPopupBackground" Color="{StaticResource BestSurface3Color}" />
+  <SolidColorBrush x:Key="ComboBoxPopupBorderBrush" Color="{StaticResource BestLineColor}" />
+  <StaticResource x:Key="ComboBoxPopupBoxShadow" ResourceKey="BestShadowPopup" />
+  <SolidColorBrush x:Key="ComboBoxItemForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxItemBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxItemPointeroverForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxItemPointeroverBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="ComboBoxItemFocusForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxItemFocusBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="ComboBoxItemPressedForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxItemPressedBackground" Color="{StaticResource BestSurface5Color}" />
+  <SolidColorBrush x:Key="ComboBoxItemSelectedForeground" Color="{StaticResource BestAccentTextColor}" />
+  <SolidColorBrush x:Key="ComboBoxItemSelectedBackground" Color="{StaticResource BestPrimaryTintColor}" />
+  <SolidColorBrush x:Key="ComboBoxItemSelectedPointeroverBackground" Color="{StaticResource BestPrimaryTintHoverColor}" />
+  <SolidColorBrush x:Key="ComboBoxItemSelectedDisabledBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorBackground" Color="{StaticResource BestSurface2Color}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorBorderBrush" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorPlaceHolderForeground" Color="{StaticResource BestTextPlaceholderColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBackground" Color="{StaticResource BestPrimaryTintHoverColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBorderBrush" Color="{StaticResource BestLineStrongColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorFocusBackground" Color="{StaticResource BestPrimaryTintHoverColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorFocusBorderBrush" Color="{StaticResource BestLineFocusColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorPressedBackground" Color="{StaticResource BestPrimaryTintHoverColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorPressedBorderBrush" Color="{StaticResource BestLineFocusColor}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorDisabledBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="ComboBoxSelectorDisabledBorderBrush" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="ComboBoxIconDefaultForeground" Color="{StaticResource BestTextTertiaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxIconPointeroverForeground" Color="{StaticResource BestTextSecondaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxIconFocusForeground" Color="{StaticResource BestTextSecondaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxIconPressedForeground" Color="{StaticResource BestTextSecondaryColor}" />
+  <SolidColorBrush x:Key="ComboBoxIconDisabledForeground" Color="{StaticResource BestTextDisabledColor}" />
+  <SolidColorBrush x:Key="ComboBoxDisabledForeground" Color="{StaticResource BestTextDisabledColor}" />
+  <SolidColorBrush x:Key="DateTimePickerListItemBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="DateTimePickerPopupBackground" Color="{StaticResource BestSurface3Color}" />
+  <SolidColorBrush x:Key="DateTimePickerPopupBorderBrush" Color="{StaticResource BestLineColor}" />
+  <StaticResource x:Key="DateTimePickerFlyoutBoxShadow" ResourceKey="BestShadowPopup" />
+  <SolidColorBrush x:Key="DateTimePickerFlyoutButtonForeground" Color="{StaticResource BestTextSecondaryColor}" />
+  <SolidColorBrush x:Key="DateTimePickerFlyoutButtonPointeroverForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="DateTimePickerFlyoutButtonPressedForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="DateTimePickerFlyoutButtonBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="DateTimePickerFlyoutButtonPointeroverBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="DateTimePickerFlyoutButtonPressedBackground" Color="{StaticResource BestSurface5Color}" />
+  <SolidColorBrush x:Key="DateTimePickerSeparatorBackground" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonBorderBrush" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonBackground" Color="{StaticResource BestSurface2Color}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonForeground" Color="{StaticResource BestTextPrimaryColor}" />
+  <SolidColorBrush x:Key="DateTimePickerIconForeground" Color="{StaticResource BestTextTertiaryColor}" />
+  <SolidColorBrush x:Key="DateTimePickerEmptyForeground" Color="{StaticResource BestTextDisabledColor}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonPointeroverBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonPointeroverBorderBrush" Color="{StaticResource BestLineStrongColor}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonDisabledBorderBrush" Color="{StaticResource BestLineColor}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonDisabledBackground" Color="{StaticResource BestSurface4Color}" />
+  <SolidColorBrush x:Key="DateTimePickerButtonDisabledIconForeground" Color="{StaticResource BestTextDisabledColor}" />
+
+  <!--  K. Semi 控件模板遗留蓝别名统一（D-037）：CheckBox / RadioButton / Slider / ToggleSwitch / Tab / Table / Progress / 选择高亮。
+        Semi 别名在 Vendored 宿主加载时以 StaticResource 冻结为 Semi 蓝调色板值（Light #0064FA / Dark #54A9FF 家族），
+        在 Best 层用同名 key 重新定义为 Best 语义 token（模板 DynamicResource 优先命中本层）；Light/Dark 键集严格对称，类型均为画刷。
+        映射规则：Primary→BestPrimaryFill/Hover/Pressed、PrimaryLight→BestPrimaryTint 系、disabled 填充→BestSurface4 / 边框→BestLine、
+        选中行/文本选择→BestSelection*、焦点边框→BestLineFocus、Information→BestInfo*（Best 语义为 teal）。  -->
+
+  <!--  K-1. CheckBox（设计稿 §6.4：选中填充 BestPrimaryFill + 白色 ✓；hover 边框 BestLineStrong；disabled 灰化）  -->
+  <StaticResource x:Key="CheckBoxCheckedDefaultBackground" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="CheckBoxCheckedDefaultBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="CheckBoxCheckedPointeroverBackground" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="CheckBoxCheckedPointeroverBorderBrush" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="CheckBoxCheckedPressedBackground" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="CheckBoxCheckedPressedBorderBrush" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="CheckBoxCheckedDisabledBackground" ResourceKey="BestSurface4" />
+  <StaticResource x:Key="CheckBoxCheckedDisabledBorderBrush" ResourceKey="BestLine" />
+  <StaticResource x:Key="CheckBoxPointeroverBorderBrush" ResourceKey="BestLineStrong" />
+  <StaticResource x:Key="CheckBoxPressedBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="CheckBoxCardCheckedBackground" ResourceKey="BestPrimaryTint" />
+  <StaticResource x:Key="CheckBoxCardCheckedBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="CheckBoxCardCheckedPointeroverBorderBrush" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="CheckBoxCardCheckedPressedBorderBrush" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="CheckBoxCardCheckedDisabledBorderBrush" ResourceKey="BestLine" />
+
+  <!--  K-2. RadioButton（外圆 1.5px BestLineStrong；选中内圆 BestPrimaryFill；hover 边框 BestLineStrong）  -->
+  <StaticResource x:Key="RadioButtonButtonCheckedForeground" ResourceKey="BestAccentText" />
+  <StaticResource x:Key="RadioButtonCheckIconDefaultBackground" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="RadioButtonCheckIconDefaultBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="RadioButtonCheckIconPointeroverBackground" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="RadioButtonCheckIconPointeroverBorderBrush" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="RadioButtonCheckIconPressedBackground" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="RadioButtonCheckIconPressedBorderBrush" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="RadioButtonCheckIconDisabledBackground" ResourceKey="BestSurface4" />
+  <StaticResource x:Key="RadioButtonCheckIconDisabledBorderBrush" ResourceKey="BestLine" />
+  <StaticResource x:Key="RadioButtonUncheckIconPointeroverBorderBrush" ResourceKey="BestLineStrong" />
+  <StaticResource x:Key="RadioButtonUncheckIconPressedBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="RadioButtonCardCheckedBackground" ResourceKey="BestPrimaryTint" />
+  <StaticResource x:Key="RadioButtonCardCheckDefaultBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="RadioButtonCardCheckPointeroverBorderBrush" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="RadioButtonCardCheckPressedBorderBrush" ResourceKey="BestPrimaryFillPressed" />
+
+  <!--  K-3. Slider（轨道/拇指 + BestGauge 拖动改值滑条统一主题蓝；禁用边框中性）  -->
+  <StaticResource x:Key="SliderTrackForeground" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="SliderThumbBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="SliderThumbPointeroverBorderBrush" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="SliderThumbPressedBorderBrush" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="SliderThumbDisabledBorderBrush" ResourceKey="BestLine" />
+
+  <!--  K-4. ToggleSwitch（设计稿 §6.4：开 BestPrimaryFill、关 BestSurface5；hover 提亮；disabled 灰化）  -->
+  <StaticResource x:Key="ToggleSwitchContainerCheckedDefaultBackground" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="ToggleSwitchContainerCheckedPointeroverBackground" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="ToggleSwitchContainerCheckedPressedBackground" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="ToggleSwitchContainerCheckedDisabledBackground" ResourceKey="BestSurface4" />
+  <StaticResource x:Key="ToggleSwitchContainerUnCheckedDefaultBackground" ResourceKey="BestSurface5" />
+  <StaticResource x:Key="ToggleSwitchContainerUnCheckedPointeroverBackground" ResourceKey="BestSurface4" />
+  <StaticResource x:Key="ToggleSwitchContainerUnCheckedPressedBackground" ResourceKey="BestSurface4" />
+
+  <!--  K-5. TabItem（选中底 BestPrimaryTint；选中字/图标 BestAccentText；2px 指示条 BestPrimaryFill）  -->
+  <StaticResource x:Key="TabItemButtonHeaderSelectedBackground" ResourceKey="BestPrimaryTint" />
+  <StaticResource x:Key="TabItemButtonHeaderSelectedForeground" ResourceKey="BestAccentText" />
+  <StaticResource x:Key="TabItemIconSelectedForeground" ResourceKey="BestAccentText" />
+  <StaticResource x:Key="TabItemLineHeaderSelectedBackground" ResourceKey="BestPrimaryTint" />
+  <StaticResource x:Key="TabItemLinePipeSelectedBackground" ResourceKey="BestPrimaryFill" />
+
+  <!--  K-6. 列表 / 表格 / 文本选择 / 进度 / 图标按钮 / ToggleButton（选中行 BestSelection*；文本选择 BestSelectionBackground）  -->
+  <StaticResource x:Key="ListBoxItemSelectedBackground" ResourceKey="BestSelectionBackground" />
+  <StaticResource x:Key="ListBoxItemSelectedPointeroverBackground" ResourceKey="BestSelectionHoverBackground" />
+  <StaticResource x:Key="TableViewRowBackgroundSelected" ResourceKey="BestSelectionBackground" />
+  <StaticResource x:Key="TableViewRowBackgroundSelectedPointerover" ResourceKey="BestSelectionHoverBackground" />
+  <StaticResource x:Key="TableViewRowBackgroundSelectedPressed" ResourceKey="BestPrimaryTintPressed" />
+  <StaticResource x:Key="TreeViewItemSelectedBackground" ResourceKey="BestSelectionBackground" />
+  <StaticResource x:Key="TextBlockMarkBackground" ResourceKey="BestPrimaryTint" />
+  <StaticResource x:Key="TextBlockSelectionBackground" ResourceKey="BestSelectionBackground" />
+  <StaticResource x:Key="TextBoxSelectionBackground" ResourceKey="BestSelectionBackground" />
+  <StaticResource x:Key="ProgressBarIndicatorBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="ProgressBarPrimaryForeground" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="GlyphButtonPointeroverForeground" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="GlyphButtonPressedForeground" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="ToggleButtonPrimaryIndeterminateBorderBrush" ResourceKey="BestPrimaryFill" />
+
+  <!--  K-7. Button（Semi Solid/混合态别名；与 Base/Button.axaml 的 Button.Primary Style 同值，保证未覆盖态也自洽）  -->
+  <StaticResource x:Key="ButtonDefaultPrimaryForeground" ResourceKey="BestAccentText" />
+  <StaticResource x:Key="ButtonInputInnerPointeroverForeground" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="ButtonInputInnerPressedForeground" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="ButtonSolidPrimaryBackground" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="ButtonSolidPrimaryBorderBrush" ResourceKey="BestPrimaryFill" />
+  <StaticResource x:Key="ButtonSolidPrimaryPointeroverBackground" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="ButtonSolidPrimaryPointeroverBorderBrush" ResourceKey="BestPrimaryFillHover" />
+  <StaticResource x:Key="ButtonSolidPrimaryPressedBackground" ResourceKey="BestPrimaryFillPressed" />
+  <StaticResource x:Key="ButtonSolidPrimaryPressedBorderBrush" ResourceKey="BestPrimaryFillPressed" />
+
+  <!--  K-8. 焦点 / 输入边框（Semi FocusBorder 蓝 → BestLineFocus；hover 边框 BestLineStrong）  -->
+  <StaticResource x:Key="AdornerLayerBorderBrush" ResourceKey="BestLineFocus" />
+  <StaticResource x:Key="ComboBoxSelectorBorderedFocusBorderBrush" ResourceKey="BestLineFocus" />
+  <StaticResource x:Key="ComboBoxSelectorBorderedPointeroverBorderBrush" ResourceKey="BestLineStrong" />
+  <StaticResource x:Key="ComboBoxSelectorBorderedPressedBorderBrush" ResourceKey="BestLineFocus" />
+  <StaticResource x:Key="TextBoxBorderedPointeroverBorderBrush" ResourceKey="BestLineStrong" />
+  <StaticResource x:Key="TextBoxFocusBorderBrush" ResourceKey="BestLineFocus" />
+
+  <!--  K-9. NotificationCard Information（Semi 蓝 → Best Info teal 语义）  -->
+  <StaticResource x:Key="NotificationCardInformationIconForeground" ResourceKey="BestInfoGraphic" />
+  <StaticResource x:Key="NotificationCardLightInformationBackground" ResourceKey="BestInfoTint" />
+  <StaticResource x:Key="NotificationCardLightInformationBorderBrush" ResourceKey="BestInfoTintBorder" />
+
+  <!--  K-10. 输入框交互底（Semi TextBox 模板按这些键取色）
+        悬停改用同族浅 tint 而非中性填充灰，避免移入时出现灰底跳变；按下与悬停同色，避免点击瞬间再闪一次。
+        文本选择不走这里：输入框选择色由 Base/Input 的 SelectionBrush 指向 BestTextSelection*（D-2）。  -->
+  <StaticResource x:Key="TextBoxDefaultBackground" ResourceKey="BestSurface2" />
+  <StaticResource x:Key="TextBoxDefaultBorderBrush" ResourceKey="BestLine" />
+  <StaticResource x:Key="TextBoxPointeroverBackground" ResourceKey="BestPrimaryTintHover" />
+  <StaticResource x:Key="TextBoxPointeroverBorderBrush" ResourceKey="BestLineStrong" />
+  <StaticResource x:Key="TextBoxPressedBackground" ResourceKey="BestPrimaryTintHover" />
+
+</ResourceDictionary>

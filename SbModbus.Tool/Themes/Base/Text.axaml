@@ -1,0 +1,135 @@
+<!--
+Best 文字样式类（Themes/Base）。
+用法：<TextBlock Classes="H3" Text="..." />；可叠加（如 "H6 Secondary"）。
+规则：只引用 Best* token + DynamicResource，禁止 hex。
+说明：不给裸 TextBlock 设置 FontSize/LineHeight，否则会切断按钮 / 紧凑控件的字号继承；
+正文默认字号由 BestTheme 在 TopLevel 上设置（BestFontBody），标题 / 语义类在此显式覆盖。
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- 标题阶梯：30/26/22/20/18/16，行高 38/34/30/28/26/24，字重 600 -->
+  <Style Selector="TextBlock.H1, SelectableTextBlock.H1">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH1}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH1}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style Selector="TextBlock.H2, SelectableTextBlock.H2">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH2}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH2}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style Selector="TextBlock.H3, SelectableTextBlock.H3">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH3}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH3}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style Selector="TextBlock.H4, SelectableTextBlock.H4">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH4}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH4}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+  </Style>
+  <Style Selector="TextBlock.H5, SelectableTextBlock.H5">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH5}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH5}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+  </Style>
+  <Style Selector="TextBlock.H6, SelectableTextBlock.H6">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH6}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH6}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+  </Style>
+
+  <!-- 显示 / 数值类 -->
+  <Style Selector="TextBlock.Display, SelectableTextBlock.Display">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontDisplay}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH1}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style Selector="TextBlock.Data, SelectableTextBlock.Data">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontData}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH3}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+  <Style Selector="TextBlock.DataLarge, SelectableTextBlock.DataLarge">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontDataLarge}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightH1}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightSemiBold}" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+
+  <!-- 正文阶梯：正文 14/22、正文强调 14/22/500、小字 13/20、微型 12/18 -->
+  <Style Selector="TextBlock.Body, SelectableTextBlock.Body">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightBody}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightRegular}" />
+  </Style>
+  <Style Selector="TextBlock.BodyStrong, SelectableTextBlock.BodyStrong">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBodyStrong}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightBody}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightMedium}" />
+  </Style>
+  <Style Selector="TextBlock.Small, SelectableTextBlock.Small">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontSmall}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightSmall}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightRegular}" />
+  </Style>
+  <Style Selector="TextBlock.Micro, SelectableTextBlock.Micro">
+    <Setter Property="FontSize" Value="{DynamicResource BestFontMicro}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightMicro}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightRegular}" />
+  </Style>
+
+  <!-- 等宽（日志 / 报文 / 十六进制 / 寄存器） -->
+  <Style Selector="TextBlock.Mono, SelectableTextBlock.Mono">
+    <Setter Property="FontFamily" Value="{DynamicResource BestFontFamilyMono}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontMono}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightSmall}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightRegular}" />
+  </Style>
+  <Style Selector="TextBlock.MonoStrong, SelectableTextBlock.MonoStrong">
+    <Setter Property="FontFamily" Value="{DynamicResource BestFontFamilyMono}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontMonoStrong}" />
+    <Setter Property="LineHeight" Value="{DynamicResource BestLineHeightBody}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightMedium}" />
+  </Style>
+
+  <!-- 数字对齐：表格数值 / 测量值使用 tabular figures -->
+  <Style Selector="TextBlock.Digits, SelectableTextBlock.Digits">
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+
+  <!-- 语义色文字类（与 Semi 同名语义类保持兼容） -->
+  <Style Selector="TextBlock.Secondary, SelectableTextBlock.Secondary">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+  </Style>
+  <Style Selector="TextBlock.Tertiary, SelectableTextBlock.Tertiary">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextTertiary}" />
+  </Style>
+  <Style Selector="TextBlock.Placeholder, SelectableTextBlock.Placeholder">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPlaceholder}" />
+  </Style>
+  <Style Selector="TextBlock.Disabled, SelectableTextBlock.Disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+  <Style Selector="TextBlock.Accent, SelectableTextBlock.Accent">
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+  </Style>
+  <Style Selector="TextBlock.Danger, SelectableTextBlock.Danger">
+    <Setter Property="Foreground" Value="{DynamicResource BestDangerText}" />
+  </Style>
+  <Style Selector="TextBlock.Success, SelectableTextBlock.Success">
+    <Setter Property="Foreground" Value="{DynamicResource BestSuccessText}" />
+  </Style>
+  <Style Selector="TextBlock.Warning, SelectableTextBlock.Warning">
+    <Setter Property="Foreground" Value="{DynamicResource BestWarningText}" />
+  </Style>
+  <Style Selector="TextBlock.Info, SelectableTextBlock.Info">
+    <Setter Property="Foreground" Value="{DynamicResource BestInfoText}" />
+  </Style>
+</Styles>

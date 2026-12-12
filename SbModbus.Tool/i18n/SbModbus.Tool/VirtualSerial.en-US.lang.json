@@ -1,0 +1,83 @@
+{
+  "page": {
+    "title": "Virtual serial ports",
+    "subtitle": "Create, rename and delete HHD virtual serial port pairs"
+  },
+  "status": {
+    "installed": "HHD Virtual Serial Port Tools is installed",
+    "notInstalled": "HHD Virtual Serial Port Tools is not installed",
+    "loading": "Reading port pairs…",
+    "noPairs": "No HHD virtual serial port pairs yet.",
+    "adminHint": "Creating, deleting and changing COM numbers require administrator rights; the alias is saved directly. HHD uses a user-mode virtual serial port and does not need a driver certificate.",
+    "driverHint": "If the pair does not appear in Device Manager, verify the HHD installation; creating/deleting requires administrator approval.",
+    "guiGuide": "HHD free edition: SbModbus Debug Tools creates the pipe, HHD connects to it.",
+    "pipeGuideTitle": "PipePort workflow",
+    "pipeNameLabel": "Pipe name",
+    "pipeGuide": "1. Set or copy the pipe name and click Start service; SbModbus Debug Tools creates the pipe and waits for HHD.\n2. In HHD GUI, create a Pipe-connected port and choose Connect to existing pipe; paste the pipe name. HHD then creates the virtual COM.\n3. While the service runs, the HHD Pipe endpoint appears on the Bridge page; use it with the real COM/TCP endpoint.\n4. Open the HHD virtual COM in the third-party app.\n5. Stopping the service removes the endpoint from the Bridge endpoint list.",
+    "pipeCopied": "Pipe name copied.",
+    "pipeNameSaved": "Pipe name saved.",
+    "serviceRunning": "Pipe service is running and waiting for HHD; the HHD Pipe endpoint is available on the Bridge page.",
+    "serviceStopped": "Pipe service is stopped."
+  },
+  "download": {
+    "title": "Download and install HHD Virtual Serial Port Tools",
+    "hint": "The tool does not bundle an installer; the free edition is enough for virtual serial pairs. Download and install it from the official site, then return here and choose Re-detect.",
+    "open": "Open download page"
+  },
+  "pair": {
+    "group": "Port pairs",
+    "appPort": "App side",
+    "externalPort": "External side",
+    "alias": "Alias"
+  },
+  "create": {
+    "group": "Create port pair",
+    "appPort": "App-side port",
+    "appPortHint": "Leave empty to auto-select a free COM number, e.g. COM10 or 10.",
+    "externalPort": "External-side port",
+    "externalPortHint": "Leave empty to auto-select a free COM number.",
+    "alias": "Alias",
+    "emuBr": "Emulate baud rate (EmuBR)",
+    "action": "Create"
+  },
+  "edit": {
+    "group": "Edit port pair",
+    "alias": "Alias",
+    "saveAlias": "Save alias",
+    "renameSide": "Port to rename",
+    "sideApp": "App side",
+    "sideExternal": "External side",
+    "newPort": "New COM number",
+    "newPortHint": "For example 20 or COM20, range 1–255.",
+    "rename": "Apply COM number",
+    "delete": "Delete port pair",
+    "deleteHint": "Renaming deletes the original pair and recreates it with the new COM number; a running bridge will be disconnected. Deleting affects only the selected pair."
+  },
+  "actions": {
+    "refresh": "Re-detect",
+    "openGui": "Open HHD GUI",
+    "copyPipe": "Copy pipe name",
+    "newPipe": "Regenerate",
+    "savePipe": "Save pipe name",
+    "startService": "Start service",
+    "stopService": "Stop service"
+  },
+  "error": {
+    "noSelection": "Select a port pair first.",
+    "notInstalled": "HHD Virtual Serial Port Tools is not installed; install it first.",
+    "appPortInvalid": "The app-side port name is invalid.",
+    "externalPortInvalid": "The external-side port name is invalid.",
+    "newPortInvalid": "The new COM number is invalid or unchanged.",
+    "duplicatePort": "The two COM numbers must differ.",
+    "noFreePort": "Not enough free COM numbers were found.",
+    "createFailed": "Create failed: {message}",
+    "removeFailed": "Delete failed: {message}",
+    "renameFailed": "Rename failed: {message}",
+    "loadFailed": "Load failed: {message}",
+    "openGuiFailed": "Open HHD GUI failed: {message}",
+    "copyFailed": "Copying the pipe name failed.",
+    "pipeNameInvalid": "The pipe name cannot be empty.",
+    "stopServiceFirst": "Stop the Pipe service first.",
+    "serviceFailed": "Pipe service operation failed: {message}"
+  }
+}
