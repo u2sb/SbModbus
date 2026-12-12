@@ -1,0 +1,200 @@
+<UserControl
+  x:Class="SbModbus.Tool.Views.Pages.ModbusProgramView"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:ploc="using:SbModbus.Tool.Localization"
+  xmlns:vm="using:SbModbus.Tool.ViewModels.Pages.Program"
+  x:DataType="vm:ProgramModuleViewModel">
+
+  <Grid ColumnDefinitions="320,*,300" ColumnSpacing="12">
+
+    <!--  程序参数与步骤列表  -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="8">
+      <bc:SectionCard Grid.Row="0" Title="{Binding Group_Program, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+        <StackPanel Spacing="8">
+          <bc:FormItem Label="{Binding Label_Name, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+            <TextBox Text="{Binding ProgramName, Mode=TwoWay}" />
+          </bc:FormItem>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <bc:FormItem
+              Grid.Column="0"
+              Label="{Binding Label_Interval, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBox Text="{Binding IntervalMs, Mode=TwoWay}" />
+            </bc:FormItem>
+            <bc:FormItem
+              Grid.Column="1"
+              Label="{Binding Label_UnitId, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBox Text="{Binding StationId, Mode=TwoWay}" />
+            </bc:FormItem>
+          </Grid>
+          <CheckBox
+            IsChecked="{Binding StopOnError, Mode=TwoWay}"
+            Content="{Binding Label_StopOnError, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+
+          <WrapPanel ItemSpacing="6" LineSpacing="6">
+            <Button
+              Classes="Small"
+              Command="{Binding NewProgramCommand}"
+              Content="{Binding Action_New, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+            <Button
+              Classes="Small"
+              Command="{Binding SaveProgramCommand}"
+              Content="{Binding Action_Save, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+            <Button
+              Classes="Small"
+              Command="{Binding DeleteProgramCommand}"
+              Content="{Binding Action_Delete, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+          </WrapPanel>
+
+          <ComboBox
+            HorizontalAlignment="Stretch"
+            ItemsSource="{Binding ProgramNames}"
+            SelectedItem="{Binding SelectedProgramName, Mode=TwoWay}"
+            PlaceholderText="{Binding Group_Library, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+        </StackPanel>
+      </bc:SectionCard>
+
+      <bc:SectionCard Grid.Row="1" Title="{Binding Group_Steps, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+        <Grid RowDefinitions="*,Auto" RowSpacing="8">
+          <ListBox
+            Grid.Row="0"
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding Steps}"
+            SelectedItem="{Binding SelectedStep, Mode=TwoWay}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                <Setter Property="Padding" Value="4,0" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProgramStep">
+                <TextBlock Classes="Small" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <StackPanel Grid.Row="1" Spacing="6">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <ComboBox
+                Grid.Column="0"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{Binding StepTypeNames}"
+                SelectedIndex="{Binding NewStepTypeIndex, Mode=TwoWay}" />
+              <Button
+                Grid.Column="1"
+                Classes="Small"
+                Command="{Binding AddStepCommand}"
+                Content="{Binding Action_AddStep, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+            </Grid>
+            <WrapPanel ItemSpacing="6">
+              <Button
+                Classes="Small"
+                Command="{Binding MoveStepUpCommand}"
+                Content="{Binding Action_MoveUp, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+              <Button
+                Classes="Small"
+                Command="{Binding MoveStepDownCommand}"
+                Content="{Binding Action_MoveDown, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+              <Button
+                Classes="Small"
+                Command="{Binding DeleteStepCommand}"
+                Content="{Binding Action_DeleteStep, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+            </WrapPanel>
+          </StackPanel>
+        </Grid>
+      </bc:SectionCard>
+    </Grid>
+
+    <!--  步骤参数  -->
+    <bc:SectionCard
+      Grid.Column="1"
+      Title="{Binding Group_StepEdit, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+      <Grid>
+        <bc:EmptyState
+          IsCompact="True"
+          IsVisible="{Binding !SelectedStep}"
+          Title="{Binding Hint_SelectStep, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+
+        <StackPanel Spacing="8" IsVisible="{Binding SelectedStep}">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <bc:FormItem
+              Grid.Column="0"
+              Label="{Binding Label_Function, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBlock VerticalAlignment="Center" Text="{Binding SelectedStep.FunctionName}" />
+            </bc:FormItem>
+            <bc:FormItem
+              Grid.Column="1"
+              Label="{Binding Label_UnitId, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBox Text="{Binding SelectedStep.UnitId, Mode=TwoWay}" />
+            </bc:FormItem>
+            <bc:FormItem
+              Grid.Column="0"
+              Label="{Binding Label_Address, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBox Text="{Binding SelectedStep.Address, Mode=TwoWay}" />
+            </bc:FormItem>
+            <bc:FormItem
+              Grid.Column="1"
+              Label="{Binding Label_Quantity, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBox Text="{Binding SelectedStep.Quantity, Mode=TwoWay}" />
+            </bc:FormItem>
+            <bc:FormItem
+              Grid.Column="0"
+              Label="{Binding Label_Value, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBox Text="{Binding SelectedStep.Value, Mode=TwoWay}" />
+            </bc:FormItem>
+            <bc:FormItem
+              Grid.Column="1"
+              Label="{Binding Label_Sleep, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+              <TextBox Text="{Binding SelectedStep.DelayMs, Mode=TwoWay}" />
+            </bc:FormItem>
+          </Grid>
+          <TextBlock
+            Classes="Small Secondary"
+            Text="{Binding Hint_Values, Source={x:Static ploc:ModbusProgramLang.Instance}}"
+            TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+    </bc:SectionCard>
+
+    <!--  运行与日志  -->
+    <bc:SectionCard
+      Grid.Column="2"
+      Title="{Binding Group_Library, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+      <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <StackPanel Grid.Row="0" Spacing="6">
+          <WrapPanel ItemSpacing="6">
+            <Button
+              Classes="Small primary"
+              Command="{Binding ToggleRunCommand}"
+              Content="{Binding Action_Run, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+            <Button
+              Classes="Small"
+              Command="{Binding ClearRunLogCommand}"
+              Content="{Binding Action_Cancel, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
+          </WrapPanel>
+          <TextBlock Classes="Small Secondary" Text="{Binding StatusText}" TextWrapping="Wrap" />
+          <TextBlock Classes="Micro Tertiary" Text="{Binding StoragePathHint}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <Border
+          Grid.Row="1"
+          Background="{DynamicResource BestLogBackground}"
+          BorderBrush="{DynamicResource BestLine}"
+          BorderThickness="1">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding RunLog}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="Mono" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </bc:SectionCard>
+  </Grid>
+</UserControl>
