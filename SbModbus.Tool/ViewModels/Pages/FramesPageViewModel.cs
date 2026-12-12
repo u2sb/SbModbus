@@ -469,7 +469,7 @@ public sealed partial class FramesPageViewModel : PageViewModelBase, IDisposable
   }
 
   /// <summary>语言切换后刷新标题与状态文本。</summary>
-  public void NotifyLocalization()
+  public override void NotifyLocalization()
   {
     RefreshConnections();
     OnPropertyChanged(nameof(PauseLabel));

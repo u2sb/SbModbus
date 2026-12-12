@@ -11,8 +11,8 @@ public abstract class PageViewModelBase : ObservableObject
   /// <summary>页面副标题（显示在标题栏）。</summary>
   public virtual string Subtitle => string.Empty;
 
-  /// <summary>语言切换后刷新标题与副标题。</summary>
-  public void NotifyLocalization()
+  /// <summary>语言切换后刷新标题、副标题与页面内文本。</summary>
+  public virtual void NotifyLocalization()
   {
     OnPropertyChanged(nameof(Title));
     OnPropertyChanged(nameof(Subtitle));

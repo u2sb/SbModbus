@@ -170,6 +170,7 @@ public static class ProgramStore
     return fileSystem.EnumerateFiles(DirectoryPath, "*" + Extension)
       .Select(path => path.GetNameWithoutExtension())
       .Where(name => !string.IsNullOrEmpty(name))
+      .Select(name => name!)
       .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
       .ToArray();
   }
