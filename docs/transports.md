@@ -8,7 +8,7 @@
 |---|---|---|
 | `ITransportConnection` | 连接生命周期 | `Init()`、`ConnectAsync()`、`DisconnectAsync()`、`ReconnectAsync()`、`IsConnected`、`Name` |
 | `ITransportIO` | 收发 | `OnDataReceived` / `OnDataSent`、`ReadAsync` / `WriteAsync` |
-| `ITransport` | 组合 + 锁 | 前两者全部，加 `LockAsync()`、`OpenReader()`、`ReceiveCapacity`、`State` |
+| `ITransport` | 组合 + 锁 | 前两者全部，加 `LockAsync()`、`OpenReader()`、`State`、`BufferedBytes`、`OnStateChanged` |
 
 `ConnectAsync()` 返回 `ValueTask<bool>`：
 
@@ -29,8 +29,8 @@ if (!await transport.ConnectAsync(ct))
 两种取法：
 
 ```csharp
-// 1. 锁内直接读
-await using (var lt = await transport.LockAsync(ct))
+// 1. 锁内直接读（锁句柄只实现 IDisposable，用 using）
+using (var lt = await transport.LockAsync(ct))
 {
     var read = await lt.ReadAsync(buffer, ct);
 }

@@ -7,7 +7,7 @@ using var client = new ModbusRtuClient(transport);
 
 client.OnFrameObserved += (sender, frame) =>
 {
-    Console.WriteLine($"{frame.SlaveId} FC{frame.FunctionCode:X2} {(frame.IsRequestLike ? "请求" : "响应")}");
+    Console.WriteLine($"{frame.SlaveId} FC{frame.FunctionCode:X2} {(frame.Status == ModbusResponse.ResponseStatus.Requesting ? "请求" : "响应")}");
 };
 
 client.StartMonitor();
