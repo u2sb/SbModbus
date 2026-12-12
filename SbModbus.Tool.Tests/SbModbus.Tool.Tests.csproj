@@ -27,7 +27,8 @@
          文案放到 i18n\SbModbus.Tool\ 下，与运行时默认文案目录的相对结构一致。
          测试串行执行（见 xunit.runner.json）：涉及 Avalonia 无界面平台的测试有线程亲和性。 -->
     <None Include="..\SbModbus.Tool\i18n\**\*.lang.json" CopyToOutputDirectory="PreserveNewest" Link="i18n\SbModbus.Tool\%(Filename)%(Extension)" />
-    <None Include="..\SbModbus.Tool\Themes\**\*.axaml" CopyToOutputDirectory="PreserveNewest" Link="ThemesSource\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Avalonia 的 .targets 会在求值后期执行 <None Remove="**\*.axaml" />，此处 axaml 须用 Content 才能随测试输出拷贝 -->
+    <Content Include="..\SbModbus.Tool\Themes\**\*.axaml" CopyToOutputDirectory="PreserveNewest" Link="ThemesSource\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

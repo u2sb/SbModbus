@@ -1,0 +1,362 @@
+<!--
+Best 主题无关尺寸层（Dimension 层）：字体 / 字号 / 行高 / 高度 / 间距 / 圆角 / 图标 / 焦点环 / 动效 / 组件级尺寸。
+与主题变体无关；全部键均可被应用或子树 <控件.Resources> 覆写（引用处使用 DynamicResource）。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--  1. 字体家族（设计稿 §3.1；思源黑体 CN / 等距更纱黑体 SC 由应用侧 Zio 注册，写错会静默回落）  -->
+  <FontFamily x:Key="BestFontFamily">思源黑体 CN, Source Han Sans CN, PingFang SC, Microsoft YaHei UI, Segoe UI, sans-serif</FontFamily>
+  <FontFamily x:Key="BestFontFamilyMono">等距更纱黑体 SC, Sarasa Mono SC, Cascadia Mono, Consolas, monospace</FontFamily>
+
+  <!--  2. 字号阶梯（§3.2 / §7.3；Best* 为设计真源，Semi* 为 Semi 兼容别名，值相同）  -->
+  <x:Double x:Key="BestFontDisplay">32</x:Double>
+  <x:Double x:Key="BestFontH1">30</x:Double>
+  <x:Double x:Key="BestFontH2">26</x:Double>
+  <x:Double x:Key="BestFontH3">22</x:Double>
+  <x:Double x:Key="BestFontH4">20</x:Double>
+  <x:Double x:Key="BestFontH5">18</x:Double>
+  <x:Double x:Key="BestFontH6">16</x:Double>
+  <x:Double x:Key="BestFontBody">14</x:Double>
+  <x:Double x:Key="BestFontBodyStrong">14</x:Double>
+  <x:Double x:Key="BestFontSmall">13</x:Double>
+  <x:Double x:Key="BestFontMicro">12</x:Double>
+  <x:Double x:Key="BestFontData">22</x:Double>
+  <x:Double x:Key="BestFontDataLarge">30</x:Double>
+  <x:Double x:Key="BestFontMono">13</x:Double>
+  <x:Double x:Key="BestFontMonoStrong">14</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeSmall">13</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeRegular">14</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeHeader6">16</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeHeader5">18</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeHeader4">20</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeHeader3">22</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeHeader2">26</x:Double>
+  <x:Double x:Key="BestVendoredFontSizeHeader1">30</x:Double>
+
+  <!--  3. 行高 / 字重（§3.2 / §7.3；字重 400 / 500 / 600）  -->
+  <x:Double x:Key="BestLineHeightBody">22</x:Double>
+  <x:Double x:Key="BestLineHeightSmall">20</x:Double>
+  <x:Double x:Key="BestLineHeightMicro">18</x:Double>
+  <x:Double x:Key="BestLineHeightH1">38</x:Double>
+  <x:Double x:Key="BestLineHeightH2">34</x:Double>
+  <x:Double x:Key="BestLineHeightH3">30</x:Double>
+  <x:Double x:Key="BestLineHeightH4">28</x:Double>
+  <x:Double x:Key="BestLineHeightH5">26</x:Double>
+  <x:Double x:Key="BestLineHeightH6">24</x:Double>
+  <FontWeight x:Key="BestFontWeightRegular">Normal</FontWeight>
+  <FontWeight x:Key="BestFontWeightMedium">Medium</FontWeight>
+  <FontWeight x:Key="BestFontWeightSemiBold">SemiBold</FontWeight>
+
+  <!--  4. 控件高度 / 行高 / 外壳尺寸（§4.3 / §7.3）
+       交互控件统一高度：输入 / 选择 / 按钮共用同一组基准档，同一行不再高低不齐。
+       默认 32 / Small 28 / Large 36 / Touch 44；Compact 22 仅用于表格行内密集操作。  -->
+  <x:Double x:Key="BestControlHeight">32</x:Double>
+  <x:Double x:Key="BestControlHeightSmall">28</x:Double>
+  <x:Double x:Key="BestControlHeightLarge">36</x:Double>
+  <x:Double x:Key="BestControlHeightTouch">44</x:Double>
+  <!--  Semi 兼容别名：旧键名保留，值跟随统一高度（Semi 模板与既有样式仍按原键名引用）  -->
+  <StaticResource x:Key="BestVendoredHeightControlSmall" ResourceKey="BestControlHeightSmall" />
+  <StaticResource x:Key="BestVendoredHeightControlDefault" ResourceKey="BestControlHeight" />
+  <StaticResource x:Key="BestVendoredHeightControlLarge" ResourceKey="BestControlHeightLarge" />
+  <!--  按钮高度与输入同源，避免同排按钮比输入框高或矮；
+       Small 只在字号/内边距上紧凑，高度仍取默认值，保证同一行所有按钮等高。  -->
+  <StaticResource x:Key="BestButtonHeightDefault" ResourceKey="BestControlHeight" />
+  <StaticResource x:Key="BestButtonHeightSmall" ResourceKey="BestControlHeight" />
+  <StaticResource x:Key="BestButtonHeightLarge" ResourceKey="BestControlHeightLarge" />
+  <StaticResource x:Key="BestButtonHeightTouch" ResourceKey="BestControlHeightTouch" />
+  <x:Double x:Key="BestButtonHeightCompact">22</x:Double>
+  <x:Double x:Key="BestButtonFontSizeSmall">13</x:Double>
+  <x:Double x:Key="BestButtonFontSizeDefault">14</x:Double>
+  <x:Double x:Key="BestButtonFontSizeLarge">16</x:Double>
+  <x:Double x:Key="BestButtonFontSizeCompact">12</x:Double>
+  <x:Double x:Key="BestRowHeightDense">22</x:Double>
+  <x:Double x:Key="BestRowHeightNormal">26</x:Double>
+  <x:Double x:Key="BestRowHeightComfortable">28</x:Double>
+  <x:Double x:Key="BestRowHeightTouch">44</x:Double>
+  <x:Double x:Key="BestDataGridRowHeight">26</x:Double>
+  <x:Double x:Key="BestDataGridRowHeightCompact">22</x:Double>
+  <x:Double x:Key="BestDataGridHeaderHeight">30</x:Double>
+  <x:Double x:Key="BestDataGridHeaderHeightCompact">28</x:Double>
+  <x:Double x:Key="BestTitleBarHeight">34</x:Double>
+  <x:Double x:Key="BestStatusBarHeight">26</x:Double>
+  <x:Double x:Key="BestToolBarHeight">36</x:Double>
+  <x:Double x:Key="BestTabHeight">32</x:Double>
+  <x:Double x:Key="BestNavWidth">220</x:Double>
+  <x:Double x:Key="BestNavCollapsedWidth">56</x:Double>
+  <x:Double x:Key="BestNavItemHeight">32</x:Double>
+  <x:Double x:Key="BestDialogTitleBarHeight">32</x:Double>
+  <x:Double x:Key="BestDialogFooterHeight">48</x:Double>
+  <x:Double x:Key="BestPaginationItemSize">26</x:Double>
+  <x:Double x:Key="BestStepCircleSize">24</x:Double>
+  <x:Double x:Key="BestIconSmall">12</x:Double>
+  <x:Double x:Key="BestIconMedium">16</x:Double>
+  <x:Double x:Key="BestIconLarge">20</x:Double>
+  <x:Double x:Key="BestIconXLarge">24</x:Double>
+  <x:Double x:Key="BestIconHero">48</x:Double>
+  <x:Double x:Key="BestFocusRingThickness">2</x:Double>
+  <x:Double x:Key="BestFocusRingOffset">1</x:Double>
+  <x:Double x:Key="BestBorderWidth">1</x:Double>
+
+  <!--  5. 间距 / 内边距（4px 基线；*Padding 为 Thickness，其余为 double）
+  Avalonia Thickness 2 值 =（水平, 垂直），4 值 =（左, 上, 右, 下）；设计稿部分值为 CSS 简写，
+  已统一换算为 Avalonia 语义（ToolBar/StatusBar/DialogFooter/Toast/ToolTip 的 Padding）。  -->
+  <x:Double x:Key="BestSpace0">0</x:Double>
+  <x:Double x:Key="BestSpace2">2</x:Double>
+  <x:Double x:Key="BestSpace4">4</x:Double>
+  <x:Double x:Key="BestSpace6">6</x:Double>
+  <x:Double x:Key="BestSpace8">8</x:Double>
+  <x:Double x:Key="BestSpace12">12</x:Double>
+  <x:Double x:Key="BestSpace16">16</x:Double>
+  <x:Double x:Key="BestSpace20">20</x:Double>
+  <x:Double x:Key="BestSpace24">24</x:Double>
+  <x:Double x:Key="BestSpace32">32</x:Double>
+  <x:Double x:Key="BestSpace40">40</x:Double>
+  <x:Double x:Key="BestSpace48">48</x:Double>
+  <Thickness x:Key="BestPagePadding">12</Thickness>
+  <x:Double x:Key="BestSectionGap">8</x:Double>
+  <x:Double x:Key="BestGridGap">8</x:Double>
+  <Thickness x:Key="BestCardPadding">12</Thickness>
+  <Thickness x:Key="BestCardPaddingCompact">10</Thickness>
+  <Thickness x:Key="ButtonSmallPadding">8 0</Thickness>
+  <Thickness x:Key="ButtonDefaultPadding">11 0</Thickness>
+  <Thickness x:Key="ButtonLargePadding">14 0</Thickness>
+  <Thickness x:Key="BestButtonSmallPadding">8 0</Thickness>
+  <Thickness x:Key="BestButtonDefaultPadding">11 0</Thickness>
+  <Thickness x:Key="BestButtonLargePadding">14 0</Thickness>
+  <Thickness x:Key="BestButtonPaddingCompact">4 1</Thickness>
+  <Thickness x:Key="TextBoxContentPadding">4 2</Thickness>
+  <Thickness x:Key="TextBoxTextAreaContentPadding">4 3</Thickness>
+  <x:Double x:Key="BestInputSidePadding">4</x:Double>
+  <x:Double x:Key="BestFormLabelWidth">88</x:Double>
+  <x:Double x:Key="BestFormRowGap">8</x:Double>
+  <x:Double x:Key="BestFormLabelGap">6</x:Double>
+  <Thickness x:Key="BestDataGridCellPadding">6 2</Thickness>
+  <Thickness x:Key="BestDataGridCellPaddingCompact">4 1</Thickness>
+  <Thickness x:Key="BestToolBarPadding">8 6</Thickness>
+  <x:Double x:Key="BestToolBarItemGap">6</x:Double>
+  <Thickness x:Key="BestStatusBarPadding">8 0</Thickness>
+  <x:Double x:Key="BestStatusBarItemGap">12</x:Double>
+  <Thickness x:Key="BestListBoxItemPadding">6 2</Thickness>
+  <Thickness x:Key="BestMenuItemPadding">8 4</Thickness>
+  <Thickness x:Key="BestDialogBodyPadding">16</Thickness>
+  <Thickness x:Key="BestDialogFooterPadding">12 8</Thickness>
+  <Thickness x:Key="BestToastPadding">12 8</Thickness>
+  <Thickness x:Key="BestToolTipPadding">5 6</Thickness>
+
+  <!--  6. 圆角（§5.2；默认全方角 0，三档预设通过覆写这 8 个语义键实现）  -->
+  <CornerRadius x:Key="BestRadiusCard">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusControl">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusButton">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusInput">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusPopup">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusDialog">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusTag">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusFocus">0</CornerRadius>
+  <CornerRadius x:Key="BestRadiusPill">999</CornerRadius>
+  <CornerRadius x:Key="BestRadius2">2</CornerRadius>
+  <CornerRadius x:Key="BestRadius4">4</CornerRadius>
+  <CornerRadius x:Key="BestRadius6">6</CornerRadius>
+  <CornerRadius x:Key="BestRadius8">8</CornerRadius>
+  <CornerRadius x:Key="BestVendoredBorderRadiusSmall">0</CornerRadius>
+  <CornerRadius x:Key="BestVendoredBorderRadiusLarge">0</CornerRadius>
+  <CornerRadius x:Key="BestCornerRadius">0</CornerRadius>
+
+  <!--  7. 阴影占位（主题无关；分变体阴影见 Semantic.*.axaml）  -->
+  <BoxShadows x:Key="BestShadowNone">none</BoxShadows>
+
+  <!--  8. 动效（§5.6；BestMotionEnabled=false 时应用层把时长归 0）  -->
+  <x:TimeSpan x:Key="BestDurationInstant">0:0:0</x:TimeSpan>
+  <x:TimeSpan x:Key="BestDurationFast">0:0:0.120</x:TimeSpan>
+  <x:TimeSpan x:Key="BestDurationBase">0:0:0.160</x:TimeSpan>
+  <x:TimeSpan x:Key="BestDurationSlow">0:0:0.200</x:TimeSpan>
+  <Easing x:Key="BestEasingStandard">0.2,0,0,1</Easing>
+  <Easing x:Key="BestEasingExit">0.4,0,1,1</Easing>
+  <Easing x:Key="BestEasingLinear">0,0,1,1</Easing>
+  <x:Boolean x:Key="BestMotionEnabled">True</x:Boolean>
+  <x:Boolean x:Key="BestAlarmBlinkEnabled">True</x:Boolean>
+
+  <!--  9. 组件级尺寸（§7.4）  -->
+  <x:Double x:Key="BestButtonMinWidthSmall">56</x:Double>
+  <x:Double x:Key="BestButtonMinWidthDefault">72</x:Double>
+  <x:Double x:Key="BestButtonMinWidthLarge">88</x:Double>
+  <x:Double x:Key="BestButtonIconSize">16</x:Double>
+  <x:Double x:Key="BestButtonGap">6</x:Double>
+  <x:Double x:Key="BestButtonCompactFontSize">12</x:Double>
+  <x:Double x:Key="BestButtonCompactIconSize">12</x:Double>
+  <x:Double x:Key="BestButtonCompactMinWidth">0</x:Double>
+  <x:Double x:Key="BestButtonCompactGap">4</x:Double>
+  <x:Double x:Key="BestButtonCompactFocusOffset">0</x:Double>
+  <x:Double x:Key="BestInputIconSize">16</x:Double>
+  <x:Double x:Key="BestComboArrowWidth">24</x:Double>
+  <x:Double x:Key="BestComboPopupMaxHeight">280</x:Double>
+  <x:Double x:Key="BestCheckboxSize">16</x:Double>
+  <x:Double x:Key="BestSwitchTrackWidth">40</x:Double>
+  <x:Double x:Key="BestSwitchTrackHeight">20</x:Double>
+  <x:Double x:Key="BestSwitchThumb">16</x:Double>
+  <x:Double x:Key="BestSwitchThumbSmall">12</x:Double>
+  <x:Double x:Key="BestSwitchThumbLarge">24</x:Double>
+  <x:Double x:Key="BestTabIndicatorThickness">2</x:Double>
+  <x:Double x:Key="BestCardMinWidth">240</x:Double>
+  <x:Double x:Key="BestDialogDefaultWidth">480</x:Double>
+  <x:Double x:Key="BestDialogMaxWidth">720</x:Double>
+  <x:Double x:Key="BestToastMinWidth">320</x:Double>
+  <x:Double x:Key="BestToastMaxWidth">420</x:Double>
+  <x:Double x:Key="BestToastMaxCount">4</x:Double>
+  <x:Double x:Key="BestEmptyStateMinHeight">240</x:Double>
+  <x:Double x:Key="BestProgressRingSize">32</x:Double>
+  <x:Double x:Key="BestProgressRingThickness">3</x:Double>
+  <x:Double x:Key="BestScrollBarThickness">10</x:Double>
+  <x:Double x:Key="BestChartLineWidth">2</x:Double>
+  <x:Double x:Key="BestChartMarkerSize">4</x:Double>
+  <x:Double x:Key="BestChartThresholdWidth">2</x:Double>
+
+  <!--  10. P3 组件级尺寸（§6 组件规范 / §7.4；控件主题专用。只加缺失键，不改既有键值）  -->
+
+  <!--  BestWindow 窗口外壳（§6.20 Window chrome：标题栏 34 / 系统按钮 46×34 / 图标白色）  -->
+  <x:Double x:Key="BestCaptionButtonWidth">46</x:Double>
+  <x:Double x:Key="BestCaptionButtonHeight">34</x:Double>
+  <x:Double x:Key="BestCaptionButtonIconSize">10</x:Double>
+  <x:Double x:Key="BestTitleBarIconSize">16</x:Double>
+  <x:Double x:Key="BestTitleBarTitleFontSize">14</x:Double>
+  <x:Double x:Key="BestTitleBarSubtitleFontSize">13</x:Double>
+  <x:Double x:Key="BestTitleBarButtonGap">0</x:Double>
+  <!--  窗口缩放命中带（WindowDecorations=None 无系统边框，8 向拖拽区由 BestWindow 模板自绘）  -->
+  <x:Double x:Key="BestWindowResizeBorderThickness">5</x:Double>
+  <x:Double x:Key="BestWindowResizeCornerSize">12</x:Double>
+
+  <!--  BestToolBar（§6.12：高 36 / padding 6 8 / 项间距 6 / 分组间距 12 + 1×18 分隔 / 工具按钮 26）  -->
+  <x:Double x:Key="BestToolBarButtonHeight">26</x:Double>
+  <x:Double x:Key="BestToolBarGroupGap">12</x:Double>
+  <x:Double x:Key="BestToolBarSeparatorWidth">1</x:Double>
+  <x:Double x:Key="BestToolBarSeparatorHeight">18</x:Double>
+
+  <!--  BestStatusBar（§6.13：高 26 / padding 0 8 / 项间距 12 / 分隔 1×14 / 状态点 8）  -->
+  <x:Double x:Key="BestStatusBarSeparatorWidth">1</x:Double>
+  <x:Double x:Key="BestStatusBarSeparatorHeight">14</x:Double>
+  <x:Double x:Key="BestStatusBarDotSize">8</x:Double>
+  <x:Double x:Key="BestStatusBarFontSize">13</x:Double>
+
+  <!--  PageHeader（§6.8：最小高 64 / padding 0 0 10 / 标题-副标题 4 / 标题区-Actions 12 / 面包屑 12）  -->
+  <x:Double x:Key="BestPageHeaderMinHeight">64</x:Double>
+  <Thickness x:Key="BestPageHeaderPadding">0 0 0 10</Thickness>
+  <x:Double x:Key="BestPageHeaderTitleGap">4</x:Double>
+  <x:Double x:Key="BestPageHeaderActionsGap">12</x:Double>
+  <x:Double x:Key="BestPageHeaderBreadcrumbGap">4</x:Double>
+  <x:Double x:Key="BestPageHeaderBreadcrumbFontSize">12</x:Double>
+  <!--  副标题最多 2 行（FIX-16）：2 × BestLineHeightSmall(20) = 40；配合 TextBlock LineHeight=20 + ClipToBounds 保证不出现第 3 行半截  -->
+  <x:Double x:Key="BestPageHeaderSubtitleMaxHeight">40</x:Double>
+
+  <!--  SectionCard（标题 padding 12 12 0 / 分隔线 margin 8 0 / 内容 padding 0 12 12 / 折叠箭头 12）
+  设计稿为 CSS 简写，转 Avalonia Thickness（左 上 右 下）：
+  标题 padding 12 12 0  = "12 12 12 0"
+  分隔线 margin 8 0     = "0 8"
+  内容 padding 0 12 12  = "12 0 12 12"  -->
+  <x:Double x:Key="BestSectionCardTitleFontSize">16</x:Double>
+  <Thickness x:Key="BestSectionCardTitlePadding">12 12 12 0</Thickness>
+  <Thickness x:Key="BestSectionCardSeparatorMargin">0 8</Thickness>
+  <Thickness x:Key="BestSectionCardContentPadding">12 0 12 12</Thickness>
+  <x:Double x:Key="BestSectionCardHeaderActionsGap">8</x:Double>
+  <x:Double x:Key="BestSectionCardCollapseArrowSize">12</x:Double>
+
+  <!--  StatCard（§6.7：padding 12 / 数值行间距 4 / 趋势间距 4）  -->
+  <Thickness x:Key="BestStatCardPadding">12</Thickness>
+  <x:Double x:Key="BestStatCardValueGap">4</x:Double>
+  <x:Double x:Key="BestStatCardTrendGap">4</x:Double>
+
+  <!--  FormItem（§6.9：行间距 8 / 标签-控件 6 / 帮助文字上间距 4 / 必填星号 2 / 错误图标 12）  -->
+  <x:Double x:Key="BestFormHelpGap">4</x:Double>
+  <x:Double x:Key="BestFormRequiredGap">2</x:Double>
+  <x:Double x:Key="BestFormErrorIconSize">12</x:Double>
+
+  <!--  EmptyState（§6.15：padding 24 / 最小高 200（沿用已有 BestEmptyStateMinHeight=240）/ 内容最大宽 360 / 图标 48；迷你版图标 32）  -->
+  <Thickness x:Key="BestEmptyStatePadding">24</Thickness>
+  <x:Double x:Key="BestEmptyStateContentMaxWidth">360</x:Double>
+  <x:Double x:Key="BestEmptyStateIconSize">48</x:Double>
+  <x:Double x:Key="BestEmptyStateTitleFontSize">18</x:Double>
+  <x:Double x:Key="BestEmptyStateContentGap">8</x:Double>
+  <x:Double x:Key="BestEmptyStateMiniIconSize">32</x:Double>
+  <x:Double x:Key="BestEmptyStateMiniFontSize">13</x:Double>
+
+  <!--  StepBar（§6.17：圆 24 / 连接线 2 / 连接线长 20–32（取 24）/ 步骤间距 8 / 竖排每步 44）  -->
+  <x:Double x:Key="BestStepBarConnectorThickness">2</x:Double>
+  <x:Double x:Key="BestStepBarConnectorLength">24</x:Double>
+  <x:Double x:Key="BestStepBarItemGap">8</x:Double>
+  <x:Double x:Key="BestStepBarVerticalItemHeight">44</x:Double>
+  <x:Double x:Key="BestStepBarLabelGap">8</x:Double>
+  <x:Double x:Key="BestStepBarTitleFontSize">14</x:Double>
+
+  <!--  StatusIndicator（§6.20：圆点 8 / 点-文字 6 / 文字 13）  -->
+  <x:Double x:Key="BestStatusIndicatorDotSize">8</x:Double>
+  <x:Double x:Key="BestStatusIndicatorGap">6</x:Double>
+  <x:Double x:Key="BestStatusIndicatorFontSize">13</x:Double>
+
+  <!--  LoadingOverlay（§6.18：居中环 32 / 文案 14 / 超过 10s 显示取消）  -->
+  <x:TimeSpan x:Key="BestLoadingOverlayCancelDelay">0:0:10</x:TimeSpan>
+  <x:Double x:Key="BestLoadingOverlayRingSize">32</x:Double>
+  <x:Double x:Key="BestLoadingOverlayTextGap">8</x:Double>
+
+  <!--  BestProgressRing（§6.18：尺寸 16/24/32/48 / 线宽 2/3/4 / 进度文字 12）  -->
+  <x:Double x:Key="BestProgressRingSizeSmall">16</x:Double>
+  <x:Double x:Key="BestProgressRingSizeLarge">48</x:Double>
+  <x:Double x:Key="BestProgressRingThicknessSmall">2</x:Double>
+  <x:Double x:Key="BestProgressRingThicknessLarge">4</x:Double>
+  <x:Double x:Key="BestProgressRingTextFontSize">12</x:Double>
+  <x:Double x:Key="BestProgressRingTextGap">4</x:Double>
+
+  <!--  Pagination（§6.16：项 26×26 / 项间距 4 / 组间距 12 / 跳转框 40 / 每页条数下拉 80 / 文字 13）  -->
+  <x:Double x:Key="BestPaginationItemGap">4</x:Double>
+  <x:Double x:Key="BestPaginationGroupGap">12</x:Double>
+  <x:Double x:Key="BestPaginationJumpBoxWidth">40</x:Double>
+  <x:Double x:Key="BestPaginationPageSizeWidth">80</x:Double>
+  <x:Double x:Key="BestPaginationFontSize">13</x:Double>
+  <x:Double x:Key="BestPaginationArrowIconSize">12</x:Double>
+
+  <!--  BestPasswordBox（§6.2：显隐按钮 22×22 / 图标 14 / 距右 4）  -->
+  <x:Double x:Key="BestPasswordBoxRevealButtonSize">22</x:Double>
+  <x:Double x:Key="BestPasswordBoxRevealIconSize">14</x:Double>
+  <Thickness x:Key="BestPasswordBoxRevealMargin">0 0 4 0</Thickness>
+
+  <!--  UnitTextBox（§6.2：文本右 padding 40 / 单位距右 6 / 单位 12）  -->
+  <x:Double x:Key="BestUnitTextBoxRightPadding">40</x:Double>
+  <Thickness x:Key="BestUnitTextBoxUnitMargin">0 0 6 0</Thickness>
+  <x:Double x:Key="BestUnitTextBoxUnitFontSize">12</x:Double>
+
+  <!--  BestValidatedTextBox（§6.2 校验态：错误文字 13 / 上间距 4 / 错误图标 12）  -->
+  <x:Double x:Key="BestValidatedTextBoxErrorFontSize">13</x:Double>
+  <x:Double x:Key="BestValidatedTextBoxErrorGap">4</x:Double>
+  <x:Double x:Key="BestValidatedTextBoxErrorIconSize">12</x:Double>
+
+  <!--  BestDateTimePicker（§6.0 对齐：文本左 / 图标-按钮垂直居中；默认宽 180 / 图标 14 / 按钮区 24 / 弹层 280）  -->
+  <x:Double x:Key="BestDateTimePickerWidth">180</x:Double>
+  <x:Double x:Key="BestDateTimePickerIconSize">14</x:Double>
+  <x:Double x:Key="BestDateTimePickerButtonWidth">24</x:Double>
+  <x:Double x:Key="BestDateTimePickerPopupWidth">280</x:Double>
+
+  <!--  BestDataGrid（§6.6：行 26/22/44、表头 30/28、单元格 6 2/4 1/8 4；列宽 48–400、操作列 112–120、复选列 32）  -->
+  <x:Double x:Key="BestDataGridFontSize">14</x:Double>
+  <x:Double x:Key="BestDataGridCompactFontSize">13</x:Double>
+  <x:Double x:Key="BestDataGridHeaderFontSize">13</x:Double>
+  <Thickness x:Key="BestDataGridTouchCellPadding">8 4</Thickness>
+  <x:Double x:Key="BestDataGridSelectionIndicatorWidth">2</x:Double>
+  <x:Double x:Key="BestDataGridCheckboxColumnWidth">32</x:Double>
+  <x:Double x:Key="BestDataGridActionColumnWidth">116</x:Double>
+  <x:Double x:Key="BestDataGridMinColumnWidth">48</x:Double>
+  <x:Double x:Key="BestDataGridMaxColumnWidth">400</x:Double>
+  <x:Double x:Key="BestDataGridEditorHeight">24</x:Double>
+  <x:Double x:Key="BestDataGridSortIconSize">12</x:Double>
+  <x:Double x:Key="BestDataGridIndentWidth">16</x:Double>
+  <x:Double x:Key="BestDataGridFirstCellPaddingLeft">10</x:Double>
+  <x:Double x:Key="BestDataGridRowOperationGap">4</x:Double>
+
+  <!--  BestMessageBox / Dialog（§6.10：标题栏 32 / 正文 16 / 底部 48 / 图标 16 / 关闭 28 / 按钮间距 8、最小宽 72）  -->
+  <x:Double x:Key="BestDialogIconSize">16</x:Double>
+  <x:Double x:Key="BestDialogCloseButtonSize">28</x:Double>
+  <x:Double x:Key="BestDialogTitleFontSize">16</x:Double>
+  <x:Double x:Key="BestDialogButtonGap">8</x:Double>
+  <x:Double x:Key="BestDialogButtonMinWidth">72</x:Double>
+  <x:Double x:Key="BestDialogMaxHeightRatio">0.8</x:Double>
+  <x:Double x:Key="BestDialogFormWidthDefault">480</x:Double>
+  <x:Double x:Key="BestDialogFormWidthLarge">640</x:Double>
+
+</ResourceDictionary>

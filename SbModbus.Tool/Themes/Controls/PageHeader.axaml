@@ -1,0 +1,56 @@
+<!--
+PageHeader 主题：H3 标题 22/600 + 副标题 13、最小高 64、padding 0 0 10、底部 1px BestLine；
+标题-副标题间距 4、标题区-Actions 间距 12；可选面包屑在标题上方（12px）；标题单行省略，副标题最多 2 行。
+颜色/尺寸只引用 Best* token，禁止 hex 字面量。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <ControlTheme x:Key="{x:Type bc:PageHeader}" TargetType="bc:PageHeader">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:PageHeader">
+        <Border Name="PART_Root"
+                MinHeight="{DynamicResource BestPageHeaderMinHeight}"
+                Padding="0,0,0,10"
+                Background="Transparent"
+                BorderBrush="{DynamicResource BestLine}"
+                BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Spacing="4">
+              <ContentPresenter Name="PART_Breadcrumb"
+                                Content="{TemplateBinding Breadcrumb}"
+                                VerticalAlignment="Center" />
+              <TextBlock Name="PART_Title"
+                         Text="{TemplateBinding Title}"
+                         FontSize="{DynamicResource BestFontH3}"
+                         FontWeight="{DynamicResource BestFontWeightSemiBold}"
+                         Foreground="{DynamicResource BestTextPrimary}"
+                         TextTrimming="CharacterEllipsis" />
+              <!--  副标题最多 2 行：LineHeight=20（BestLineHeightSmall）+ MaxHeight=2×20=40 + ClipToBounds，
+              第 3 行不会出现半截；MaxLines=2 作为该属性生效时的补充约束。  -->
+              <TextBlock Name="PART_Subtitle"
+                         Text="{TemplateBinding Subtitle}"
+                         FontSize="{DynamicResource BestFontSmall}"
+                         LineHeight="{DynamicResource BestLineHeightSmall}"
+                         Foreground="{DynamicResource BestTextSecondary}"
+                         TextWrapping="Wrap"
+                         MaxLines="2"
+                         MaxHeight="{DynamicResource BestPageHeaderSubtitleMaxHeight}"
+                         ClipToBounds="True"
+                         TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <ContentPresenter Name="PART_Actions"
+                              Grid.Column="1"
+                              Margin="12,0,0,0"
+                              VerticalAlignment="Center"
+                              Content="{TemplateBinding Actions}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

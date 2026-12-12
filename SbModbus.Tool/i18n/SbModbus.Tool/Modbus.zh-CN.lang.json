@@ -1,0 +1,121 @@
+{
+  "page": {
+    "title": "Modbus",
+    "subtitle": "主站读写、寄存器解码与事务追溯"
+  },
+  "guide": "站号：从站地址 1–247，线圈块与寄存器块共用；线圈块：FC01/02 读、FC05 单写、FC15 批写；寄存器块：FC03/04 读、FC06/16 写；程序：按步骤循环执行。",
+  "tab": {
+    "readWrite": "读写"
+  },
+  "group": {
+    "connection": "连接与站号",
+    "registerRequest": "寄存器读写",
+    "request": "读写参数",
+    "registers": "寄存器表",
+    "transactions": "事务",
+    "decode": "解码"
+  },
+  "label": {
+    "channel": "通道",
+    "station": "站号",
+    "function": "功能码",
+    "address": "地址",
+    "quantity": "数量",
+    "value": "值",
+    "values": "批量值",
+    "pollInterval": "轮询间隔",
+    "timeout": "超时",
+    "writeGroup": "写入",
+    "rtuFraming": "帧类型",
+    "frameRtu": "RTU 帧",
+    "frameTcp": "Modbus TCP"
+  },
+  "tip": {
+    "rtuFraming": "串口服务器透传时勾选：网络端点也使用 Modbus RTU 帧，而不是 Modbus TCP（MBAP）。",
+    "copyDecode": "复制全部解码结果",
+    "copyDetailDecode": "复制详情解码结果",
+    "copyRequestFrame": "复制请求帧",
+    "copyResponseFrame": "复制响应帧",
+    "copyValue": "复制该值"
+  },
+  "action": {
+    "copy": "复制",
+    "read": "读取",
+    "write": "写入 FC06",
+    "writeValues": "写多个 FC16",
+    "startPoll": "开始轮询",
+    "stopPoll": "停止轮询",
+    "open": "打开",
+    "close": "关闭",
+    "refresh": "刷新通道",
+    "clearTransactions": "清空",
+    "closeDetail": "关闭"
+  },
+  "hint": {
+    "copied": "已复制",
+    "copyFailed": "复制失败"
+  },
+  "program": {
+    "errInterval": "循环间隔需在 100–60000 毫秒之间。",
+    "stepError": "第 {index} 步：{message}",
+    "errName": "程序名不能为空。",
+    "errNameExists": "已存在同名程序。",
+    "errLoad": "无法读取程序文件。",
+    "errVersion": "程序文件版本 {version} 高于当前支持的 {supported}。"
+  },
+  "step": {
+    "errUnit": "站号需在 1–247 之间。",
+    "errAddress": "地址需在 0–65535 之间。",
+    "errQuantity": "数量不合法。",
+    "errValues": "写入值列表不能为空或超出上限。",
+    "errSleep": "休眠时长需在 0–86400000 毫秒之间。"
+  },
+  "state": {
+    "closed": "未打开",
+    "opening": "正在打开",
+    "open": "已打开",
+    "faulted": "故障"
+  },
+  "function": {
+    "readCoils": "读线圈",
+    "readDiscreteInputs": "读离散输入",
+    "readHoldingRegisters": "读保持寄存器",
+    "readInputRegisters": "读输入寄存器"
+  },
+  "register": {
+    "bits": "位",
+    "empty": "还没有寄存器数据：设置地址与数量后点读取。"
+  },
+  "decode": {
+    "bit": "Bit（低字节）",
+    "bitOrder": "位序",
+    "bitOrderHint": "bit7 … bit0",
+    "empty": "在寄存器表选中一行即可查看解码。",
+    "byteOrder": "字节序"
+  },
+  "transaction": {
+    "empty": "还没有事务记录。",
+    "ok": "成功",
+    "failed": "失败",
+    "summary": "FC{code} · 站号 {station} · {address} × {count}",
+    "detailTitle": "事务详情",
+    "detailMeta": "FC{code} · 站号 {station} · 地址 {address} · 数量 {count}",
+    "sendTime": "发送时间",
+    "receiveTime": "接收时间",
+    "elapsed": "耗时",
+    "rebuilt": "收发帧由请求参数与响应值重建，不是链路原始抓包。",
+    "requestFrame": "请求帧（重建）",
+    "responseFrame": "响应帧（重建）",
+    "noResponse": "请求失败，没有可重建的响应帧。",
+    "mapping": "寄存器地址 → 值"
+  },
+  "error": {
+    "invalidInput": "站号、地址、数量或值不合法。",
+    "noChannel": "请先选择通道。",
+    "notReady": "通道未打开。",
+    "invalidInterval": "轮询间隔需在 100–60000 毫秒之间。",
+    "invalidTimeout": "请求超时需在 1–60000 毫秒之间。",
+    "emptyValues": "批量值不能为空或格式非法。",
+    "requestFailed": "请求失败：{message}"
+  }
+}

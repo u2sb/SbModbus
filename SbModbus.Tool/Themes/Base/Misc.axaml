@@ -1,0 +1,75 @@
+<!--
+Best 浮层 / 列表 / 菜单项基样式（Themes/Base）。
+值：ToolTip padding 6 5 / 最大宽 360 / 字 13；ListBoxItem padding 6 2；MenuItem 高 30 / padding 8 4。
+规则：只引用 Best* token + DynamicResource，禁止 hex。
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ToolTip：浮层底 Surface3 + 1px 边框 + 阴影 + 圆角 BestRadiusPopup -->
+  <Style Selector="ToolTip">
+    <Setter Property="Padding" Value="{DynamicResource BestToolTipPadding}" />
+    <Setter Property="MaxWidth" Value="360" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusPopup}" />
+    <Setter Property="Background" Value="{DynamicResource BestSurface3}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontSmall}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+  </Style>
+
+  <!-- ListBoxItem：padding 6 2 / 字 14 / 圆角 BestRadiusControl / hover 与选中语义色 -->
+  <Style Selector="ListBoxItem">
+    <Setter Property="Padding" Value="{DynamicResource BestListBoxItemPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusControl}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestRowHoverBackground}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSelectionBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestSelectionForeground}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource BestSelectionForeground}" />
+  </Style>
+  <Style Selector="ListBoxItem:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!-- TreeViewItem：紧凑 padding（层级缩进由树自身负责；对齐由模板保证左 + 垂直居中） -->
+  <Style Selector="TreeViewItem">
+    <Setter Property="Padding" Value="{DynamicResource BestListBoxItemPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusControl}" />
+  </Style>
+  <Style Selector="TreeViewItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestRowHoverBackground}" />
+  </Style>
+  <Style Selector="TreeViewItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSelectionBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestSelectionForeground}" />
+  </Style>
+
+  <!-- MenuItem：高 30 / padding 8 4 / 字 14 / hover Surface4 / 选中 PrimaryTint -->
+  <Style Selector="MenuItem">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="{DynamicResource BestMenuItemPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontBody}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusControl}" />
+  </Style>
+  <Style Selector="MenuItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface4}" />
+  </Style>
+  <Style Selector="MenuItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTint}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+  </Style>
+  <Style Selector="MenuItem:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+</Styles>

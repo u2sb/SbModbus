@@ -1,0 +1,68 @@
+{
+  "page": {
+    "title": "串口助手",
+    "subtitle": "原始字节收发"
+  },
+  "header": {
+    "channel": "通道",
+    "channelPlaceholder": "选择要打开的通道",
+    "refresh": "刷新通道列表",
+    "framesEmptyTitle": "暂无报文",
+    "framesEmpty": "打开通道并收发数据后，这里会实时显示。"
+  },
+  "empty": {
+    "title": "还没有可用通道",
+    "description": "先在「连接」页新建一个原始字节通道，回到这里即可收发数据。"
+  },
+  "session": {
+    "group": "服务端会话",
+    "broadcast": "广播到全部会话",
+    "hint": "仅服务端通道有会话时可用。"
+  },
+  "display": {
+    "group": "显示",
+    "hex": "HEX",
+    "text": "文本",
+    "encoding": "编码",
+    "encodingHint": "文本显示使用的字符编码。"
+  },
+  "send": {
+    "group": "发送内容",
+    "label": "内容",
+    "hint": "HEX 模式支持空格、逗号、冒号与 0x 前缀；Text 模式按所选编码发送。",
+    "action": "发送",
+    "clear": "清空",
+    "clearReceived": "清空接收",
+    "history": "最近发送",
+    "historyHint": "选择一条历史记录即可回填到输入框。"
+  },
+  "encoding": {
+    "group": "编码与行尾",
+    "mode": "模式",
+    "modeHint": "HEX 按十六进制解析输入，Text 按字符编码发送。",
+    "charset": "编码",
+    "charsetHint": "Text 模式使用的字符编码。",
+    "lineEnding": "行尾",
+    "lineEndingHint": "仅 Text 模式在末尾追加的换行符。"
+  },
+  "loop": {
+    "group": "循环发送",
+    "interval": "间隔（毫秒）",
+    "intervalHint": "取值范围 50 到 60000 毫秒。",
+    "start": "开始循环",
+    "stop": "停止循环",
+    "running": "循环发送中",
+    "idle": "未循环"
+  },
+  "snippets": {
+    "group": "快捷片段",
+    "empty": "还没有片段。把常用报文保存下来，之后一键发送。",
+    "send": "发送",
+    "delete": "删除",
+    "name": "片段名称",
+    "nameHint": "留空时自动取内容的前 16 个字符。",
+    "namePlaceholder": "例如：读取状态",
+    "save": "保存当前内容",
+    "saveHint": "把「发送内容」里的文本保存为片段。"
+  }
+}

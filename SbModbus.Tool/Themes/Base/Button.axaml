@@ -1,0 +1,333 @@
+<!--
+Best 按钮基样式（Themes/Base）。
+尺寸：28 / 32 / 36 / Compact 22 / Touch 44（与输入/选择同源 token，同排高度一致）；字号 13 / 14 / 16 / Compact 12。
+padding：8 0 / 11 0 / 14 0 / Compact 4 1；最小宽：56 / 72 / 88 / Compact 0。
+类：Primary、Danger、Text、Icon 可与 Compact 组合（如 Classes="Primary Compact"）；
+Small / Large / Touch 为密度档；Field 与默认高输入基线对齐；Left 为显式左对齐。
+规则：只引用 Best* token（颜色/尺寸/圆角）+ 非颜色的无障碍字面量，禁止 hex。
+说明：Semi 原生 ControlTheme 的模板用 /template/ 内部样式画状态，故状态色同时压制模板 ContentPresenter。
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- 基础尺寸 / 排版 / 对齐 / 默认（次要按钮：白底 + 1px 边框） -->
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="{DynamicResource BestButtonHeightDefault}" />
+    <Setter Property="MinWidth" Value="{DynamicResource BestButtonMinWidthDefault}" />
+    <Setter Property="Padding" Value="{DynamicResource BestButtonDefaultPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestButtonFontSizeDefault}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightMedium}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusButton}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource BestSurface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource BestFocusRingBrush}"
+                BorderThickness="2"
+                CornerRadius="{DynamicResource BestRadiusFocus}"
+                Margin="-1" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <!--  默认按钮状态（模板 ContentPresenter 上的状态色需显式压制 Semi ControlTheme）  -->
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface4}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLineStrong}" />
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface5}" />
+  </Style>
+  <Style Selector="Button:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!-- ToggleButton 家族基础（分段控件 / 开关按钮） -->
+  <Style Selector="ToggleButton">
+    <Setter Property="MinHeight" Value="{DynamicResource BestButtonHeightDefault}" />
+    <Setter Property="MinWidth" Value="{DynamicResource BestButtonMinWidthDefault}" />
+    <Setter Property="Padding" Value="{DynamicResource BestButtonDefaultPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestButtonFontSizeDefault}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightMedium}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusButton}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource BestSurface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextPrimary}" />
+  </Style>
+  <Style Selector="ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface4}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestLineStrong}" />
+  </Style>
+  <Style Selector="ToggleButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface5}" />
+  </Style>
+  <Style Selector="ToggleButton:checked">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTint}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryBorderSubtle}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+  </Style>
+  <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTint}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryBorderSubtle}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+  </Style>
+  <Style Selector="ToggleButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!-- 密度档：Small 26 / Large 38 / Touch 44 -->
+  <Style Selector="Button.Small, ToggleButton.Small">
+    <Setter Property="MinHeight" Value="{DynamicResource BestButtonHeightSmall}" />
+    <Setter Property="MinWidth" Value="{DynamicResource BestButtonMinWidthSmall}" />
+    <Setter Property="Padding" Value="{DynamicResource BestButtonSmallPadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestButtonFontSizeSmall}" />
+  </Style>
+  <Style Selector="Button.Large, ToggleButton.Large">
+    <Setter Property="MinHeight" Value="{DynamicResource BestButtonHeightLarge}" />
+    <Setter Property="MinWidth" Value="{DynamicResource BestButtonMinWidthLarge}" />
+    <Setter Property="Padding" Value="{DynamicResource BestButtonLargePadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestButtonFontSizeLarge}" />
+  </Style>
+  <Style Selector="Button.Touch, ToggleButton.Touch">
+    <Setter Property="MinHeight" Value="{DynamicResource BestButtonHeightTouch}" />
+    <Setter Property="Padding" Value="{DynamicResource BestButtonLargePadding}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestFontH6}" />
+  </Style>
+
+  <!-- Button.Compact：22 高 / padding 4 1 / 字 12 / 图标 12 / MinWidth 0 -->
+  <Style Selector="Button.Compact, ToggleButton.Compact">
+    <Setter Property="MinHeight" Value="{DynamicResource BestButtonHeightCompact}" />
+    <Setter Property="MinWidth" Value="{DynamicResource BestButtonCompactMinWidth}" />
+    <Setter Property="Padding" Value="{DynamicResource BestButtonPaddingCompact}" />
+    <Setter Property="FontSize" Value="{DynamicResource BestButtonCompactFontSize}" />
+    <Setter Property="FontWeight" Value="{DynamicResource BestFontWeightMedium}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource BestRadiusButton}" />
+  </Style>
+  <Style Selector="Button.Compact">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource BestFocusRingBrush}"
+                BorderThickness="2"
+                CornerRadius="{DynamicResource BestRadiusFocus}"
+                Margin="0" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 语义变体：Primary / Danger / Success / Warning / Text / Icon（可叠加 Compact） -->
+  <!--  Primary：主操作，每屏 1–2 个  -->
+  <Style Selector="Button.Primary">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestPrimaryOnFill}" />
+  </Style>
+  <Style Selector="Button.Primary /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestPrimaryOnFill}" />
+  </Style>
+  <Style Selector="Button.Primary:pointerover">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFillHover}" />
+  </Style>
+  <Style Selector="Button.Primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFillHover}" />
+  </Style>
+  <Style Selector="Button.Primary:pressed">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFillPressed}" />
+  </Style>
+  <Style Selector="Button.Primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestPrimaryFillPressed}" />
+  </Style>
+  <Style Selector="Button.Primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!--  Danger：危险/破坏性操作（需二次确认）  -->
+  <Style Selector="Button.Danger">
+    <Setter Property="Background" Value="{DynamicResource BestDangerFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestDangerFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestDangerOnFill}" />
+  </Style>
+  <Style Selector="Button.Danger /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestDangerFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestDangerFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestDangerOnFill}" />
+  </Style>
+  <Style Selector="Button.Danger:pointerover">
+    <Setter Property="Background" Value="{DynamicResource BestDangerFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestDangerFillHover}" />
+  </Style>
+  <Style Selector="Button.Danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestDangerFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestDangerFillHover}" />
+  </Style>
+  <Style Selector="Button.Danger:pressed">
+    <Setter Property="Background" Value="{DynamicResource BestDangerFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestDangerFillPressed}" />
+  </Style>
+  <Style Selector="Button.Danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestDangerFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestDangerFillPressed}" />
+  </Style>
+  <Style Selector="Button.Danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!--  Success：成功/确认类操作（与 Primary 同状态矩阵）  -->
+  <Style Selector="Button.Success">
+    <Setter Property="Background" Value="{DynamicResource BestSuccessFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestSuccessFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestSuccessOnFill}" />
+  </Style>
+  <Style Selector="Button.Success /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSuccessFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestSuccessFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestSuccessOnFill}" />
+  </Style>
+  <Style Selector="Button.Success:pointerover">
+    <Setter Property="Background" Value="{DynamicResource BestSuccessFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestSuccessFillHover}" />
+  </Style>
+  <Style Selector="Button.Success:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSuccessFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestSuccessFillHover}" />
+  </Style>
+  <Style Selector="Button.Success:pressed">
+    <Setter Property="Background" Value="{DynamicResource BestSuccessFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestSuccessFillPressed}" />
+  </Style>
+  <Style Selector="Button.Success:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSuccessFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestSuccessFillPressed}" />
+  </Style>
+  <Style Selector="Button.Success:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!-- Warning：需二次确认的次级操作（与 Primary 同状态矩阵） -->
+  <Style Selector="Button.Warning">
+    <Setter Property="Background" Value="{DynamicResource BestWarningFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestWarningFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestWarningOnFill}" />
+  </Style>
+  <Style Selector="Button.Warning /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestWarningFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestWarningFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestWarningOnFill}" />
+  </Style>
+  <Style Selector="Button.Warning:pointerover">
+    <Setter Property="Background" Value="{DynamicResource BestWarningFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestWarningFillHover}" />
+  </Style>
+  <Style Selector="Button.Warning:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestWarningFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestWarningFillHover}" />
+  </Style>
+  <Style Selector="Button.Warning:pressed">
+    <Setter Property="Background" Value="{DynamicResource BestWarningFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestWarningFillPressed}" />
+  </Style>
+  <Style Selector="Button.Warning:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestWarningFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BestWarningFillPressed}" />
+  </Style>
+  <Style Selector="Button.Warning:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestVendoredColorDisabledBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!--  Text：无底无框，仅文字  -->
+  <Style Selector="Button.Text">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+  </Style>
+  <Style Selector="Button.Text /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestAccentText}" />
+  </Style>
+  <Style Selector="Button.Text:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTint}" />
+  </Style>
+  <Style Selector="Button.Text:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestPrimaryTintPressed}" />
+  </Style>
+  <Style Selector="Button.Text:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+
+  <!--  Icon：纯图标方形按钮（默认 32 见方；Compact 时 22 见方）  -->
+  <Style Selector="Button.Icon, ToggleButton.Icon">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="{DynamicResource BestButtonHeightDefault}" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+  </Style>
+  <Style Selector="Button.Icon /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BestTextSecondary}" />
+  </Style>
+  <Style Selector="Button.Icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface4}" />
+  </Style>
+  <Style Selector="Button.Icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BestSurface5}" />
+  </Style>
+  <Style Selector="Button.Icon:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource BestTextDisabled}" />
+  </Style>
+  <Style Selector="Button.Icon.Compact, ToggleButton.Icon.Compact">
+    <Setter Property="MinWidth" Value="{DynamicResource BestButtonHeightCompact}" />
+    <Setter Property="MinHeight" Value="{DynamicResource BestButtonHeightCompact}" />
+  </Style>
+
+  <!-- 显式左对齐（默认居中；仅特殊长的说明型按钮使用） -->
+  <Style Selector="Button.Left, ToggleButton.Left">
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+
+  <!-- Semi 原生 TextBox / ComboBox 模板内嵌按钮隔离。
+  Semi TextBox 模板的 PART_ClearButton 用 GlyphButton ControlTheme 且无局部尺寸；Semi ComboBox 模板也内含 Button。
+  Best 的 Button 基样式是全局 Style，优先级高于 ControlTheme，不隔离会把内嵌按钮撑成 72×32 白底描边。
+  待 Base 层为 TextBox/ComboBox 提供含模板内按钮的完整 ControlTheme 后，本段可删除。
+  -->
+  <Style Selector="TextBox /template/ Button, ComboBox /template/ Button">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+</Styles>

@@ -1,0 +1,101 @@
+{
+  "group": {
+    "program": "Program",
+    "library": "Programs",
+    "steps": "Steps",
+    "stepEdit": "Step parameters"
+  },
+  "label": {
+    "name": "Name",
+    "interval": "Loop interval",
+    "stopOnError": "Stop on error",
+    "function": "Function",
+    "unitId": "Station",
+    "address": "Address",
+    "quantity": "Count",
+    "value": "Value",
+    "values": "Values",
+    "sleep": "Sleep"
+  },
+  "item": {
+    "steps": "{count} steps"
+  },
+  "fileType": {
+    "flow": "Modbus program"
+  },
+  "action": {
+    "new": "New",
+    "save": "Save",
+    "saveAs": "Save as",
+    "delete": "Delete",
+    "import": "Import",
+    "export": "Export",
+    "refresh": "Refresh",
+    "addStep": "Add step",
+    "moveUp": "Up",
+    "moveDown": "Down",
+    "duplicate": "Duplicate",
+    "deleteStep": "Delete step",
+    "run": "Run",
+    "stop": "Stop",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "hint": {
+    "emptyLibrary": "No programs yet: create one with New, or import a .flow file.",
+    "emptySteps": "No steps yet: pick a function and choose Add step.",
+    "selectStep": "Select a row in the step list to edit its parameters.",
+    "unsaved": "Switching programs discards unsaved changes.",
+    "running": "The program is running; stop it before editing.",
+    "storagePath": "Program folder: {path}",
+    "values": "Separate values with commas or spaces; coils use 0/1, registers use decimal or 0x hex."
+  },
+  "status": {
+    "idle": "Idle",
+    "progress": "Round {round} · step {index}/{total}",
+    "saved": "Saved: {name}",
+    "savedAs": "Saved as: {name}",
+    "imported": "Imported: {name}",
+    "exported": "Exported to: {path}",
+    "deleted": "Deleted: {name}",
+    "loaded": "Loaded: {name}",
+    "stopped": "Stopped",
+    "channelLost": "Channel closed; the program stopped.",
+    "failed": "Step {index} failed: {message}",
+    "skipped": "{count} program files could not be read and were skipped.",
+    "dirty": "Unsaved"
+  },
+  "error": {
+    "noSteps": "The program has no steps to run.",
+    "polling": "Polling is running; stop polling before running the program.",
+    "noProgram": "Create or select a program first.",
+    "noSelection": "Select a step first.",
+    "save": "Save failed: {message}",
+    "import": "Import failed: {message}",
+    "export": "Export failed: {message}",
+    "storage": "Program folder unavailable: {message}",
+    "run": "Start failed: {message}"
+  },
+  "confirm": {
+    "deleteProgram": "Delete program \"{name}\"? This cannot be undone."
+  },
+  "function": {
+    "sleep": "Sleep",
+    "readCoils": "Read coils",
+    "readDiscreteInputs": "Read discrete inputs",
+    "readHoldingRegisters": "Read holding registers",
+    "readInputRegisters": "Read input registers",
+    "writeSingleCoil": "Write single coil",
+    "writeSingleRegister": "Write single register",
+    "writeMultipleCoils": "Write multiple coils",
+    "writeMultipleRegisters": "Write multiple registers"
+  },
+  "step": {
+    "summary": "{name} · station {unit} · {address} × {count}",
+    "summaryValue": "{name} · station {unit} · {address} = {value}",
+    "summarySleep": "Sleep {ms} ms"
+  },
+  "name": {
+    "default": "Program"
+  }
+}

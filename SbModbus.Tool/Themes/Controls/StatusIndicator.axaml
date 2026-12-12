@@ -1,0 +1,50 @@
+<!--
+StatusIndicator 主题：圆点 8（BestRadiusPill）+ 文字 13，必须配文字；状态类由 StatusIndicator.cs 写入。
+颜色映射：Running=Success、Idle=BestVendoredGrey4、Error=Danger、Warning=Warning、Connected=Primary、Disconnected=BestVendoredGrey3。
+颜色/尺寸只引用 Best* token，禁止 hex 字面量。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <ControlTheme x:Key="{x:Type bc:StatusIndicator}" TargetType="bc:StatusIndicator">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:StatusIndicator">
+        <StackPanel Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Spacing="4">
+          <Border Name="PART_Dot"
+                  Width="{DynamicResource BestStatusIndicatorDotSize}"
+                  Height="{DynamicResource BestStatusIndicatorDotSize}"
+                  VerticalAlignment="Center"
+                  CornerRadius="{DynamicResource BestRadiusPill}"
+                  Background="{DynamicResource BestVendoredGrey4}" />
+          <TextBlock Name="PART_Text"
+                     VerticalAlignment="Center"
+                     Text="{TemplateBinding Text}"
+                     FontSize="{DynamicResource BestFontSmall}"
+                     Foreground="{DynamicResource BestTextSecondary}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^.running /template/ Border#PART_Dot">
+      <Setter Property="Background" Value="{DynamicResource BestSuccessFill}" />
+    </Style>
+    <Style Selector="^.idle /template/ Border#PART_Dot">
+      <Setter Property="Background" Value="{DynamicResource BestVendoredGrey4}" />
+    </Style>
+    <Style Selector="^.error /template/ Border#PART_Dot">
+      <Setter Property="Background" Value="{DynamicResource BestDangerFill}" />
+    </Style>
+    <Style Selector="^.warning /template/ Border#PART_Dot">
+      <Setter Property="Background" Value="{DynamicResource BestWarningFill}" />
+    </Style>
+    <Style Selector="^.connected /template/ Border#PART_Dot">
+      <Setter Property="Background" Value="{DynamicResource BestPrimaryFill}" />
+    </Style>
+    <Style Selector="^.disconnected /template/ Border#PART_Dot">
+      <Setter Property="Background" Value="{DynamicResource BestVendoredGrey3}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

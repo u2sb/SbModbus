@@ -1,0 +1,87 @@
+<!--
+SectionCard 主题：底色 BestSurface2 + 1px BestLine + 圆角 BestRadiusCard；标题 padding 12 12 0（H6 16/600）、分隔线 margin 8 0、
+内容 padding 0 12 12、卡片间距 8；标题左侧 12px 折叠箭头（展开 ▾ / 收起 ▸）。
+颜色/尺寸只引用 Best* token，禁止 hex 字面量。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:bc="using:SbModbus.Tool.Themes.Controls">
+
+  <ControlTheme x:Key="{x:Type bc:SectionCard}" TargetType="bc:SectionCard">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="bc:SectionCard">
+        <Border Name="PART_Root"
+                Background="{DynamicResource BestSurface2}"
+                BorderBrush="{DynamicResource BestLine}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource BestRadiusCard}">
+          <!-- 内容行用 * ：卡片获得有限高度时，内部列表才能自己滚动。 -->
+          <Grid RowDefinitions="Auto,Auto,*">
+
+            <!--  标题行：折叠箭头（可选）+ 标题 + 右侧操作  -->
+            <Grid Name="PART_Header"
+                  Grid.Row="0"
+                  Margin="12,12,12,0"
+                  ColumnDefinitions="Auto,*,Auto">
+              <Button Name="PART_ExpandButton"
+                      Grid.Column="0"
+                      Width="16"
+                      Height="16"
+                      MinWidth="0"
+                      MinHeight="0"
+                      Margin="0,0,4,0"
+                      Padding="0"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"
+                      IsVisible="{TemplateBinding IsCollapsible}">
+                <TextBlock Name="PART_ExpandGlyph"
+                           Text="▾"
+                           FontSize="{DynamicResource BestFontMicro}"
+                           Foreground="{DynamicResource BestTextSecondary}" />
+              </Button>
+
+              <TextBlock Name="PART_Title"
+                         Grid.Column="1"
+                         VerticalAlignment="Center"
+                         Text="{TemplateBinding Title}"
+                         FontSize="{DynamicResource BestFontH6}"
+                         FontWeight="{DynamicResource BestFontWeightSemiBold}"
+                         Foreground="{DynamicResource BestTextPrimary}"
+                         TextTrimming="CharacterEllipsis" />
+
+              <ContentPresenter Name="PART_HeaderActions"
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding HeaderActions}" />
+            </Grid>
+
+            <Border Name="PART_Divider"
+                    Grid.Row="1"
+                    Height="1"
+                    Margin="0,8,0,8"
+                    Background="{DynamicResource BestLine}"
+                    IsVisible="{TemplateBinding IsExpanded}" />
+
+            <ContentPresenter Name="PART_ContentHost"
+                              Grid.Row="2"
+                              Margin="12,0,12,12"
+                              IsVisible="{TemplateBinding IsExpanded}"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^.collapsed /template/ TextBlock#PART_ExpandGlyph">
+      <Setter Property="Text" Value="▸" />
+    </Style>
+
+    <!--  折叠态：标题行四边 12（收起后底部也留白；展开态为 12,12,12,0）  -->
+    <Style Selector="^.collapsed /template/ Grid#PART_Header">
+      <Setter Property="Margin" Value="{DynamicResource BestCardPadding}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

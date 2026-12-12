@@ -168,7 +168,7 @@ dotnet run --project SbModbus.Tool.Tests\SbModbus.Tool.Tests.csproj --no-build -
 | 波次 | 状态 | 备注 |
 | --- | --- | --- |
 | W0 prep | 完成（提交 0442efa） | 遗留给 W2 shell：`Bootstrap` 类与命名空间同名，改名为 `AppBootstrap`；删除 `App.Services` 的 internal setter 与 Legacy 注册 |
-| W1 conn / frames / loc / theme | 未开始 | |
-| W2 bridge / shell / program | 未开始 | |
+| W1 conn / frames / loc / theme | 进行中 | fcore 已完成。已批准的与 BDT 的差异：`FrameSubscription` 满时策略用 Wait（`TryWrite` 满时返回 false）以统计丢帧——BDT 原实现用 DropWrite，在 .NET 10 上 `TryWrite` 恒返回 true，`Dropped` 永远是 0 |
+| W2 bridge / shell / program | 未开始 | shell 须接手：① `Bootstrap` 类改名 `AppBootstrap`；② 七个页面 VM 在启动时于 UI 线程一次性创建（不是首次导航才建），保证报文订阅从启动起就生效；③ 删除 `App.Services` 的 internal setter 与 Legacy 注册；④ 诊断环境变量 `SBMODBUS_START_PAGE` / `SBMODBUS_LANGUAGE` / `SBMODBUS_SELF_TEST` |
 | W3 七个页面 | 未开始 | |
 | W4 cleanup / e2e | 未开始 | |

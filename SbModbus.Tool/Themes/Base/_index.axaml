@@ -1,0 +1,65 @@
+<!--
+Best 基样式入口（Themes/Base/_index.axaml），由 BestTheme.axaml 以 StyleInclude 合并。
+内容：
+1) StyleInclude：文字类 / 密度与对齐 / 按钮 / 输入选择 / 浮层列表菜单；
+2) Styles.Resources：Semi 原生控件模板内部的尺寸 key 覆盖。
+这些 key 只被 Semi 自己的模板以 DynamicResource 消费，不进 Dimension token 层，避免扩大 token 覆写面。
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!--  ComboBox：箭头区 24 / 选择区文字左 4 / 下拉项 6 2 / 下拉最大高 280 / 弹层内边距 4（§6.3）  -->
+      <x:Double x:Key="ComboBoxIconWidth">24</x:Double>
+      <Thickness x:Key="ComboBoxSelectorDefaultPadding">4 0 0 0</Thickness>
+      <Thickness x:Key="ComboBoxItemDefaultPadding">6 2</Thickness>
+      <x:Double x:Key="ComboBoxPopupMaxDropDownHeight">280</x:Double>
+      <Thickness x:Key="ComboBoxPopupBorderPadding">4</Thickness>
+
+      <!--  FIX-11：ComboBox / DatePicker / TimePicker 弹层模板内部尺寸（主题无关；
+            颜色/阴影别名见 Themes/Tokens/Semantic.*.axaml 的 J 区。
+            圆角取 0 与默认 A 档方角一致；圆角预设 B/C 不覆盖 Semi 原生弹层（P7 替换模板后消除）。  -->
+      <Thickness x:Key="ComboBoxPopupBorderThickness">1</Thickness>
+      <CornerRadius x:Key="ComboBoxPopupBoxCornerRadius">0</CornerRadius>
+      <Thickness x:Key="ComboBoxSelectorThickness">1</Thickness>
+      <CornerRadius x:Key="ComboBoxSelectorCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="DateTimePickerPopupCornerRadius">0</CornerRadius>
+
+      <!-- TextBox 前后缀图标区：左右内边距 4 -->
+      <Thickness x:Key="TextBoxInnerLeftContentPadding">0 0 4 0</Thickness>
+      <Thickness x:Key="TextBoxInnerRightContentPadding">4 0 0 0</Thickness>
+
+      <!--  CheckBox / RadioButton：文字间距 6、勾选框垂直居中、单选内圆 8（§6.4）  -->
+      <Thickness x:Key="CheckBoxContentMargin">6 0 0 0</Thickness>
+      <Thickness x:Key="CheckBoxBoxMargin">0</Thickness>
+      <Thickness x:Key="RadioButtonContentMargin">6 0 0 0</Thickness>
+      <Thickness x:Key="RadioButtonIconMargin">0</Thickness>
+      <x:Double x:Key="RadioButtonGlyphRadius">8</x:Double>
+
+      <!--  ToggleSwitch：轨道 40×20 / 拇指 16 / 轨道腰型（§6.4 / D-037）。
+            圆角显式 10（= 轨道高/2），渲染为直边 20px 的腰型/胶囊；不得用 999（Avalonia Border 按轴夹紧 → 观感椭圆）。
+            拇指 16、圆角显式 8（= 拇指/2），上下视觉间隙 2。Small/Large 档沿用 Semi 原生档位
+            （轨道高/2，天然腰型），本层只覆盖 Default 档。  -->
+      <x:Double x:Key="ToggleSwitchDefaultWidth">40</x:Double>
+      <x:Double x:Key="ToggleSwitchDefaultHeight">20</x:Double>
+      <!--  Canvas/Panel 尺寸键兼作「ON 位移」：20 = 40 - 拇指 16 - 2×2；拇指 Border 由 Base/Input 显式 16 居中（D-038）  -->
+      <x:Double x:Key="ToggleSwitchIndicatorDefaultWidth">20</x:Double>
+      <!--  拇指左右留白 0：位移 20 已含两端 2px 间隙，拇指居中于 20 宽行程区（D-038）  -->
+      <Thickness x:Key="ToggleSwitchIndicatorDefaultMargin">0</Thickness>
+      <CornerRadius x:Key="ToggleSwitchDefaultCornerRadius">10</CornerRadius>
+      <CornerRadius x:Key="ToggleSwitchIndicatorCornerRadius">8</CornerRadius>
+
+      <!--  Menu / MenuItem / ListBoxItem：菜单项高 30、padding 8 4；列表项 6 2；图标-文字 6（§4.6 / §6.20）  -->
+      <Thickness x:Key="MenuItemPadding">8 4</Thickness>
+      <Thickness x:Key="TopLevelMenuItemPadding">8 0</Thickness>
+      <Thickness x:Key="ListBoxItemDefaultPadding">6 2</Thickness>
+      <x:Double x:Key="TabItemIconHeaderSpacing">6</x:Double>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <StyleInclude Source="avares://SbModbus.Tool/Themes/Base/Text.axaml" />
+  <StyleInclude Source="avares://SbModbus.Tool/Themes/Base/Density.axaml" />
+  <StyleInclude Source="avares://SbModbus.Tool/Themes/Base/Button.axaml" />
+  <StyleInclude Source="avares://SbModbus.Tool/Themes/Base/Input.axaml" />
+  <StyleInclude Source="avares://SbModbus.Tool/Themes/Base/Misc.axaml" />
+</Styles>

@@ -1,0 +1,73 @@
+{
+  "page": {
+    "title": "Modbus 服务端",
+    "subtitle": "从站模拟：RTU over 串口 / TCP 监听 / TCP 连接 / UDP"
+  },
+  "protocol": {
+    "label": "协议",
+    "rtu": "RTU",
+    "tcp": "TCP"
+  },
+  "transport": {
+    "label": "传输方式",
+    "serial": "串口",
+    "tcpListener": "TCP 监听",
+    "tcpConnector": "TCP 连接",
+    "udpListener": "UDP"
+  },
+  "serial": {
+    "portName": "串口",
+    "baudRate": "波特率",
+    "dataBits": "数据位",
+    "parity": "校验位",
+    "stopBits": "停止位",
+    "handshake": "流控",
+    "refreshPorts": "刷新串口"
+  },
+  "network": {
+    "localAddress": "本地地址",
+    "localPort": "本地端口",
+    "targetAddress": "目标地址",
+    "targetPort": "目标端口"
+  },
+  "station": {
+    "label": "站号",
+    "placeholder": "1,2,3",
+    "hint": "多个站号用英文逗号分隔"
+  },
+  "action": {
+    "start": "启动",
+    "stop": "停止",
+    "clear": "清空"
+  },
+  "binding": {
+    "group": "数据区绑定",
+    "add": "添加绑定",
+    "delete": "删除",
+    "area": "区域",
+    "areaCoil": "线圈",
+    "areaDiscreteInput": "离散输入",
+    "areaHoldingRegister": "保持寄存器",
+    "areaInputRegister": "输入寄存器",
+    "address": "地址",
+    "dec": "十进制",
+    "hex": "十六进制",
+    "valueType": "值类型",
+    "byteOrder": "字节序",
+    "preset": "预置值",
+    "echo": "写入回显",
+    "applyFailed": "绑定应用失败：{message}"
+  },
+  "status": {
+    "group": "状态",
+    "running": "运行中",
+    "stopped": "已停止",
+    "sessions": "会话数",
+    "listening": "监听：{endpoint}",
+    "startFailed": "启动失败：{message}",
+    "invalidLocalAddress": "本地地址无效：{address}",
+    "invalidTargetAddress": "目标地址无效：{address}",
+    "sessionConnected": "会话接入：{endpoint}",
+    "sessionDisconnected": "会话断开：{endpoint}"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "page": {
+    "title": "Frames",
+    "subtitle": "Traffic from all channels"
+  },
+  "toolbar": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "clear": "Clear",
+    "export": "Export",
+    "openFolder": "Open export folder",
+    "selfTest": "Performance check",
+    "copy": "Copy",
+    "copyHint": "Copy the selected frame (Ctrl+C). Ignored while a text box has focus."
+  },
+  "mode": {
+    "live": "Live",
+    "history": "History"
+  },
+  "display": {
+    "group": "Display",
+    "hex": "HEX",
+    "text": "Text",
+    "encoding": "Encoding",
+    "encodingHint": "Character encoding for text display and detail decoding."
+  },
+  "history": {
+    "connection": "Connection",
+    "all": "All connections",
+    "refresh": "Refresh",
+    "clear": "Clear",
+    "loading": "Loading history…",
+    "emptyTitle": "No history frames",
+    "empty": "Pick a connection and press Refresh to read its frame log; logs are stored per connection under /Logs/Frames.",
+    "noFiles": "No log file found for this connection",
+    "status": "{rows} rows · {files} files",
+    "skipped": "skipped {count} bad lines",
+    "readError": "Read failed: {message}"
+  },
+  "list": {
+    "emptyTitle": "No frames yet",
+    "empty": "Open a channel and exchange data to see traffic here."
+  },
+  "detail": {
+    "title": "Frame detail",
+    "emptyTitle": "No frame selected",
+    "empty": "Select a frame on the left to inspect and copy it.",
+    "info": "Frame",
+    "infoFormat": "{time}  {channel}  {direction}  {length} B",
+    "hex": "Hexadecimal",
+    "ascii": "ASCII",
+    "encodings": "Encoding results",
+    "encodingHint": "Each encoding decodes the first 1 KB only; control characters are escaped or shown as dots.",
+    "copyEncoding": "Copy",
+    "copyHex": "Copy HEX",
+    "copyAscii": "Copy ASCII",
+    "copyHint": "Copies the whole frame to the clipboard."
+  },
+  "copy": {
+    "line": "{time}  {channel}  {direction}  {length} B  {hex}",
+    "noSelection": "Select a frame on the left first.",
+    "done": "Copied to the clipboard.",
+    "failed": "Copy failed: the platform clipboard is unavailable.",
+    "overwritten": "The payload of this frame has been overwritten by the ring buffer, so the full content cannot be copied."
+  }
+}

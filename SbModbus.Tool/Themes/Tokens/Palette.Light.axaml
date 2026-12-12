@@ -1,0 +1,188 @@
+<!--
+Best Light 调色板（Palette 层）：只放原始 Color 值；Light/Dark 键集必须 100% 对称，由生成器同源保证。
+命名：语义画刷键 + Color 后缀（BestSurface2 对应 BestSurface2Color；BestBlue5 对应 BestBlue5Color）。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--  A. 品牌蓝（设计真源 BestBlue0..9，色相 208°；亮色 5=基准，暗色 5=主填充）  -->
+  <Color x:Key="BestBlue0Color">#EFF6FC</Color>
+  <Color x:Key="BestBlue1Color">#D9EAF7</Color>
+  <Color x:Key="BestBlue2Color">#B3D5EF</Color>
+  <Color x:Key="BestBlue3Color">#85BAE4</Color>
+  <Color x:Key="BestBlue4Color">#4E9AD5</Color>
+  <Color x:Key="BestBlue5Color">#2374BE</Color>
+  <Color x:Key="BestBlue6Color">#1B5E9C</Color>
+  <Color x:Key="BestBlue7Color">#144A7C</Color>
+  <Color x:Key="BestBlue8Color">#0E365C</Color>
+  <Color x:Key="BestBlue9Color">#09253F</Color>
+
+  <!--  A-2. BestVendoredBlue 兼容别名（值必须与 BestBlue 一致；仅过渡一个版本）  -->
+  <Color x:Key="BestVendoredBlue0Color">#EFF6FC</Color>
+  <Color x:Key="BestVendoredBlue1Color">#D9EAF7</Color>
+  <Color x:Key="BestVendoredBlue2Color">#B3D5EF</Color>
+  <Color x:Key="BestVendoredBlue3Color">#85BAE4</Color>
+  <Color x:Key="BestVendoredBlue4Color">#4E9AD5</Color>
+  <Color x:Key="BestVendoredBlue5Color">#2374BE</Color>
+  <Color x:Key="BestVendoredBlue6Color">#1B5E9C</Color>
+  <Color x:Key="BestVendoredBlue7Color">#144A7C</Color>
+  <Color x:Key="BestVendoredBlue8Color">#0E365C</Color>
+  <Color x:Key="BestVendoredBlue9Color">#09253F</Color>
+
+  <!--  B. 中性色（设计真源 BestNeutral0..9，0=面 / 9=字）  -->
+  <Color x:Key="BestNeutral0Color">#F7F8FA</Color>
+  <Color x:Key="BestNeutral1Color">#F0F2F5</Color>
+  <Color x:Key="BestNeutral2Color">#E4E7EC</Color>
+  <Color x:Key="BestNeutral3Color">#D0D5DD</Color>
+  <Color x:Key="BestNeutral4Color">#98A2B3</Color>
+  <Color x:Key="BestNeutral5Color">#667085</Color>
+  <Color x:Key="BestNeutral6Color">#475467</Color>
+  <Color x:Key="BestNeutral7Color">#344054</Color>
+  <Color x:Key="BestNeutral8Color">#1D2939</Color>
+  <Color x:Key="BestNeutral9Color">#101828</Color>
+
+  <!--  B-2. BestVendoredGrey 兼容别名（值必须与 BestNeutral 一致；仅过渡一个版本）  -->
+  <Color x:Key="BestVendoredGrey0Color">#F7F8FA</Color>
+  <Color x:Key="BestVendoredGrey1Color">#F0F2F5</Color>
+  <Color x:Key="BestVendoredGrey2Color">#E4E7EC</Color>
+  <Color x:Key="BestVendoredGrey3Color">#D0D5DD</Color>
+  <Color x:Key="BestVendoredGrey4Color">#98A2B3</Color>
+  <Color x:Key="BestVendoredGrey5Color">#667085</Color>
+  <Color x:Key="BestVendoredGrey6Color">#475467</Color>
+  <Color x:Key="BestVendoredGrey7Color">#344054</Color>
+  <Color x:Key="BestVendoredGrey8Color">#1D2939</Color>
+  <Color x:Key="BestVendoredGrey9Color">#101828</Color>
+
+  <!--  C. 表面 / 边框 / 文本 / 链接（§7.2-C）  -->
+  <Color x:Key="BestSurface0Color">#F7F8FA</Color>
+  <Color x:Key="BestSurface1Color">#FFFFFF</Color>
+  <Color x:Key="BestSurface2Color">#FFFFFF</Color>
+  <Color x:Key="BestSurface3Color">#FFFFFF</Color>
+  <Color x:Key="BestSurface4Color">#F0F2F5</Color>
+  <Color x:Key="BestSurface5Color">#E4E7EC</Color>
+  <Color x:Key="BestLineSubtleColor">#EEF1F5</Color>
+  <Color x:Key="BestLineColor">#E4E7EC</Color>
+  <Color x:Key="BestLineStrongColor">#D0D5DD</Color>
+  <Color x:Key="BestLineFocusColor">#2374BE</Color>
+  <Color x:Key="BestTextPrimaryColor">#101828</Color>
+  <Color x:Key="BestTextSecondaryColor">#475467</Color>
+  <Color x:Key="BestTextTertiaryColor">#5F6B7E</Color>
+  <Color x:Key="BestTextPlaceholderColor">#667085</Color>
+  <Color x:Key="BestTextDisabledColor">#8B95A3</Color>
+  <Color x:Key="BestTextInverseColor">#FFFFFF</Color>
+  <Color x:Key="BestAccentTextColor">#1B5E9C</Color>
+  <Color x:Key="BestLinkTextColor">#1B5E9C</Color>
+  <Color x:Key="BestLinkHoverColor">#144A7C</Color>
+  <Color x:Key="BestLinkPressedColor">#0E365C</Color>
+
+  <!--  D. 主色 / 交互状态（§7.2-D；含语义族 Primary）  -->
+  <Color x:Key="BestPrimaryTextColor">#1B5E9C</Color>
+  <Color x:Key="BestPrimaryFillColor">#2374BE</Color>
+  <Color x:Key="BestPrimaryFillHoverColor">#1B5E9C</Color>
+  <Color x:Key="BestPrimaryFillPressedColor">#144A7C</Color>
+  <Color x:Key="BestPrimaryOnFillColor">#FFFFFF</Color>
+  <Color x:Key="BestPrimaryTintColor">#EFF6FC</Color>
+  <Color x:Key="BestPrimaryTintHoverColor">#D9EAF7</Color>
+  <Color x:Key="BestPrimaryTintPressedColor">#B3D5EF</Color>
+  <Color x:Key="BestPrimaryBorderColor">#2374BE</Color>
+  <Color x:Key="BestPrimaryBorderSubtleColor">#B3D5EF</Color>
+  <Color x:Key="BestSelectionBackgroundColor">#EFF6FC</Color>
+  <Color x:Key="BestSelectionForegroundColor">#101828</Color>
+  <Color x:Key="BestSelectionHoverBackgroundColor">#E3F0FA</Color>
+  <Color x:Key="BestSelectionIndicatorColor">#2374BE</Color>
+  <Color x:Key="BestRowHoverBackgroundColor">#F7F8FA</Color>
+  <Color x:Key="BestRowAlternateBackgroundColor">#FAFBFC</Color>
+  <Color x:Key="BestCaretBrushColor">#2374BE</Color>
+  <Color x:Key="BestFieldErrorBorderColor">#C42B32</Color>
+  <Color x:Key="BestCellErrorBackgroundColor">#FCEFEF</Color>
+  <Color x:Key="BestValidatedTextBox.ModifiedBackgroundColor">#FCEFEF</Color>
+
+  <!--  E. 语义色四轨（Text / Fill / FillHover / FillPressed / Graphic / Tint / TintHover / TintPressed / TintBorder / OnFill）  -->
+  <Color x:Key="BestSuccessTextColor">#1E7B42</Color>
+  <Color x:Key="BestSuccessFillColor">#1E7B42</Color>
+  <Color x:Key="BestSuccessFillHoverColor">#186B39</Color>
+  <Color x:Key="BestSuccessFillPressedColor">#145A30</Color>
+  <Color x:Key="BestSuccessGraphicColor">#35A85B</Color>
+  <Color x:Key="BestSuccessTintColor">#EEF8F1</Color>
+  <Color x:Key="BestSuccessTintHoverColor">#E0F4E7</Color>
+  <Color x:Key="BestSuccessTintPressedColor">#D2EFDC</Color>
+  <Color x:Key="BestSuccessTintBorderColor">#B4E2C5</Color>
+  <Color x:Key="BestSuccessOnFillColor">#FFFFFF</Color>
+  <Color x:Key="BestWarningTextColor">#A25D00</Color>
+  <Color x:Key="BestWarningFillColor">#A25D00</Color>
+  <Color x:Key="BestWarningFillHoverColor">#8E5100</Color>
+  <Color x:Key="BestWarningFillPressedColor">#744200</Color>
+  <Color x:Key="BestWarningGraphicColor">#C97400</Color>
+  <Color x:Key="BestWarningTintColor">#FEF6EA</Color>
+  <Color x:Key="BestWarningTintHoverColor">#FDEAD1</Color>
+  <Color x:Key="BestWarningTintPressedColor">#FAD5A3</Color>
+  <Color x:Key="BestWarningTintBorderColor">#FAD5A3</Color>
+  <Color x:Key="BestWarningOnFillColor">#FFFFFF</Color>
+  <Color x:Key="BestDangerTextColor">#C42B32</Color>
+  <Color x:Key="BestDangerFillColor">#C42B32</Color>
+  <Color x:Key="BestDangerFillHoverColor">#AE252C</Color>
+  <Color x:Key="BestDangerFillPressedColor">#96202A</Color>
+  <Color x:Key="BestDangerGraphicColor">#E5484D</Color>
+  <Color x:Key="BestDangerTintColor">#FCEFEF</Color>
+  <Color x:Key="BestDangerTintHoverColor">#FADADB</Color>
+  <Color x:Key="BestDangerTintPressedColor">#F5B5B7</Color>
+  <Color x:Key="BestDangerTintBorderColor">#F5B5B7</Color>
+  <Color x:Key="BestDangerOnFillColor">#FFFFFF</Color>
+  <Color x:Key="BestInfoTextColor">#0C6A6C</Color>
+  <Color x:Key="BestInfoFillColor">#0C6A6C</Color>
+  <Color x:Key="BestInfoFillHoverColor">#0A5B5D</Color>
+  <Color x:Key="BestInfoFillPressedColor">#084C4E</Color>
+  <Color x:Key="BestInfoGraphicColor">#14A5A8</Color>
+  <Color x:Key="BestInfoTintColor">#E6F7F7</Color>
+  <Color x:Key="BestInfoTintHoverColor">#D0EFEF</Color>
+  <Color x:Key="BestInfoTintPressedColor">#B4E5E5</Color>
+  <Color x:Key="BestInfoTintBorderColor">#B4E5E5</Color>
+  <Color x:Key="BestInfoOnFillColor">#FFFFFF</Color>
+
+  <!--  F. 表格 / 日志（§7.2-F）  -->
+  <Color x:Key="BestDataGridHeaderBackgroundColor">#F0F2F5</Color>
+  <Color x:Key="BestDataGridBackgroundColor">#FFFFFF</Color>
+  <Color x:Key="BestDataGridBorderColor">#E4E7EC</Color>
+  <Color x:Key="BestGridLineColor">#EEF1F5</Color>
+  <Color x:Key="BestGridLineStrongColor">#D0D5DD</Color>
+  <Color x:Key="BestLogBackgroundColor">#F7F8FA</Color>
+  <Color x:Key="BestLogTextColor">#475467</Color>
+  <Color x:Key="BestLogTimestampColor">#8B95A3</Color>
+  <Color x:Key="BestLogTxColor">#1B5E9C</Color>
+  <Color x:Key="BestLogRxColor">#1E7B42</Color>
+  <Color x:Key="BestLogErrorColor">#C42B32</Color>
+  <Color x:Key="BestLogWarnColor">#A25D00</Color>
+
+  <!--  G. 外壳 / 标题栏 / 状态栏 / 导航（§7.2-G；标题栏为品牌蓝实底）  -->
+  <Color x:Key="BestColorShellBackgroundColor">#F7F8FA</Color>
+  <Color x:Key="BestTitleBarBackgroundColor">#2374BE</Color>
+  <Color x:Key="BestTitleBarForegroundColor">#FFFFFF</Color>
+  <Color x:Key="BestTitleBarBorderColor">#1B5E9C</Color>
+  <Color x:Key="BestTitleBarAccentColor">#FFFFFF</Color>
+  <Color x:Key="BestCaptionButtonForegroundColor">#FFFFFF</Color>
+  <Color x:Key="BestCaptionButtonHoverBackgroundColor">#2EFFFFFF</Color>
+  <Color x:Key="BestCaptionButtonPressedBackgroundColor">#47FFFFFF</Color>
+  <Color x:Key="BestCloseButtonHoverBackgroundColor">#E81123</Color>
+  <Color x:Key="BestCloseButtonHoverForegroundColor">#FFFFFF</Color>
+  <Color x:Key="BestStatusBarBackgroundColor">#F0F2F5</Color>
+  <Color x:Key="BestStatusBarForegroundColor">#475467</Color>
+  <Color x:Key="BestStatusBarBorderColor">#E4E7EC</Color>
+  <Color x:Key="BestToolBarBackgroundColor">#FFFFFF</Color>
+  <Color x:Key="BestToolBarBorderColor">#E4E7EC</Color>
+  <Color x:Key="BestNavBackgroundColor">#F7F8FA</Color>
+  <Color x:Key="BestNavForegroundColor">#475467</Color>
+  <Color x:Key="BestNavHoverBackgroundColor">#F0F2F5</Color>
+  <Color x:Key="BestNavSelectedBackgroundColor">#EFF6FC</Color>
+  <Color x:Key="BestNavSelectedForegroundColor">#1B5E9C</Color>
+  <Color x:Key="BestNavSelectedIndicatorColor">#2374BE</Color>
+  <Color x:Key="BestNavGroupLabelColor">#5F6B7E</Color>
+  <Color x:Key="BestLoadingOverlayBackgroundColor">#CCFFFFFF</Color>
+
+  <!--  H. 焦点环颜色（BoxShadows 见文件末尾）  -->
+  <Color x:Key="BestFocusRingBrushColor">#2374BE</Color>
+
+  <!--  I. 半透明语义底座（§7.2-G/H）：Palette 存纯色，Semantic 层用 Opacity 还原透明度  -->
+  <Color x:Key="BestOverlayColor">#101828</Color>
+  <Color x:Key="BestVendoredColorFillBaseColor">#1D2939</Color>
+
+</ResourceDictionary>
