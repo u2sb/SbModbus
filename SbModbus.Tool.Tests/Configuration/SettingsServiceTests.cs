@@ -89,7 +89,7 @@ public sealed class SettingsServiceTests
     Assert.Equal(legacyJson, ReadAllText(fileSystem, new UPath("/settings/app.json.old")));
     Assert.Equal(1, service.Settings.SchemaVersion);
     Assert.Equal(3, service.Settings.Channels.Count);
-    Assert.Equal("Raw 1", service.Settings.Channels[0].Name);
+    Assert.Equal("串口通道 1", service.Settings.Channels[0].Name);
     Assert.Equal(115200, Assert.IsType<SerialPortConfig>(service.Settings.Channels[0].Transport).BaudRate);
     Assert.True(service.NeedsInitialSave);
   }

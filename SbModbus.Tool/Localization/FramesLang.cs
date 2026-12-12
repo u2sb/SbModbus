@@ -175,6 +175,119 @@ public sealed class FramesLang : LangBase
   /// <summary>该帧的 payload 已被环形缓冲区覆盖，无法复制完整内容。</summary>
   public string Copy_Overwritten => Get("copy.overwritten");
 
+  /// <summary>Modbus 解析</summary>
+  public string Modbus_Title => Get("modbus.title");
+
+  /// <summary>RTU</summary>
+  public string Modbus_Rtu => Get("modbus.rtu");
+
+  /// <summary>TCP</summary>
+  public string Modbus_Tcp => Get("modbus.tcp");
+
+  /// <summary>请求</summary>
+  public string Modbus_Request => Get("modbus.request");
+
+  /// <summary>响应</summary>
+  public string Modbus_Response => Get("modbus.response");
+
+  /// <summary>不是可识别的 Modbus 帧</summary>
+  public string Modbus_Unknown => Get("modbus.unknown");
+
+  /// <summary>CRC 正常</summary>
+  public string Modbus_CrcOk => Get("modbus.crcOk");
+
+  /// <summary>CRC 错误</summary>
+  public string Modbus_CrcBad => Get("modbus.crcBad");
+
+  /// <summary>异常响应</summary>
+  public string Modbus_Exception => Get("modbus.exception");
+
+  /// <summary>站号</summary>
+  public string Modbus_Unit => Get("modbus.unit");
+
+  /// <summary>FC01 读线圈</summary>
+  public string Modbus_Fn01 => Get("modbus.fn01");
+
+  /// <summary>FC02 读离散输入</summary>
+  public string Modbus_Fn02 => Get("modbus.fn02");
+
+  /// <summary>FC03 读保持寄存器</summary>
+  public string Modbus_Fn03 => Get("modbus.fn03");
+
+  /// <summary>FC04 读输入寄存器</summary>
+  public string Modbus_Fn04 => Get("modbus.fn04");
+
+  /// <summary>FC05 写单个线圈</summary>
+  public string Modbus_Fn05 => Get("modbus.fn05");
+
+  /// <summary>FC06 写单个寄存器</summary>
+  public string Modbus_Fn06 => Get("modbus.fn06");
+
+  /// <summary>FC15 写多个线圈</summary>
+  public string Modbus_Fn0F => Get("modbus.fn0F");
+
+  /// <summary>FC16 写多个寄存器</summary>
+  public string Modbus_Fn10 => Get("modbus.fn10");
+
+  /// <summary>其他功能码模板。</summary>
+  public string Modbus_FnOther => Get("modbus.fnOther");
+
+  /// <summary>其他功能码的占位符内插。</summary>
+  /// <param name="args">功能码。</param>
+  /// <returns>文本。</returns>
+  public string FormatModbus_FnOther(params object?[] args) => Interpolate(Get("modbus.fnOther"), args);
+
+  /// <summary>解析摘要模板。</summary>
+  public string Modbus_Summary => Get("modbus.summary");
+
+  /// <summary>解析摘要的占位符内插。</summary>
+  /// <param name="args">封装类型、请求或响应、功能名称。</param>
+  /// <returns>文本。</returns>
+  public string FormatModbus_Summary(params object?[] args) => Interpolate(Get("modbus.summary"), args);
+
+  /// <summary>地址与数量模板。</summary>
+  public string Modbus_AddressDetail => Get("modbus.addressDetail");
+
+  /// <summary>地址与数量的占位符内插。</summary>
+  /// <param name="args">地址、数量。</param>
+  /// <returns>文本。</returns>
+  public string FormatModbus_AddressDetail(params object?[] args) =>
+    Interpolate(Get("modbus.addressDetail"), args);
+
+  /// <summary>地址与写入值模板。</summary>
+  public string Modbus_ValueDetail => Get("modbus.valueDetail");
+
+  /// <summary>地址与写入值的占位符内插。</summary>
+  /// <param name="args">地址、值。</param>
+  /// <returns>文本。</returns>
+  public string FormatModbus_ValueDetail(params object?[] args) => Interpolate(Get("modbus.valueDetail"), args);
+
+  /// <summary>数据字节数模板。</summary>
+  public string Modbus_BytesDetail => Get("modbus.bytesDetail");
+
+  /// <summary>数据字节数的占位符内插。</summary>
+  /// <param name="args">字节数。</param>
+  /// <returns>文本。</returns>
+  public string FormatModbus_BytesDetail(params object?[] args) => Interpolate(Get("modbus.bytesDetail"), args);
+
+  /// <summary>TCP 事务与站号模板。</summary>
+  public string Modbus_TransactionDetail => Get("modbus.transactionDetail");
+
+  /// <summary>TCP 事务与站号的占位符内插。</summary>
+  /// <param name="args">事务标识、站号。</param>
+  /// <returns>文本。</returns>
+  public string FormatModbus_TransactionDetail(params object?[] args) =>
+    Interpolate(Get("modbus.transactionDetail"), args);
+
+  /// <summary>异常码模板。</summary>
+  public string Modbus_ExceptionDetail => Get("modbus.exceptionDetail");
+
+  /// <summary>异常码的占位符内插。</summary>
+  /// <param name="args">异常码。</param>
+  /// <returns>文本。</returns>
+  public string FormatModbus_ExceptionDetail(params object?[] args) =>
+    Interpolate(Get("modbus.exceptionDetail"), args);
+
   /// <summary>全部属性名（切换语言时逐个通知）。</summary>
   protected override string[] PropertyNames => new[]
   {
@@ -226,5 +339,30 @@ public sealed class FramesLang : LangBase
     nameof(Copy_Done),
     nameof(Copy_Failed),
     nameof(Copy_Overwritten),
+    nameof(Modbus_Title),
+    nameof(Modbus_Rtu),
+    nameof(Modbus_Tcp),
+    nameof(Modbus_Request),
+    nameof(Modbus_Response),
+    nameof(Modbus_Unknown),
+    nameof(Modbus_CrcOk),
+    nameof(Modbus_CrcBad),
+    nameof(Modbus_Exception),
+    nameof(Modbus_Unit),
+    nameof(Modbus_Fn01),
+    nameof(Modbus_Fn02),
+    nameof(Modbus_Fn03),
+    nameof(Modbus_Fn04),
+    nameof(Modbus_Fn05),
+    nameof(Modbus_Fn06),
+    nameof(Modbus_Fn0F),
+    nameof(Modbus_Fn10),
+    nameof(Modbus_FnOther),
+    nameof(Modbus_Summary),
+    nameof(Modbus_AddressDetail),
+    nameof(Modbus_ValueDetail),
+    nameof(Modbus_BytesDetail),
+    nameof(Modbus_TransactionDetail),
+    nameof(Modbus_ExceptionDetail),
   };
 }

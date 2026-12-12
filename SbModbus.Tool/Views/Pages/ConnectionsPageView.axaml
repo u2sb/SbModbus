@@ -10,7 +10,7 @@
   <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,*">
     <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
 
-    <Grid Grid.Row="1" ColumnDefinitions="260,*" ColumnSpacing="12">
+    <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="12">
 
       <!--  通道列表  -->
       <bc:SectionCard
@@ -109,11 +109,11 @@
                 </bc:FormItem>
                 <bc:FormItem
                   Grid.Column="1"
-                  Label="{Binding Connections_Protocol, Source={x:Static loc:Lang.Instance}}">
+                  Label="{Binding Connections_EndpointRole, Source={x:Static loc:Lang.Instance}}">
                   <ComboBox
                     HorizontalAlignment="Stretch"
-                    ItemsSource="{Binding ProtocolNames}"
-                    SelectedIndex="{Binding ProtocolIndex, Mode=TwoWay}" />
+                    ItemsSource="{Binding RoleNames}"
+                    SelectedIndex="{Binding RoleIndex, Mode=TwoWay}" />
                 </bc:FormItem>
                 <CheckBox
                   Grid.Column="2"

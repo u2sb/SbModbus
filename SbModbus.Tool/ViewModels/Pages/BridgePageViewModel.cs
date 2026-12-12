@@ -66,6 +66,9 @@ public sealed partial class BridgePageViewModel : PageViewModelBase, IDisposable
   /// <summary>可选串口。</summary>
   public ObservableCollection<string> SerialPorts { get; } = [];
 
+  /// <summary>串口列表的静态视图：模板内的下拉没有 VM 上下文，直接用静态源。</summary>
+  public static ObservableCollection<string> KnownSerialPorts { get; } = [];
+
   /// <summary>监视帧槽位。</summary>
   public IReadOnlyList<FrameSlot> Slots => _view.Slots;
 
@@ -293,12 +296,14 @@ public sealed partial class BridgePageViewModel : PageViewModelBase, IDisposable
   private void RefreshSerialPorts()
   {
     SerialPorts.Clear();
+    KnownSerialPorts.Clear();
     try
     {
       foreach (var name in System.IO.Ports.SerialPort.GetPortNames()
                  .OrderBy(name => name, StringComparer.OrdinalIgnoreCase))
       {
         SerialPorts.Add(name);
+        KnownSerialPorts.Add(name);
       }
     }
     catch (Exception ex) when (ex is PlatformNotSupportedException or IOException)
@@ -373,7 +378,8 @@ public sealed partial class BridgePageViewModel : PageViewModelBase, IDisposable
         _bridges.GetState(profile.Id),
         _bridges.GetMessage(profile.Id),
         _bridges.FindEndpoint(profile.EndpointAId),
-        _bridges.FindEndpoint(profile.EndpointBId)));
+        _bridges.FindEndpoint(profile.EndpointBId),
+        Endpoints));
     }
 
     _selectedBridge = Bridges.FirstOrDefault(item => item.Profile.Id == selectedId) ?? Bridges.FirstOrDefault();
@@ -422,7 +428,8 @@ public sealed class BridgeItem(
   BridgeState state,
   string? message,
   BridgeEndpointProfile? endpointA,
-  BridgeEndpointProfile? endpointB) : ObservableObject
+  BridgeEndpointProfile? endpointB,
+  IReadOnlyList<BridgeEndpointProfile> availableEndpoints) : ObservableObject
 {
   private BridgeEndpointProfile? _endpointA = endpointA;
 
@@ -430,6 +437,9 @@ public sealed class BridgeItem(
 
   /// <summary>桥接定义。</summary>
   public BridgeProfile Profile { get; } = profile;
+
+  /// <summary>可选端点：模板内的下拉没有 VM 上下文，直接由列表项携带。</summary>
+  public IReadOnlyList<BridgeEndpointProfile> AvailableEndpoints { get; } = availableEndpoints;
 
   /// <summary>端点 A；选择后同步写回定义。</summary>
   public BridgeEndpointProfile? EndpointA

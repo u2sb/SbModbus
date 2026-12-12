@@ -1,5 +1,7 @@
 using System.IO.Ports;
 
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace SbModbus.Tool.Bridges;
 
 /// <summary>桥接端点类型。</summary>
@@ -28,16 +30,46 @@ public enum BridgeEndpointKind
 }
 
 /// <summary>桥接端点定义；与普通通道分开管理，只供桥接使用。</summary>
-public sealed class BridgeEndpointProfile
+public sealed class BridgeEndpointProfile : ObservableObject
 {
+  private BridgeEndpointKind _kind = BridgeEndpointKind.Serial;
+
   /// <summary>端点标识。</summary>
   public Guid Id { get; set; } = Guid.NewGuid();
 
   /// <summary>显示名。</summary>
   public string Name { get; set; } = "";
 
-  /// <summary>端点类型。</summary>
-  public BridgeEndpointKind Kind { get; set; } = BridgeEndpointKind.Serial;
+  /// <summary>端点类型；变化时刷新按类型显示的参数块。</summary>
+  public BridgeEndpointKind Kind
+  {
+    get => _kind;
+    set
+    {
+      if (!SetProperty(ref _kind, value))
+      {
+        return;
+      }
+
+      OnPropertyChanged(nameof(IsSerial));
+      OnPropertyChanged(nameof(IsClient));
+      OnPropertyChanged(nameof(IsServer));
+      OnPropertyChanged(nameof(IsPipe));
+      OnPropertyChanged(nameof(Summary));
+    }
+  }
+
+  /// <summary>是否串口端点。</summary>
+  public bool IsSerial => _kind == BridgeEndpointKind.Serial;
+
+  /// <summary>是否网络客户端端点。</summary>
+  public bool IsClient => _kind is BridgeEndpointKind.TcpClient or BridgeEndpointKind.UdpClient;
+
+  /// <summary>是否网络服务端端点。</summary>
+  public bool IsServer => _kind is BridgeEndpointKind.TcpServer or BridgeEndpointKind.UdpServer;
+
+  /// <summary>是否命名管道端点。</summary>
+  public bool IsPipe => _kind is BridgeEndpointKind.PipeClient or BridgeEndpointKind.PipeServer;
 
   /// <summary>串口名。</summary>
   public string PortName { get; set; } = "COM1";

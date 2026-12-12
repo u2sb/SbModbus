@@ -62,5 +62,32 @@
     "done": "已复制到剪贴板。",
     "failed": "复制失败：当前平台剪贴板不可用。",
     "overwritten": "该帧的 payload 已被环形缓冲区覆盖，无法复制完整内容。"
+  },
+  "modbus": {
+    "title": "Modbus 解析",
+    "rtu": "RTU",
+    "tcp": "TCP",
+    "request": "请求",
+    "response": "响应",
+    "unknown": "不是可识别的 Modbus 帧",
+    "crcOk": "CRC 正常",
+    "crcBad": "CRC 错误",
+    "exception": "异常响应",
+    "unit": "站号",
+    "fn01": "FC01 读线圈",
+    "fn02": "FC02 读离散输入",
+    "fn03": "FC03 读保持寄存器",
+    "fn04": "FC04 读输入寄存器",
+    "fn05": "FC05 写单个线圈",
+    "fn06": "FC06 写单个寄存器",
+    "fn0F": "FC15 写多个线圈",
+    "fn10": "FC16 写多个寄存器",
+    "fnOther": "FC{0:D2}",
+    "summary": "{0} · {1} · {2}",
+    "addressDetail": "地址 {0} × {1}",
+    "valueDetail": "地址 {0} = {1}",
+    "bytesDetail": "{0} 字节数据",
+    "transactionDetail": "事务 {0} · 站号 {1}",
+    "exceptionDetail": "异常码 {0}"
   }
 }

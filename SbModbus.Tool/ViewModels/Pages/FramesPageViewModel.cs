@@ -50,6 +50,8 @@ public sealed partial class FramesPageViewModel : PageViewModelBase, IDisposable
 
   private string _detailAscii = string.Empty;
 
+  private string _detailModbus = string.Empty;
+
   private string _detailInfo = string.Empty;
 
   private FrameDisplayMode _displayMode;
@@ -392,6 +394,17 @@ public sealed partial class FramesPageViewModel : PageViewModelBase, IDisposable
     private set
     {
       _detailAscii = value;
+      OnPropertyChanged();
+    }
+  }
+
+  /// <summary>详情：Modbus 解析（监听总线时用于识别请求、响应与封装类型）。</summary>
+  public string DetailModbus
+  {
+    get => _detailModbus;
+    private set
+    {
+      _detailModbus = value;
       OnPropertyChanged();
     }
   }
@@ -842,6 +855,7 @@ public sealed partial class FramesPageViewModel : PageViewModelBase, IDisposable
     {
       DetailHex = string.Empty;
       DetailAscii = string.Empty;
+      DetailModbus = string.Empty;
       DetailInfo = string.Empty;
       EncodingDetails.Clear();
 
@@ -862,7 +876,78 @@ public sealed partial class FramesPageViewModel : PageViewModelBase, IDisposable
     var length = Math.Min(payload.Length, _detailBuffer.Length);
     DetailHex = FormatHex(payload.AsSpan(0, length));
     DetailAscii = FramePreviewFormat.Decode(Encoding.ASCII, payload.AsSpan(0, length));
+    DetailModbus = DescribeModbus(payload.AsSpan(0, length));
     UpdateEncodingDetails(payload.AsSpan(0, length));
+  }
+
+  /// <summary>把选中帧按 Modbus 解析成一行摘要；不是 Modbus 帧时给出提示。</summary>
+  /// <param name="payload">帧字节。</param>
+  /// <returns>解析文本。</returns>
+  private static string DescribeModbus(ReadOnlySpan<byte> payload)
+  {
+    var lang = FramesLang.Instance;
+    if (ModbusFrameDecoder.TryDecode(payload) is not { } frame)
+    {
+      return lang.Modbus_Unknown;
+    }
+
+    var parts = new List<string>
+    {
+      frame.Transport == ModbusFrameTransport.Tcp ? lang.Modbus_Tcp : lang.Modbus_Rtu
+    };
+
+    if (frame.IsRequest is { } isRequest)
+    {
+      parts.Add(isRequest ? lang.Modbus_Request : lang.Modbus_Response);
+    }
+
+    parts.Add(frame.FunctionCode switch
+    {
+      0x01 => lang.Modbus_Fn01,
+      0x02 => lang.Modbus_Fn02,
+      0x03 => lang.Modbus_Fn03,
+      0x04 => lang.Modbus_Fn04,
+      0x05 => lang.Modbus_Fn05,
+      0x06 => lang.Modbus_Fn06,
+      0x0F => lang.Modbus_Fn0F,
+      0x10 => lang.Modbus_Fn10,
+      _ => lang.FormatModbus_FnOther(frame.FunctionCode)
+    });
+
+    if (frame.ExceptionCode is { } exceptionCode)
+    {
+      parts.Add(lang.Modbus_Exception);
+      parts.Add(lang.FormatModbus_ExceptionDetail(exceptionCode));
+    }
+
+    if (frame.Address is { } address && frame.Quantity is { } quantity)
+    {
+      parts.Add(lang.FormatModbus_AddressDetail(address, quantity));
+    }
+    else if (frame.Address is { } writeAddress && frame.Value is { } value)
+    {
+      parts.Add(lang.FormatModbus_ValueDetail(writeAddress, value));
+    }
+    else if (frame.ByteCount is { } byteCount)
+    {
+      parts.Add(lang.FormatModbus_BytesDetail(byteCount));
+    }
+
+    if (frame.TransactionId is { } transaction)
+    {
+      parts.Add(lang.FormatModbus_TransactionDetail(transaction, frame.UnitId));
+    }
+    else
+    {
+      parts.Add($"{lang.Modbus_Unit} {frame.UnitId}");
+    }
+
+    if (frame.CrcValid is { } crcValid)
+    {
+      parts.Add(crcValid ? lang.Modbus_CrcOk : lang.Modbus_CrcBad);
+    }
+
+    return string.Join(" · ", parts);
   }
 
   /// <summary>逐项解码选中帧；只取前 1 KB，避免长帧拖慢界面。</summary>

@@ -62,5 +62,32 @@
     "done": "Copied to the clipboard.",
     "failed": "Copy failed: the platform clipboard is unavailable.",
     "overwritten": "The payload of this frame has been overwritten by the ring buffer, so the full content cannot be copied."
+  },
+  "modbus": {
+    "title": "Modbus decode",
+    "rtu": "RTU",
+    "tcp": "TCP",
+    "request": "request",
+    "response": "response",
+    "unknown": "Not a recognizable Modbus frame",
+    "crcOk": "CRC ok",
+    "crcBad": "CRC error",
+    "exception": "exception response",
+    "unit": "unit",
+    "fn01": "FC01 read coils",
+    "fn02": "FC02 read discrete inputs",
+    "fn03": "FC03 read holding registers",
+    "fn04": "FC04 read input registers",
+    "fn05": "FC05 write single coil",
+    "fn06": "FC06 write single register",
+    "fn0F": "FC15 write multiple coils",
+    "fn10": "FC16 write multiple registers",
+    "fnOther": "FC{0:D2}",
+    "summary": "{0} · {1} · {2}",
+    "addressDetail": "address {0} × {1}",
+    "valueDetail": "address {0} = {1}",
+    "bytesDetail": "{0} bytes of data",
+    "transactionDetail": "transaction {0} · unit {1}",
+    "exceptionDetail": "exception code {0}"
   }
 }

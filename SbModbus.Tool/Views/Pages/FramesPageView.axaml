@@ -249,6 +249,10 @@
               <TextBlock Classes="Mono" Text="{Binding DetailAscii}" TextWrapping="Wrap" />
               <TextBlock
                 Classes="Small Secondary"
+                Text="{Binding Modbus_Title, Source={x:Static floc:FramesLang.Instance}}" />
+              <TextBlock Classes="Small" Text="{Binding DetailModbus}" TextWrapping="Wrap" />
+              <TextBlock
+                Classes="Small Secondary"
                 Text="{Binding Detail_Encodings, Source={x:Static floc:FramesLang.Instance}}" />
               <TextBlock
                 Classes="Small Secondary"

@@ -111,14 +111,14 @@
                         <Grid
                           ColumnDefinitions="*,*"
                           ColumnSpacing="8"
-                          IsVisible="{Binding $parent[UserControl].DataContext.IsSerialEndpoint}">
+                          IsVisible="{Binding IsSerial}">
                           <bc:FormItem
                             Grid.Column="0"
                             Label="{Binding Endpoint_SerialPort, Source={x:Static bl:BridgeLang.Instance}}">
                             <ComboBox
                               HorizontalAlignment="Stretch"
                               IsEditable="True"
-                              ItemsSource="{Binding $parent[UserControl].DataContext.SerialPorts}"
+                              ItemsSource="{Binding Source={x:Static vm:BridgePageViewModel.KnownSerialPorts}}"
                               Text="{Binding PortName, Mode=TwoWay}" />
                           </bc:FormItem>
                           <bc:FormItem
@@ -132,7 +132,7 @@
                         <Grid
                           ColumnDefinitions="*,*"
                           ColumnSpacing="8"
-                          IsVisible="{Binding $parent[UserControl].DataContext.IsClientEndpoint}">
+                          IsVisible="{Binding IsClient}">
                           <bc:FormItem
                             Grid.Column="0"
                             Label="{Binding Endpoint_Host, Source={x:Static bl:BridgeLang.Instance}}">
@@ -149,7 +149,7 @@
                         <Grid
                           ColumnDefinitions="*,*"
                           ColumnSpacing="8"
-                          IsVisible="{Binding $parent[UserControl].DataContext.IsServerEndpoint}">
+                          IsVisible="{Binding IsServer}">
                           <bc:FormItem
                             Grid.Column="0"
                             Label="{Binding Endpoint_BindAddress, Source={x:Static bl:BridgeLang.Instance}}">
@@ -166,7 +166,7 @@
                         <Grid
                           ColumnDefinitions="*,*"
                           ColumnSpacing="8"
-                          IsVisible="{Binding $parent[UserControl].DataContext.IsPipeEndpoint}">
+                          IsVisible="{Binding IsPipe}">
                           <bc:FormItem
                             Grid.Column="0"
                             Label="{Binding Endpoint_PipeName, Source={x:Static bl:BridgeLang.Instance}}">
@@ -245,7 +245,7 @@
                           Label="{Binding Bridge_EndpointA, Source={x:Static bl:BridgeLang.Instance}}">
                           <ComboBox
                             HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding $parent[UserControl].DataContext.Endpoints}"
+                            ItemsSource="{Binding AvailableEndpoints}"
                             SelectedItem="{Binding EndpointA, Mode=TwoWay}">
                             <ComboBox.ItemTemplate>
                               <DataTemplate x:DataType="bloc:BridgeEndpointProfile">
@@ -259,7 +259,7 @@
                           Label="{Binding Bridge_EndpointB, Source={x:Static bl:BridgeLang.Instance}}">
                           <ComboBox
                             HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding $parent[UserControl].DataContext.Endpoints}"
+                            ItemsSource="{Binding AvailableEndpoints}"
                             SelectedItem="{Binding EndpointB, Mode=TwoWay}">
                             <ComboBox.ItemTemplate>
                               <DataTemplate x:DataType="bloc:BridgeEndpointProfile">

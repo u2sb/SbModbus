@@ -35,19 +35,19 @@ public sealed class AppSettings
   [
     new ChannelProfile
     {
-      Name = "Raw 1",
+      Name = "串口通道 1",
       Protocol = ChannelProtocol.Raw,
       Transport = new SerialPortConfig { PortName = "COM1", BaudRate = 115200 }
     },
     new ChannelProfile
     {
-      Name = "ModbusRtuMaster 1",
+      Name = "串口通道 2",
       Protocol = ChannelProtocol.ModbusRtuMaster,
       Transport = new SerialPortConfig { PortName = "COM1", BaudRate = 9600 }
     },
     new ChannelProfile
     {
-      Name = "ModbusTcpMaster 1",
+      Name = "TCP 通道 1",
       Protocol = ChannelProtocol.ModbusTcpMaster,
       Transport = new TcpConfig { Host = "127.0.0.1", Port = 502 }
     }

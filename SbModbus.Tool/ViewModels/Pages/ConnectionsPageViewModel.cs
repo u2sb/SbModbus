@@ -127,13 +127,11 @@ public sealed partial class ConnectionsPageViewModel : PageViewModelBase, IDispo
     }
   }
 
-  /// <summary>协议名列表。</summary>
-  public string[] ProtocolNames =>
+  /// <summary>端点角色名列表：客户端与服务端。</summary>
+  public string[] RoleNames =>
   [
-    Lang.Instance.Connections_ProtocolRaw,
-    Lang.Instance.Connections_ProtocolRawServer,
-    Lang.Instance.Connections_ProtocolModbusRtuMaster,
-    Lang.Instance.Connections_ProtocolModbusTcpMaster
+    Lang.Instance.Connections_EndpointClient,
+    Lang.Instance.Connections_EndpointServer
   ];
 
   /// <summary>客户端端点类型名列表。</summary>
@@ -176,9 +174,9 @@ public sealed partial class ConnectionsPageViewModel : PageViewModelBase, IDispo
   [ObservableProperty]
   public partial string EditName { get; set; } = string.Empty;
 
-  /// <summary>协议下标。</summary>
+  /// <summary>端点角色下标：0 客户端，1 服务端。</summary>
   [ObservableProperty]
-  public partial int ProtocolIndex { get; set; }
+  public partial int RoleIndex { get; set; }
 
   /// <summary>端点类型下标（客户端）。</summary>
   [ObservableProperty]
@@ -261,7 +259,7 @@ public sealed partial class ConnectionsPageViewModel : PageViewModelBase, IDispo
   public partial int ServerBaudRate { get; set; } = 115200;
 
   /// <summary>是否为服务端端点。</summary>
-  public bool IsServerEndpoint => ProtocolIndex == (int)ChannelProtocol.RawServer;
+  public bool IsServerEndpoint => RoleIndex == 1;
 
   /// <summary>是否为串口端点。</summary>
   public bool IsSerialEndpoint => !IsServerEndpoint && EndpointKindIndex == 0;
@@ -463,7 +461,7 @@ public sealed partial class ConnectionsPageViewModel : PageViewModelBase, IDispo
   {
     OnPropertyChanged(nameof(Title));
     OnPropertyChanged(nameof(Subtitle));
-    OnPropertyChanged(nameof(ProtocolNames));
+    OnPropertyChanged(nameof(RoleNames));
     OnPropertyChanged(nameof(EndpointKindNames));
     OnPropertyChanged(nameof(ServerKindNames));
     OnPropertyChanged(nameof(ParityNames));
@@ -486,7 +484,7 @@ public sealed partial class ConnectionsPageViewModel : PageViewModelBase, IDispo
     try
     {
       EditName = profile.Name;
-      ProtocolIndex = (int)profile.Protocol;
+      RoleIndex = profile.Protocol == ChannelProtocol.RawServer ? 1 : 0;
       AutoOpen = profile.AutoOpen;
       AutoReconnect = profile.AutoReconnect;
 
@@ -563,7 +561,7 @@ public sealed partial class ConnectionsPageViewModel : PageViewModelBase, IDispo
     }
 
     profile.Name = string.IsNullOrWhiteSpace(EditName) ? profile.Name : EditName.Trim();
-    profile.Protocol = (ChannelProtocol)Math.Clamp(ProtocolIndex, 0, 3);
+    profile.Protocol = RoleIndex == 1 ? ChannelProtocol.RawServer : ChannelProtocol.Raw;
     profile.AutoOpen = AutoOpen;
     profile.AutoReconnect = AutoReconnect;
 
@@ -618,7 +616,7 @@ public sealed partial class ConnectionsPageViewModel : PageViewModelBase, IDispo
     OnPropertyChanged(nameof(IsServerSerial));
   }
 
-  partial void OnProtocolIndexChanged(int value)
+  partial void OnRoleIndexChanged(int value)
   {
     RaiseEndpointVisibility();
     ApplyToProfile();
