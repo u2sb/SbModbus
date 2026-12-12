@@ -3,21 +3,192 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:frames="using:SbModbus.Tool.Frames"
+  xmlns:sloc="using:SbModbus.Tool.Localization"
   xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
   x:DataType="vm:SerialAssistantPageViewModel">
 
-  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,*">
+  <UserControl.Resources>
+    <DataTemplate x:Key="SerialFrameRow" x:DataType="frames:FrameSlot">
+      <Grid ColumnDefinitions="96,80,32,48,*">
+        <TextBlock Grid.Column="0" Classes="Mono" Text="{Binding TimeText}" />
+        <TextBlock Grid.Column="1" Classes="Mono" Text="{Binding ChannelText}" />
+        <TextBlock Grid.Column="2" Classes="Mono" Text="{Binding DirectionText}" />
+        <TextBlock Grid.Column="3" Classes="Mono" Text="{Binding LengthText}" />
+        <TextBlock Grid.Column="4" Classes="Mono" Text="{Binding PreviewText}" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,Auto,*">
     <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
 
-    <Border
-      Grid.Row="1"
-      Background="{DynamicResource BestLogBackground}"
-      BorderBrush="{DynamicResource BestLine}"
-      BorderThickness="1">
-      <bc:EmptyState
-        IsCompact="True"
-        Title="{Binding Title}"
-        Description="{Binding Subtitle}" />
-    </Border>
+    <WrapPanel Grid.Row="1" Margin="0,4,0,8" ItemSpacing="8" LineSpacing="6">
+      <TextBlock
+        VerticalAlignment="Center"
+        Classes="Small Secondary"
+        Text="{Binding Header_Channel, Source={x:Static sloc:SerialLang.Instance}}" />
+      <ComboBox
+        Width="220"
+        ItemsSource="{Binding Channels}"
+        SelectedItem="{Binding SelectedChannel, Mode=TwoWay}"
+        PlaceholderText="{Binding Header_ChannelPlaceholder, Source={x:Static sloc:SerialLang.Instance}}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ChannelItem">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding StateText}" />
+              <TextBlock Text="{Binding Name}" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button
+        Classes="Small"
+        Command="{Binding OpenCommand}"
+        Content="{Binding Connections_Open, Source={x:Static sloc:Lang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding CloseCommand}"
+        Content="{Binding Connections_Close, Source={x:Static sloc:Lang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding RefreshChannelsCommand}"
+        Content="{Binding Header_Refresh, Source={x:Static sloc:SerialLang.Instance}}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small Secondary" Text="{Binding StateText}" />
+
+      <Rectangle Width="1" Height="16" Fill="{DynamicResource BestLine}" Margin="4,0" />
+
+      <RadioButton
+        VerticalAlignment="Center"
+        GroupName="SerialMode"
+        IsChecked="{Binding IsHexMode, Mode=TwoWay}"
+        Content="{Binding Display_Hex, Source={x:Static sloc:SerialLang.Instance}}" />
+      <RadioButton
+        VerticalAlignment="Center"
+        GroupName="SerialMode"
+        IsChecked="{Binding IsTextMode, Mode=TwoWay}"
+        Content="{Binding Display_Text, Source={x:Static sloc:SerialLang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding ClearRecordingCommand}"
+        Content="{Binding Send_ClearReceived, Source={x:Static sloc:SerialLang.Instance}}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small Secondary">
+        <Run Text="RX" />
+        <Run Text="{Binding RxBytes}" />
+        <Run Text=" · TX " />
+        <Run Text="{Binding TxBytes}" />
+      </TextBlock>
+    </WrapPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,380" ColumnSpacing="12">
+      <!--  帧记录  -->
+      <Border
+        Grid.Column="0"
+        Background="{DynamicResource BestLogBackground}"
+        BorderBrush="{DynamicResource BestLine}"
+        BorderThickness="1">
+        <Grid>
+          <ListBox
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding Slots}"
+            ItemTemplate="{StaticResource SerialFrameRow}"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                <Setter Property="Padding" Value="4,0" />
+              </Style>
+            </ListBox.Styles>
+          </ListBox>
+
+          <bc:EmptyState
+            IsCompact="True"
+            IsVisible="{Binding !HasFrames}"
+            Title="{Binding Header_FramesEmptyTitle, Source={x:Static sloc:SerialLang.Instance}}"
+            Description="{Binding Header_FramesEmpty, Source={x:Static sloc:SerialLang.Instance}}" />
+        </Grid>
+      </Border>
+
+      <!--  发送与历史  -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+        <bc:SectionCard Grid.Row="0" Title="{Binding Send_Group, Source={x:Static sloc:SerialLang.Instance}}">
+          <StackPanel Spacing="8">
+            <TextBox
+              Height="80"
+              AcceptsReturn="True"
+              TextWrapping="Wrap"
+              Classes="Mono"
+              Text="{Binding SendText, Mode=TwoWay}"
+              PlaceholderText="{Binding Send_Hint, Source={x:Static sloc:SerialLang.Instance}}" />
+
+            <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+              <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Classes="Small Secondary"
+                Text="{Binding Encoding_LineEnding, Source={x:Static sloc:SerialLang.Instance}}" />
+              <ComboBox
+                Grid.Column="1"
+                Width="88"
+                SelectedIndex="{Binding LineEndingIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="None" />
+                <ComboBoxItem Content="CR" />
+                <ComboBoxItem Content="LF" />
+                <ComboBoxItem Content="CRLF" />
+              </ComboBox>
+            </Grid>
+
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+              <Button
+                Classes="Small primary"
+                Command="{Binding SendCommand}"
+                Content="{Binding Send_Action, Source={x:Static sloc:SerialLang.Instance}}" />
+              <Button
+                Classes="Small"
+                Command="{Binding ToggleLoopCommand}"
+                Content="{Binding LoopLabel}" />
+              <TextBlock
+                VerticalAlignment="Center"
+                Classes="Small Secondary"
+                Text="{Binding Loop_Interval, Source={x:Static sloc:SerialLang.Instance}}" />
+              <TextBox Width="72" Text="{Binding IntervalMs, Mode=TwoWay}" />
+              <TextBlock
+                VerticalAlignment="Center"
+                Classes="Small Secondary"
+                Text="{Binding Status}"
+                TextTrimming="CharacterEllipsis" />
+            </WrapPanel>
+          </StackPanel>
+        </bc:SectionCard>
+
+        <bc:SectionCard Grid.Row="3" Title="{Binding Send_History, Source={x:Static sloc:SerialLang.Instance}}">
+          <bc:SectionCard.HeaderActions>
+            <Button
+              Classes="Small"
+              Command="{Binding ClearHistoryCommand}"
+              Content="{Binding Send_Clear, Source={x:Static sloc:SerialLang.Instance}}" />
+          </bc:SectionCard.HeaderActions>
+
+          <ListBox
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding History}"
+            DoubleTapped="OnHistoryDoubleTapped">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightDense}" />
+                <Setter Property="Padding" Value="4,0" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="Mono" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </bc:SectionCard>
+      </Grid>
+    </Grid>
   </Grid>
 </UserControl>

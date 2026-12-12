@@ -64,6 +64,11 @@ public sealed class HhdVirtualSerialService
   {
     get
     {
+      if (!OperatingSystem.IsWindows())
+      {
+        return false;
+      }
+
       try
       {
         using var identity = WindowsIdentity.GetCurrent();

@@ -54,7 +54,7 @@ public sealed class BridgeManagerTests
 
     try
     {
-      Assert.True(await manager.StartAsync(bridge.Id));
+      Assert.True(await manager.StartAsync(bridge.Id, TestContext.Current.CancellationToken));
       Assert.Equal(BridgeState.Running, manager.GetState(bridge.Id));
 
       using var socketA = await deviceA.AcceptTcpClientAsync(TestContext.Current.CancellationToken);
@@ -128,7 +128,7 @@ public sealed class BridgeManagerTests
     bridge.EndpointAId = endpoint.Id;
     bridge.EndpointBId = endpoint.Id;
 
-    Assert.False(await manager.StartAsync(bridge.Id));
+    Assert.False(await manager.StartAsync(bridge.Id, TestContext.Current.CancellationToken));
     Assert.Equal(BridgeState.Faulted, manager.GetState(bridge.Id));
     Assert.False(string.IsNullOrEmpty(manager.GetMessage(bridge.Id)));
   }

@@ -34,7 +34,9 @@
     "clear": "Clear",
     "clearReceived": "Clear received",
     "history": "Recent sends",
-    "historyHint": "Pick a previous payload to put it back in the editor."
+    "historyHint": "Pick a previous payload to put it back in the editor.",
+    "notReady": "Channel is not open",
+    "invalidHex": "Invalid HEX payload"
   },
   "encoding": {
     "group": "Encoding and line ending",

@@ -86,6 +86,12 @@ public sealed class SerialLang : LangBase
   /// <summary>选择一条历史记录即可回填到输入框。</summary>
   public string Send_HistoryHint => Get("send.historyHint");
 
+  /// <summary>通道未就绪</summary>
+  public string Send_NotReady => Get("send.notReady");
+
+  /// <summary>HEX 内容非法</summary>
+  public string Send_InvalidHex => Get("send.invalidHex");
+
   /// <summary>编码与行尾</summary>
   public string Encoding_Group => Get("encoding.group");
 
@@ -183,6 +189,8 @@ public sealed class SerialLang : LangBase
     nameof(Send_ClearReceived),
     nameof(Send_History),
     nameof(Send_HistoryHint),
+    nameof(Send_NotReady),
+    nameof(Send_InvalidHex),
     nameof(Encoding_Group),
     nameof(Encoding_Mode),
     nameof(Encoding_ModeHint),

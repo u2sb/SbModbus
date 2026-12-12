@@ -200,6 +200,11 @@ internal static class HhdCom
 
   private static dynamic CreateLibrary()
   {
+    if (!OperatingSystem.IsWindows())
+    {
+      throw new PlatformNotSupportedException("HHD COM 组件仅在 Windows 上可用。");
+    }
+
     var type = Type.GetTypeFromProgID(ProgId) ?? Type.GetTypeFromProgID($"{ProgId}.6");
     if (type is null)
     {
