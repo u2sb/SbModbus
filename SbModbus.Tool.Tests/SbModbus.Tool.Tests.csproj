@@ -18,6 +18,16 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!-- 主题资源键测试需要无界面平台挂载主题 -->
+    <PackageReference Include="Avalonia.Headless" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 双语文案与主题源码随测试输出：一致性测试与资源键扫描直接读输出目录。
+         文案放到 i18n\SbModbus.Tool\ 下，与运行时默认文案目录的相对结构一致。
+         测试串行执行（见 xunit.runner.json）：涉及 Avalonia 无界面平台的测试有线程亲和性。 -->
+    <None Include="..\SbModbus.Tool\i18n\**\*.lang.json" CopyToOutputDirectory="PreserveNewest" Link="i18n\SbModbus.Tool\%(Filename)%(Extension)" />
+    <None Include="..\SbModbus.Tool\Themes\**\*.axaml" CopyToOutputDirectory="PreserveNewest" Link="ThemesSource\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

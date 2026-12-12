@@ -60,7 +60,7 @@ dotnet run --project SbModbus.Tool.Tests\SbModbus.Tool.Tests.csproj --no-build -
 
 - 不要用 `dotnet test`：这台机器的 SDK 上 VSTest 模式不可用。
 - 测试工程引用自包含 WinExe 必须加 `ValidateExecutableReferencesMatchSelfContained=false`，否则 NETSDK1151。
-- 运行应用：`<产物目录>\bin\SbModbus.Tool\debug\SbModbus.Tool.exe`。
+- 运行应用：`<产物目录>\bin\SbModbus.Tool\debug_win-x64\SbModbus.Tool.exe`。
 - 截图（会自动启动应用、截图、关闭）：
 
 ```powershell
@@ -98,7 +98,7 @@ dotnet run --project SbModbus.Tool.Tests\SbModbus.Tool.Tests.csproj --no-build -
 
 **3.6 配置**：`Configuration/AppSettings.cs` + `SettingsService`（移植 BDT：脏标记 + 退排空）。`SchemaVersion` 不匹配时把旧文件改名为 `app.json.old`，用默认值重建。
 
-**3.7 传输配置**：SbModbus 没有 TransportConfig / TransportFactory，由 Tool 自带：`Connections/TransportConfig.cs`（记录类型，属性名对齐 Best.Hardware 同名类型）和 `Connections/TransportFactory.cs`（把配置变成 SbModbus 的传输实例）。
+**3.7 传输配置**：SbModbus 没有 TransportConfig / TransportFactory，由 Tool 自带。`Connections/TransportConfig.cs` 已就绪：抽象 `TransportConfig`（Name / ReadTimeout / WriteTimeout，JSON 按 `$type` 多态）+ `SerialPortConfig` / `TcpConfig` / `UdpConfig` / `UdsConfig` / `NamedPipeConfig`。`Connections/TransportFactory.cs`（W1 conn 交付）把配置变成 SbModbus 的传输实例。`Bootstrap/SbZio.cs` 已就绪：`Initialize()` 幂等，`FileSystem` 为 IFileSystem，`ConvertPathToInternal` 返回系统绝对路径。
 
 **3.8 通道**：照抄 BDT。`ChannelProtocol` = Raw / RawServer / ModbusRtuMaster / ModbusTcpMaster。客户端端点：串口、TCP、UDP、命名管道、UDS；服务端端点：TCP、UDP（RawServerSession / UdpRawServerSession）。命名管道服务端不作为通道，由桥接端点承担。打开失败不抛异常，转成 Faulted 状态并把原因作为 INFO 帧发布。
 
@@ -167,7 +167,7 @@ dotnet run --project SbModbus.Tool.Tests\SbModbus.Tool.Tests.csproj --no-build -
 
 | 波次 | 状态 | 备注 |
 | --- | --- | --- |
-| W0 prep | 进行中 | |
+| W0 prep | 完成（提交 0442efa） | 遗留给 W2 shell：`Bootstrap` 类与命名空间同名，改名为 `AppBootstrap`；删除 `App.Services` 的 internal setter 与 Legacy 注册 |
 | W1 conn / frames / loc / theme | 未开始 | |
 | W2 bridge / shell / program | 未开始 | |
 | W3 七个页面 | 未开始 | |
