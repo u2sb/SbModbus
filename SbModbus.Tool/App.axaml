@@ -1,48 +1,32 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:infra="using:SbModbus.Tool.Infrastructure"
-             xmlns:vm="using:SbModbus.Tool.ViewModels"
-             xmlns:views="using:SbModbus.Tool.Views.Pages"
+             xmlns:semi="using:Semi.Avalonia"
+             xmlns:theme="using:SbModbus.Tool.Themes"
+             xmlns:views="using:SbModbus.Tool.Views"
              x:Class="SbModbus.Tool.App"
              RequestedThemeVariant="Light">
 
   <Application.Resources>
     <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://SbModbus.Tool/Themes/Palette.axaml" />
-        <ResourceInclude Source="avares://SbModbus.Tool/Resources/Lang.axaml" />
-      </ResourceDictionary.MergedDictionaries>
-
-      <infra:EnumMatchConverter x:Key="EnumMatch" />
-      <infra:EnumToIntConverter x:Key="EnumToInt" />
-      <infra:IntEqualsConverter x:Key="IntEquals" />
+      <!--  内置等距更纱黑体覆盖主题字体 token：界面与帧数据统一用它，避免依赖系统已装字体  -->
+      <FontFamily x:Key="BestFontFamily">avares://SbModbus.Tool/Assets/Fonts/SarasaMonoSC-Regular.ttf#Sarasa Mono SC</FontFamily>
+      <FontFamily x:Key="BestFontFamilyMono">avares://SbModbus.Tool/Assets/Fonts/SarasaMonoSC-Regular.ttf#Sarasa Mono SC</FontFamily>
     </ResourceDictionary>
   </Application.Resources>
 
-  <!-- ViewModel → View 映射 -->
   <Application.DataTemplates>
-    <DataTemplate DataType="vm:ConnectionsPageViewModel">
-      <views:ConnectionsPage />
-    </DataTemplate>
-    <DataTemplate DataType="vm:SerialAssistantPageViewModel">
-      <views:SerialAssistantPage />
-    </DataTemplate>
-    <DataTemplate DataType="vm:ModbusClientPageViewModel">
-      <views:ModbusClientPage />
-    </DataTemplate>
-    <DataTemplate DataType="vm:ModbusServerPageViewModel">
-      <views:ModbusServerPage />
-    </DataTemplate>
-    <DataTemplate DataType="vm:FramesPageViewModel">
-      <views:FramesPage />
-    </DataTemplate>
-    <DataTemplate DataType="vm:ProgramModuleViewModel">
-      <views:ModbusProgramModuleView />
-    </DataTemplate>
+    <views:ViewLocator />
   </Application.DataTemplates>
 
+  <!--  官方 Semi 层先挂，Best 覆盖层最后挂  -->
   <Application.Styles>
-    <FluentTheme />
-    <StyleInclude Source="avares://SbModbus.Tool/Themes/Controls.axaml" />
+    <semi:SemiTheme />
+    <theme:BestTheme />
+
+    <!--  开关状态用颜色表达即可，避免主题自带的 On/Off 文字与中英混排  -->
+    <Style Selector="ToggleSwitch">
+      <Setter Property="OnContent" Value="" />
+      <Setter Property="OffContent" Value="" />
+    </Style>
   </Application.Styles>
 </Application>

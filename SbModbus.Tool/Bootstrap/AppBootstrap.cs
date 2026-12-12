@@ -5,15 +5,16 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using SbModbus.Tool.Configuration;
-using SbModbus.Tool.Views;
-using SbModbus.Tool.ViewModels;
+using SbModbus.Tool.Localization;
+using SbModbus.Tool.ViewModels.Shell;
+using SbModbus.Tool.Views.Shell;
 using ZLogger;
 using Zio;
 
 namespace SbModbus.Tool.Bootstrap;
 
-/// <summary>启动引导：文件系统 → 配置 → 宿主 → 主窗口 → 退出清理。</summary>
-internal static class Bootstrap
+/// <summary>启动引导：文件系统 → 配置 → 宿主 → 语言与主题 → 主窗口 → 退出清理。</summary>
+internal static class AppBootstrap
 {
   /// <summary>应用日志保留天数；启动时删除更早的滚动文件。</summary>
   private const int LogRetentionDays = 14;
@@ -36,6 +37,14 @@ internal static class Bootstrap
     SbZio.Initialize();
 
     _settings = SettingsService.Load();
+
+    // 诊断用：SBMODBUS_LANGUAGE 覆盖本次启动的界面语言（如 en-US），便于截图与核对外文界面。
+    var languageOverride = Environment.GetEnvironmentVariable("SBMODBUS_LANGUAGE");
+    if (!string.IsNullOrWhiteSpace(languageOverride))
+    {
+      _settings.Settings.Appearance.Language = languageOverride;
+    }
+
     timeline.Mark("配置");
 
     var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
@@ -66,11 +75,17 @@ internal static class Bootstrap
   public static void Start()
   {
     var host = _host ?? throw new InvalidOperationException("宿主尚未初始化。");
+    var settings = _settings ?? throw new InvalidOperationException("宿主尚未初始化。");
     var timeline = _timeline ?? new StartupTimeline();
 
     // Host 启动放到线程池并等待完成：UI 线程上同步等待会因延续回发而死锁。
     Task.Run(() => host.StartAsync()).GetAwaiter().GetResult();
     timeline.Mark("Host 启动");
+
+    // 语言必须先于页面创建：页面标题在构造时按当前语言取值。
+    host.Services.GetRequiredService<LocalizationService>().Initialize();
+    MainWindowViewModel.ApplyTheme(settings.Settings.Appearance.Theme);
+    timeline.Mark("语言与主题");
 
     if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
     {
@@ -84,6 +99,8 @@ internal static class Bootstrap
 
     var startupLogger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Bootstrap");
     startupLogger.LogInformation("启动完成：{Summary}", timeline.Summary);
+    startupLogger.LogInformation("界面语言：{Culture}，文案目录：{Directory}，导航首项：{Nav}",
+      LangManager.CurrentCulture, LangBase.ContentDirectory, Lang.Instance.Nav_Connections);
   }
 
   /// <summary>停止宿主并排空配置；重复调用无副作用。</summary>

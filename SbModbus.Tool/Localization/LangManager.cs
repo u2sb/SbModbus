@@ -29,11 +29,17 @@ public static class LangManager
   /// <summary>当前文化（最近一次 <see cref="SwitchCulture" /> 的实参）。</summary>
   public static string CurrentCulture { get; private set; } = DefaultCulture;
 
+  /// <summary>显式静态构造：禁止 beforefieldinit，保证语言类在任何静态方法调用前完成构造与登记。</summary>
+  static LangManager()
+  {
+  }
+
   /// <summary>切换全部语言类到指定文化；某语言的文件缺失时该语言类回退 zh-CN。</summary>
   /// <param name="culture">文化名（如 zh-CN）。</param>
   public static void SwitchCulture(string culture)
   {
-    foreach (var lang in LangBase.Registered)
+    // 遍历已知实例而不是注册表快照：同时触发静态字段初始化，避免注册表为空时静默不切换。
+    foreach (var lang in KnownInstances)
     {
       lang.SwitchCulture(culture);
     }

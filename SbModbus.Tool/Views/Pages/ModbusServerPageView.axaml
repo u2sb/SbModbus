@@ -1,0 +1,23 @@
+<UserControl
+  x:Class="SbModbus.Tool.Views.Pages.ModbusServerPageView"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
+  x:DataType="vm:ModbusServerPageViewModel">
+
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,*">
+    <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+
+    <Border
+      Grid.Row="1"
+      Background="{DynamicResource BestLogBackground}"
+      BorderBrush="{DynamicResource BestLine}"
+      BorderThickness="1">
+      <bc:EmptyState
+        IsCompact="True"
+        Title="{Binding Title}"
+        Description="{Binding Subtitle}" />
+    </Border>
+  </Grid>
+</UserControl>

@@ -2,13 +2,14 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using SbModbus.Tool.Bootstrap;
 
 namespace SbModbus.Tool;
 
-/// <summary>应用入口：挂主题资源、经 Bootstrap 组装宿主与主窗口。</summary>
+/// <summary>应用入口：挂主题样式、经 AppBootstrap 组装宿主与主窗口。</summary>
 public class App : Application
 {
-  /// <summary>宿主服务容器；由 Bootstrap 在宿主构建后指向其容器，旧 UI 经此取服务。</summary>
+  /// <summary>宿主服务容器；由 AppBootstrap 在宿主构建后指向其容器。</summary>
   public static IServiceProvider Services { get; internal set; } = default!;
 
   /// <inheritdoc />
@@ -19,13 +20,12 @@ public class App : Application
   {
     try
     {
-      // Bootstrap 类与其所在命名空间同名，简单名会先命中命名空间，因此按全限定调用
-      Bootstrap.Bootstrap.Initialize();
-      Bootstrap.Bootstrap.Start();
+      AppBootstrap.Initialize();
+      AppBootstrap.Start();
 
       if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
       {
-        desktop.Exit += (_, _) => Bootstrap.Bootstrap.Shutdown();
+        desktop.Exit += (_, _) => AppBootstrap.Shutdown();
       }
     }
     catch (Exception ex)
