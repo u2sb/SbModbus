@@ -91,76 +91,92 @@
               </ListBox>
 
               <StackPanel Spacing="{DynamicResource BestFormRowGap}" IsVisible="{Binding HasEndpoint}">
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                  <bc:FormItem
-                    Grid.Column="0"
-                    Label="{Binding Endpoint_Name, Source={x:Static bl:BridgeLang.Instance}}">
-                    <TextBox Text="{Binding SelectedEndpoint.Name, Mode=TwoWay}" />
-                  </bc:FormItem>
-                  <bc:FormItem
-                    Grid.Column="1"
-                    Label="{Binding Endpoint_Kind, Source={x:Static bl:BridgeLang.Instance}}">
-                    <ComboBox
-                      HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding EndpointKindNames}"
-                      SelectedIndex="{Binding EndpointKindIndex, Mode=TwoWay}" />
-                  </bc:FormItem>
-                </Grid>
+                <bc:FormItem Label="{Binding Endpoint_Kind, Source={x:Static bl:BridgeLang.Instance}}">
+                  <ComboBox
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding EndpointKindNames}"
+                    SelectedIndex="{Binding EndpointKindIndex, Mode=TwoWay}" />
+                </bc:FormItem>
 
-                <!--  串口  -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsSerialEndpoint}">
-                  <bc:FormItem
-                    Grid.Column="0"
-                    Label="{Binding Endpoint_SerialPort, Source={x:Static bl:BridgeLang.Instance}}">
-                    <ComboBox
-                      HorizontalAlignment="Stretch"
-                      IsEditable="True"
-                      ItemsSource="{Binding SerialPorts}"
-                      Text="{Binding SelectedEndpoint.PortName, Mode=TwoWay}" />
-                  </bc:FormItem>
-                  <bc:FormItem
-                    Grid.Column="1"
-                    Label="{Binding Endpoint_BaudRate, Source={x:Static bl:BridgeLang.Instance}}">
-                    <TextBox Text="{Binding SelectedEndpoint.BaudRate, Mode=TwoWay}" />
-                  </bc:FormItem>
-                </Grid>
+                <!--  参数区随选中端点走模板：端点为空时不实例化，避免空路径绑定 -->
+                <ContentControl Content="{Binding SelectedEndpoint}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="bloc:BridgeEndpointProfile">
+                      <StackPanel Spacing="{DynamicResource BestFormRowGap}">
+                        <bc:FormItem Label="{Binding Endpoint_Name, Source={x:Static bl:BridgeLang.Instance}}">
+                          <TextBox Text="{Binding Name, Mode=TwoWay}" />
+                        </bc:FormItem>
 
-                <!--  网络客户端  -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsClientEndpoint}">
-                  <bc:FormItem
-                    Grid.Column="0"
-                    Label="{Binding Endpoint_Host, Source={x:Static bl:BridgeLang.Instance}}">
-                    <TextBox Text="{Binding SelectedEndpoint.Host, Mode=TwoWay}" />
-                  </bc:FormItem>
-                  <bc:FormItem
-                    Grid.Column="1"
-                    Label="{Binding Endpoint_Port, Source={x:Static bl:BridgeLang.Instance}}">
-                    <TextBox Text="{Binding SelectedEndpoint.Port, Mode=TwoWay}" />
-                  </bc:FormItem>
-                </Grid>
+                        <!--  串口  -->
+                        <Grid
+                          ColumnDefinitions="*,*"
+                          ColumnSpacing="8"
+                          IsVisible="{Binding $parent[UserControl].DataContext.IsSerialEndpoint}">
+                          <bc:FormItem
+                            Grid.Column="0"
+                            Label="{Binding Endpoint_SerialPort, Source={x:Static bl:BridgeLang.Instance}}">
+                            <ComboBox
+                              HorizontalAlignment="Stretch"
+                              IsEditable="True"
+                              ItemsSource="{Binding $parent[UserControl].DataContext.SerialPorts}"
+                              Text="{Binding PortName, Mode=TwoWay}" />
+                          </bc:FormItem>
+                          <bc:FormItem
+                            Grid.Column="1"
+                            Label="{Binding Endpoint_BaudRate, Source={x:Static bl:BridgeLang.Instance}}">
+                            <TextBox Text="{Binding BaudRate, Mode=TwoWay}" />
+                          </bc:FormItem>
+                        </Grid>
 
-                <!--  网络服务端  -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsServerEndpoint}">
-                  <bc:FormItem
-                    Grid.Column="0"
-                    Label="{Binding Endpoint_BindAddress, Source={x:Static bl:BridgeLang.Instance}}">
-                    <TextBox Text="{Binding SelectedEndpoint.BindAddress, Mode=TwoWay}" />
-                  </bc:FormItem>
-                  <bc:FormItem
-                    Grid.Column="1"
-                    Label="{Binding Endpoint_ServerPort, Source={x:Static bl:BridgeLang.Instance}}">
-                    <TextBox Text="{Binding SelectedEndpoint.ServerPort, Mode=TwoWay}" />
-                  </bc:FormItem>
-                </Grid>
+                        <!--  网络客户端  -->
+                        <Grid
+                          ColumnDefinitions="*,*"
+                          ColumnSpacing="8"
+                          IsVisible="{Binding $parent[UserControl].DataContext.IsClientEndpoint}">
+                          <bc:FormItem
+                            Grid.Column="0"
+                            Label="{Binding Endpoint_Host, Source={x:Static bl:BridgeLang.Instance}}">
+                            <TextBox Text="{Binding Host, Mode=TwoWay}" />
+                          </bc:FormItem>
+                          <bc:FormItem
+                            Grid.Column="1"
+                            Label="{Binding Endpoint_Port, Source={x:Static bl:BridgeLang.Instance}}">
+                            <TextBox Text="{Binding Port, Mode=TwoWay}" />
+                          </bc:FormItem>
+                        </Grid>
 
-                <!--  管道  -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsPipeEndpoint}">
-                  <bc:FormItem
-                    Grid.Column="0"
-                    Label="{Binding Endpoint_PipeName, Source={x:Static bl:BridgeLang.Instance}}">
-                    <TextBox Text="{Binding SelectedEndpoint.PipeName, Mode=TwoWay}" />
-                  </bc:FormItem>
-                </Grid>
+                        <!--  网络服务端  -->
+                        <Grid
+                          ColumnDefinitions="*,*"
+                          ColumnSpacing="8"
+                          IsVisible="{Binding $parent[UserControl].DataContext.IsServerEndpoint}">
+                          <bc:FormItem
+                            Grid.Column="0"
+                            Label="{Binding Endpoint_BindAddress, Source={x:Static bl:BridgeLang.Instance}}">
+                            <TextBox Text="{Binding BindAddress, Mode=TwoWay}" />
+                          </bc:FormItem>
+                          <bc:FormItem
+                            Grid.Column="1"
+                            Label="{Binding Endpoint_ServerPort, Source={x:Static bl:BridgeLang.Instance}}">
+                            <TextBox Text="{Binding ServerPort, Mode=TwoWay}" />
+                          </bc:FormItem>
+                        </Grid>
+
+                        <!--  管道  -->
+                        <Grid
+                          ColumnDefinitions="*,*"
+                          ColumnSpacing="8"
+                          IsVisible="{Binding $parent[UserControl].DataContext.IsPipeEndpoint}">
+                          <bc:FormItem
+                            Grid.Column="0"
+                            Label="{Binding Endpoint_PipeName, Source={x:Static bl:BridgeLang.Instance}}">
+                            <TextBox Text="{Binding PipeName, Mode=TwoWay}" />
+                          </bc:FormItem>
+                        </Grid>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
 
                 <Button
                   Classes="Small"
@@ -215,37 +231,52 @@
                 </ListBox.ItemTemplate>
               </ListBox>
 
-              <StackPanel Spacing="{DynamicResource BestFormRowGap}" IsVisible="{Binding HasBridge}">
-                <bc:FormItem Label="{Binding Bridge_Name, Source={x:Static bl:BridgeLang.Instance}}">
-                  <TextBox Text="{Binding SelectedBridge.Profile.Name, Mode=TwoWay}" />
-                </bc:FormItem>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                  <bc:FormItem
-                    Grid.Column="0"
-                    Label="{Binding Bridge_EndpointA, Source={x:Static bl:BridgeLang.Instance}}">
-                    <ComboBox
-                      HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Endpoints}"
-                      DisplayMemberBinding="{Binding Name}"
-                      SelectedValue="{Binding SelectedBridge.Profile.EndpointAId, Mode=TwoWay}"
-                      SelectedValueBinding="{Binding Id}" />
-                  </bc:FormItem>
-                  <bc:FormItem
-                    Grid.Column="1"
-                    Label="{Binding Bridge_EndpointB, Source={x:Static bl:BridgeLang.Instance}}">
-                    <ComboBox
-                      HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Endpoints}"
-                      DisplayMemberBinding="{Binding Name}"
-                      SelectedValue="{Binding SelectedBridge.Profile.EndpointBId, Mode=TwoWay}"
-                      SelectedValueBinding="{Binding Id}" />
-                  </bc:FormItem>
-                </Grid>
-                <CheckBox
-                  IsChecked="{Binding SelectedBridge.Profile.AutoStart, Mode=TwoWay}"
-                  Content="{Binding Bridge_AutoStart, Source={x:Static bl:BridgeLang.Instance}}" />
-                <TextBlock Classes="Small Secondary" Text="{Binding SelectedBridge.Message}" TextWrapping="Wrap" />
-              </StackPanel>
+              <!--  桥接参数区随选中桥接走模板：桥接为空时不实例化，避免空路径绑定 -->
+              <ContentControl Content="{Binding SelectedBridge}">
+                <ContentControl.ContentTemplate>
+                  <DataTemplate x:DataType="vm:BridgeItem">
+                    <StackPanel Spacing="{DynamicResource BestFormRowGap}">
+                      <bc:FormItem Label="{Binding Bridge_Name, Source={x:Static bl:BridgeLang.Instance}}">
+                        <TextBox Text="{Binding Profile.Name, Mode=TwoWay}" />
+                      </bc:FormItem>
+                      <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <bc:FormItem
+                          Grid.Column="0"
+                          Label="{Binding Bridge_EndpointA, Source={x:Static bl:BridgeLang.Instance}}">
+                          <ComboBox
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding $parent[UserControl].DataContext.Endpoints}"
+                            SelectedItem="{Binding EndpointA, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="bloc:BridgeEndpointProfile">
+                                <TextBlock Text="{Binding Name}" />
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                        </bc:FormItem>
+                        <bc:FormItem
+                          Grid.Column="1"
+                          Label="{Binding Bridge_EndpointB, Source={x:Static bl:BridgeLang.Instance}}">
+                          <ComboBox
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding $parent[UserControl].DataContext.Endpoints}"
+                            SelectedItem="{Binding EndpointB, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="bloc:BridgeEndpointProfile">
+                                <TextBlock Text="{Binding Name}" />
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                        </bc:FormItem>
+                      </Grid>
+                      <CheckBox
+                        IsChecked="{Binding Profile.AutoStart, Mode=TwoWay}"
+                        Content="{Binding Bridge_AutoStart, Source={x:Static bl:BridgeLang.Instance}}" />
+                      <TextBlock Classes="Small Secondary" Text="{Binding Message}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
             </StackPanel>
           </bc:SectionCard>
         </StackPanel>

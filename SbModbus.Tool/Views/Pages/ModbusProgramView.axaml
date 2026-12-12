@@ -118,44 +118,51 @@
           IsVisible="{Binding !SelectedStep}"
           Title="{Binding Hint_SelectStep, Source={x:Static ploc:ModbusProgramLang.Instance}}" />
 
-        <StackPanel Spacing="8" IsVisible="{Binding SelectedStep}">
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <bc:FormItem
-              Grid.Column="0"
-              Label="{Binding Label_Function, Source={x:Static ploc:ModbusProgramLang.Instance}}">
-              <TextBlock VerticalAlignment="Center" Text="{Binding SelectedStep.FunctionName}" />
-            </bc:FormItem>
-            <bc:FormItem
-              Grid.Column="1"
-              Label="{Binding Label_UnitId, Source={x:Static ploc:ModbusProgramLang.Instance}}">
-              <TextBox Text="{Binding SelectedStep.UnitId, Mode=TwoWay}" />
-            </bc:FormItem>
-            <bc:FormItem
-              Grid.Column="0"
-              Label="{Binding Label_Address, Source={x:Static ploc:ModbusProgramLang.Instance}}">
-              <TextBox Text="{Binding SelectedStep.Address, Mode=TwoWay}" />
-            </bc:FormItem>
-            <bc:FormItem
-              Grid.Column="1"
-              Label="{Binding Label_Quantity, Source={x:Static ploc:ModbusProgramLang.Instance}}">
-              <TextBox Text="{Binding SelectedStep.Quantity, Mode=TwoWay}" />
-            </bc:FormItem>
-            <bc:FormItem
-              Grid.Column="0"
-              Label="{Binding Label_Value, Source={x:Static ploc:ModbusProgramLang.Instance}}">
-              <TextBox Text="{Binding SelectedStep.Value, Mode=TwoWay}" />
-            </bc:FormItem>
-            <bc:FormItem
-              Grid.Column="1"
-              Label="{Binding Label_Sleep, Source={x:Static ploc:ModbusProgramLang.Instance}}">
-              <TextBox Text="{Binding SelectedStep.DelayMs, Mode=TwoWay}" />
-            </bc:FormItem>
-          </Grid>
-          <TextBlock
-            Classes="Small Secondary"
-            Text="{Binding Hint_Values, Source={x:Static ploc:ModbusProgramLang.Instance}}"
-            TextWrapping="Wrap" />
-        </StackPanel>
+        <!--  参数区随选中步骤走模板：步骤为空时不实例化，避免空路径绑定  -->
+        <ContentControl Content="{Binding SelectedStep}">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:ProgramStep">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Label_Function, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding FunctionName}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Label_UnitId, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+                    <TextBox Text="{Binding UnitId, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Label_Address, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+                    <TextBox Text="{Binding Address, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Label_Quantity, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+                    <TextBox Text="{Binding Quantity, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="0"
+                    Label="{Binding Label_Value, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+                    <TextBox Text="{Binding Value, Mode=TwoWay}" />
+                  </bc:FormItem>
+                  <bc:FormItem
+                    Grid.Column="1"
+                    Label="{Binding Label_Sleep, Source={x:Static ploc:ModbusProgramLang.Instance}}">
+                    <TextBox Text="{Binding DelayMs, Mode=TwoWay}" />
+                  </bc:FormItem>
+                </Grid>
+                <TextBlock
+                  Classes="Small Secondary"
+                  Text="{Binding Hint_Values, Source={x:Static ploc:ModbusProgramLang.Instance}}"
+                  TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
       </Grid>
     </bc:SectionCard>
 

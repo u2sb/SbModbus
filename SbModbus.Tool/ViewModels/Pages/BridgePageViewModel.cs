@@ -372,8 +372,8 @@ public sealed partial class BridgePageViewModel : PageViewModelBase, IDisposable
         profile,
         _bridges.GetState(profile.Id),
         _bridges.GetMessage(profile.Id),
-        _bridges.FindEndpoint(profile.EndpointAId)?.Name ?? "—",
-        _bridges.FindEndpoint(profile.EndpointBId)?.Name ?? "—"));
+        _bridges.FindEndpoint(profile.EndpointAId),
+        _bridges.FindEndpoint(profile.EndpointBId)));
     }
 
     _selectedBridge = Bridges.FirstOrDefault(item => item.Profile.Id == selectedId) ?? Bridges.FirstOrDefault();
@@ -421,17 +421,43 @@ public sealed class BridgeItem(
   BridgeProfile profile,
   BridgeState state,
   string? message,
-  string endpointA,
-  string endpointB) : ObservableObject
+  BridgeEndpointProfile? endpointA,
+  BridgeEndpointProfile? endpointB) : ObservableObject
 {
+  private BridgeEndpointProfile? _endpointA = endpointA;
+
+  private BridgeEndpointProfile? _endpointB = endpointB;
+
   /// <summary>桥接定义。</summary>
   public BridgeProfile Profile { get; } = profile;
 
-  /// <summary>端点 A 显示名。</summary>
-  public string EndpointA { get; } = endpointA;
+  /// <summary>端点 A；选择后同步写回定义。</summary>
+  public BridgeEndpointProfile? EndpointA
+  {
+    get => _endpointA;
+    set
+    {
+      if (SetProperty(ref _endpointA, value))
+      {
+        Profile.EndpointAId = value?.Id ?? Guid.Empty;
+        OnPropertyChanged(nameof(Summary));
+      }
+    }
+  }
 
-  /// <summary>端点 B 显示名。</summary>
-  public string EndpointB { get; } = endpointB;
+  /// <summary>端点 B；选择后同步写回定义。</summary>
+  public BridgeEndpointProfile? EndpointB
+  {
+    get => _endpointB;
+    set
+    {
+      if (SetProperty(ref _endpointB, value))
+      {
+        Profile.EndpointBId = value?.Id ?? Guid.Empty;
+        OnPropertyChanged(nameof(Summary));
+      }
+    }
+  }
 
   /// <summary>状态。</summary>
   public BridgeState State { get; } = state;
@@ -452,5 +478,5 @@ public sealed class BridgeItem(
   };
 
   /// <summary>端点摘要。</summary>
-  public string Summary => $"{EndpointA} ⇄ {EndpointB}";
+  public string Summary => $"{EndpointA?.Name ?? "—"} ⇄ {EndpointB?.Name ?? "—"}";
 }
