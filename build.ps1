@@ -175,7 +175,8 @@ foreach ($tool in $tools)
 
     try
     {
-        dotnet publish $tool -c Release -r win-x64 --self-contained true -o $publishOut -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+        # 同时写入程序集版本，发布出的 exe 文件属性与包版本一致
+        dotnet publish $tool -c Release -r win-x64 --self-contained true -o $publishOut -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=$Version
         if ($LASTEXITCODE -ne 0)
         {
             Write-Host "dotnet publish returned exit code $LASTEXITCODE for $projName" -ForegroundColor Red
