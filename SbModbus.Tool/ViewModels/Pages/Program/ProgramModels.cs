@@ -153,16 +153,18 @@ public static class ProgramStore
   public static UPath DirectoryPath => new("/programs");
 
   /// <summary>程序目录的系统绝对路径（用于界面提示）。</summary>
-  public static string PhysicalDirectory => FileSystem.ConvertPathToInternal(DirectoryPath);
+  public static string PhysicalDirectory =>
+    FileSystem?.ConvertPathToInternal(DirectoryPath) ?? string.Empty;
 
-  private static IFileSystem FileSystem => FileSystemOverride ?? SbZio.FileSystem;
+  /// <summary>当前文件系统；启动早期尚未注册根目录时为 <see langword="null" />，各操作按空处理。</summary>
+  private static IFileSystem? FileSystem =>
+    FileSystemOverride ?? (SbZio.TryGetFileSystem(out var fileSystem) ? fileSystem : null);
 
   /// <summary>列出全部程序名（不含扩展名）。</summary>
   /// <returns>程序名。</returns>
   public static IEnumerable<string> List()
   {
-    var fileSystem = FileSystem;
-    if (!fileSystem.DirectoryExists(DirectoryPath))
+    if (FileSystem is not { } fileSystem || !fileSystem.DirectoryExists(DirectoryPath))
     {
       return [];
     }
@@ -182,7 +184,7 @@ public static class ProgramStore
   {
     var path = DirectoryPath / (name + Extension);
     var fileSystem = FileSystem;
-    if (!fileSystem.FileExists(path))
+    if (fileSystem is null || !fileSystem.FileExists(path))
     {
       return null;
     }
@@ -204,7 +206,11 @@ public static class ProgramStore
   /// <returns>保存成功返回 <see langword="true" />。</returns>
   public static bool Save(ProgramDocument document)
   {
-    var fileSystem = FileSystem;
+    if (FileSystem is not { } fileSystem)
+    {
+      return false;
+    }
+
     var path = DirectoryPath / (document.Name + Extension);
 
     try
@@ -227,7 +233,7 @@ public static class ProgramStore
   {
     var fileSystem = FileSystem;
     var path = DirectoryPath / (name + Extension);
-    if (fileSystem.FileExists(path))
+    if (fileSystem is not null && fileSystem.FileExists(path))
     {
       fileSystem.DeleteFile(path);
     }

@@ -89,7 +89,7 @@ public static class SbZio
 
   /// <summary>注册根目录：首次调用创建并发布；同根重复调用幂等，异根抛异常。</summary>
   /// <param name="rootDirectory">物理根目录，自动归一化为绝对路径。</param>
-  private static void Register(string rootDirectory)
+  internal static void Register(string rootDirectory)
   {
     if (string.IsNullOrWhiteSpace(rootDirectory))
     {

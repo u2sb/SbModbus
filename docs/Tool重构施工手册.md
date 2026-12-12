@@ -168,7 +168,18 @@ dotnet run --project SbModbus.Tool.Tests\SbModbus.Tool.Tests.csproj --no-build -
 | 波次 | 状态 | 备注 |
 | --- | --- | --- |
 | W0 prep | 完成（提交 0442efa） | 遗留给 W2 shell：`Bootstrap` 类与命名空间同名，改名为 `AppBootstrap`；删除 `App.Services` 的 internal setter 与 Legacy 注册 |
-| W1 conn / frames / loc / theme | 进行中 | fcore 已完成。已批准的与 BDT 的差异：`FrameSubscription` 满时策略用 Wait（`TryWrite` 满时返回 false）以统计丢帧——BDT 原实现用 DropWrite，在 .NET 10 上 `TryWrite` 恒返回 true，`Dropped` 永远是 0 |
-| W2 bridge / shell / program | 未开始 | shell 须接手：① `Bootstrap` 类改名 `AppBootstrap`；② 七个页面 VM 在启动时于 UI 线程一次性创建（不是首次导航才建），保证报文订阅从启动起就生效；③ 删除 `App.Services` 的 internal setter 与 Legacy 注册；④ 诊断环境变量 `SBMODBUS_START_PAGE` / `SBMODBUS_LANGUAGE` / `SBMODBUS_SELF_TEST` |
-| W3 七个页面 | 未开始 | |
-| W4 cleanup / e2e | 未开始 | |
+| W1 conn / frames / loc / theme | 完成（提交 1d14ee8） | 已批准的与 BDT 的差异：`FrameSubscription` 满时策略用 Wait 以统计丢帧；`LangManager` 加显式静态构造修复语言不切换 |
+| W2 bridge / shell / program | 完成（提交 2cc0eba、6e2cb27、1a75bea） | 外壳更名 `AppBootstrap`；页面启动时一次性创建；诊断变量 `SBMODBUS_START_PAGE` / `SBMODBUS_LANGUAGE` / `SBMODBUS_THEME` / `SBMODBUS_SELF_TEST` |
+| W3 七个页面 | 完成（提交 927e393、00f163a、408400b、1c7ed7e、d65a784、2ad45b2、见 W4 提交） | 连接管理、串口助手、Modbus 客户端、服务端、桥接、虚拟串口、报文监视 |
+| W4 cleanup / e2e | 完成 | 删除旧 Infrastructure / 旧页面 / 旧主题资源 / Legacy 注册与 `App.Services`；125 个测试全绿；截图核对中英文与暗色主题、实时帧显示与清空 |
+
+**两处已修的原 bug**
+
+- 清空不生效：`FrameView.Clear()` 先排空订阅再清槽位；截图核验注入 2000 帧后清空列表为空。
+- 实时不显示：报文页默认实时，不再因页面构造时无连接而锁死历史模式；`OnNavigatedTo` 重评。
+
+**遗留项（后续可做）**
+
+- HHD 的 PipePort 托管代理（`HhdPipeService`）未移植；虚拟串口页只管理 COM 端口对，管道端点用普通命名管道。
+- 服务端页绑定表为简化版（区域 / 地址 / 预置值），未含值类型与端序选择。
+- 串口助手帧记录未按当前通道过滤。

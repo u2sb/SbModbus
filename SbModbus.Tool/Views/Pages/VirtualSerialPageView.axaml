@@ -3,21 +3,151 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:bc="using:SbModbus.Tool.Themes.Controls"
+  xmlns:hhd="using:SbModbus.Tool.HHD"
+  xmlns:vloc="using:SbModbus.Tool.Localization"
   xmlns:vm="using:SbModbus.Tool.ViewModels.Pages"
   x:DataType="vm:VirtualSerialPageViewModel">
 
-  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,*">
+  <Grid Margin="{DynamicResource BestPagePadding}" RowDefinitions="Auto,Auto,Auto,*">
     <bc:PageHeader Grid.Row="0" Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
 
+    <WrapPanel Grid.Row="1" Margin="0,4,0,8" ItemSpacing="8" LineSpacing="6">
+      <TextBlock VerticalAlignment="Center" Text="{Binding InstallationText}" />
+      <Button
+        Classes="Small"
+        Command="{Binding RefreshCommand}"
+        Content="{Binding Actions_Refresh, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+      <Button
+        Classes="Small"
+        Command="{Binding OpenGuiCommand}"
+        IsVisible="{Binding IsInstalled}"
+        Content="{Binding Actions_OpenGui, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+      <TextBlock VerticalAlignment="Center" Classes="Small Secondary" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+    </WrapPanel>
+
+    <!--  未安装引导与权限提示：同一行内纵向排列，二者按状态分别显示  -->
+    <StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,8">
     <Border
-      Grid.Row="1"
+      Padding="12"
       Background="{DynamicResource BestLogBackground}"
-      BorderBrush="{DynamicResource BestLine}"
-      BorderThickness="1">
-      <bc:EmptyState
-        IsCompact="True"
-        Title="{Binding Title}"
-        Description="{Binding Subtitle}" />
+      BorderBrush="{DynamicResource BestWarningTintBorder}"
+      BorderThickness="1"
+      IsVisible="{Binding IsNotInstalled}">
+      <StackPanel Spacing="6">
+        <TextBlock
+          Classes="Small BodyStrong"
+          Text="{Binding Download_Title, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+        <TextBlock
+          Classes="Small Secondary"
+          TextWrapping="Wrap"
+          Text="{Binding Download_Hint, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+        <WrapPanel ItemSpacing="8">
+          <Button
+            Classes="Small primary"
+            Command="{Binding OpenDownloadPageCommand}"
+            Content="{Binding Download_Open, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+          <TextBlock
+            VerticalAlignment="Center"
+            Classes="Micro Tertiary"
+            Text="{Binding DownloadUrl}" />
+        </WrapPanel>
+      </StackPanel>
     </Border>
+
+    <!--  管理员提示  -->
+    <Border
+      Padding="12"
+      Background="{DynamicResource BestWarningTint}"
+      BorderBrush="{DynamicResource BestWarningTintBorder}"
+      BorderThickness="1"
+      IsVisible="{Binding NeedsAdministrator}">
+      <TextBlock
+        Classes="Small"
+        TextWrapping="Wrap"
+        Text="{Binding Status_AdminHint, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+    </Border>
+    </StackPanel>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,340" ColumnSpacing="12">
+      <!--  端口对列表  -->
+      <bc:SectionCard Title="{Binding Pair_Group, Source={x:Static vloc:VirtualSerialLang.Instance}}">
+        <Grid>
+          <ListBox
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding Pairs}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="MinHeight" Value="{DynamicResource BestRowHeightNormal}" />
+                <Setter Property="Padding" Value="4,0" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="hhd:HhdPortInfo">
+                <Grid ColumnDefinitions="160,*,Auto" ColumnSpacing="8">
+                  <TextBlock Grid.Column="0" Classes="Mono" VerticalAlignment="Center">
+                    <Run Text="COM" />
+                    <Run Text="{Binding Port}" />
+                    <Run Text=" ⇄ COM" />
+                    <Run Text="{Binding BridgePort}" />
+                  </TextBlock>
+                  <TextBlock Grid.Column="1" Classes="Small Secondary" Text="{Binding DevicePath}" TextTrimming="CharacterEllipsis" />
+                  <Button
+                    Grid.Column="2"
+                    Classes="Small"
+                    Command="{Binding $parent[ListBox].DataContext.DeletePairCommand}"
+                    CommandParameter="{Binding}"
+                    Content="{Binding Pair_Group, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <bc:EmptyState
+            IsCompact="True"
+            IsVisible="{Binding !Pairs.Count}"
+            Title="{Binding Status_NoPairs, Source={x:Static vloc:VirtualSerialLang.Instance}}"
+            Description="{Binding Download_Hint, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+        </Grid>
+      </bc:SectionCard>
+
+      <!--  创建端口对  -->
+      <bc:SectionCard Grid.Column="1" Title="{Binding Create_Group, Source={x:Static vloc:VirtualSerialLang.Instance}}">
+        <StackPanel Spacing="{DynamicResource BestFormRowGap}">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <bc:FormItem
+              Grid.Column="0"
+              Label="{Binding Create_AppPort, Source={x:Static vloc:VirtualSerialLang.Instance}}">
+              <TextBox Text="{Binding NewAppPort, Mode=TwoWay}" />
+            </bc:FormItem>
+            <bc:FormItem
+              Grid.Column="1"
+              Label="{Binding Create_ExternalPort, Source={x:Static vloc:VirtualSerialLang.Instance}}">
+              <TextBox Text="{Binding NewExternalPort, Mode=TwoWay}" />
+            </bc:FormItem>
+          </Grid>
+
+          <bc:FormItem Label="{Binding Create_Alias, Source={x:Static vloc:VirtualSerialLang.Instance}}">
+            <TextBox Text="{Binding NewAlias, Mode=TwoWay}" />
+          </bc:FormItem>
+
+          <CheckBox
+            IsChecked="{Binding NewEmulateBaudrate, Mode=TwoWay}"
+            Content="{Binding Create_EmuBr, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+
+          <Button
+            Classes="Small primary"
+            HorizontalAlignment="Left"
+            IsEnabled="{Binding IsInstalled}"
+            Command="{Binding CreatePairCommand}"
+            Content="{Binding Create_Action, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+
+          <TextBlock
+            Classes="Micro Tertiary"
+            TextWrapping="Wrap"
+            Text="{Binding Status_GuiGuide, Source={x:Static vloc:VirtualSerialLang.Instance}}" />
+        </StackPanel>
+      </bc:SectionCard>
+    </Grid>
   </Grid>
 </UserControl>

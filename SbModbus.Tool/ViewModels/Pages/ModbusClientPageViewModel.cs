@@ -10,8 +10,6 @@ using SbModbus.Tool.Frames;
 using SbModbus.Tool.Localization;
 using SbModbus.Tool.ViewModels.Pages.Program;
 
-// 旧编程模块（根命名空间）尚未删除，名称会遮蔽 Pages.Program 下的同名类型。
-using ProgramPages = SbModbus.Tool.ViewModels.Pages.Program;
 
 namespace SbModbus.Tool.ViewModels.Pages;
 
@@ -105,7 +103,7 @@ public sealed partial class ModbusClientPageViewModel : PageViewModelBase, IDisp
   {
     _channels = channels;
     _channels.StateChanged += OnChannelStateChanged;
-    ProgramModule = new ProgramPages.ProgramModuleViewModel(() => GetSession()?.Client);
+    ProgramModule = new ProgramModuleViewModel(() => GetSession()?.Client);
     RefreshChannels();
     ModbusLang.Instance.PropertyChanged += OnLanguageChanged;
   }
@@ -117,7 +115,7 @@ public sealed partial class ModbusClientPageViewModel : PageViewModelBase, IDisp
   public override string Subtitle => ModbusLang.Instance.Page_Subtitle;
 
   /// <summary>编程模块。</summary>
-  public ProgramPages.ProgramModuleViewModel ProgramModule { get; }
+  public ProgramModuleViewModel ProgramModule { get; }
 
   /// <summary>可选的 Modbus 主站通道。</summary>
   public ObservableCollection<ChannelItem> Channels { get; } = [];

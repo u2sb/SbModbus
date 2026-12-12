@@ -17,12 +17,14 @@ internal static partial class ServiceRegistration
     RegisterBridges(services);
     RegisterLocalization(services);
     RegisterPages(services);
-    RegisterLegacy(services);
   }
 
-  /// <summary>注册配置与核心服务。</summary>
+  /// <summary>注册配置、日志与核心服务；日志在宿主外单独构建容器时也能解析。</summary>
   /// <param name="services">服务集合。</param>
   /// <param name="settings">已加载的配置。</param>
-  private static void RegisterCore(IServiceCollection services, SettingsService settings) =>
+  private static void RegisterCore(IServiceCollection services, SettingsService settings)
+  {
+    services.AddLogging();
     services.AddSingleton(settings);
+  }
 }

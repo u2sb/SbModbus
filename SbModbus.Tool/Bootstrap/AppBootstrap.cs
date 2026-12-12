@@ -38,11 +38,22 @@ internal static class AppBootstrap
 
     _settings = SettingsService.Load();
 
-    // 诊断用：SBMODBUS_LANGUAGE 覆盖本次启动的界面语言（如 en-US），便于截图与核对外文界面。
+    // 诊断用：SBMODBUS_LANGUAGE / SBMODBUS_THEME 覆盖本次启动的语言与主题，便于截图核对。
     var languageOverride = Environment.GetEnvironmentVariable("SBMODBUS_LANGUAGE");
     if (!string.IsNullOrWhiteSpace(languageOverride))
     {
       _settings.Settings.Appearance.Language = languageOverride;
+    }
+
+    var themeOverride = Environment.GetEnvironmentVariable("SBMODBUS_THEME");
+    if (!string.IsNullOrWhiteSpace(themeOverride))
+    {
+      _settings.Settings.Appearance.Theme = themeOverride.ToLowerInvariant() switch
+      {
+        "light" => ThemeMode.Light,
+        "dark" => ThemeMode.Dark,
+        _ => ThemeMode.System
+      };
     }
 
     timeline.Mark("配置");
@@ -64,9 +75,6 @@ internal static class AppBootstrap
     {
       _settings.MarkDirty("init");
     }
-
-    // 旧 UI 的页 VM 与窗口上下文经静态属性取服务。
-    App.Services = _host.Services;
 
     _timeline = timeline;
   }

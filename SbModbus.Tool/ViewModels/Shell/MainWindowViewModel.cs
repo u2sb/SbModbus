@@ -11,8 +11,6 @@ using SbModbus.Tool.Frames;
 using SbModbus.Tool.Localization;
 using SbModbus.Tool.ViewModels.Pages;
 
-// 旧页面视图模型（SbModbus.Tool.ViewModels 根命名空间）尚未删除，名称会遮蔽 Pages 下的同名类型。
-using Pages = SbModbus.Tool.ViewModels.Pages;
 
 namespace SbModbus.Tool.ViewModels.Shell;
 
@@ -257,13 +255,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
   /// <param name="services">服务容器。</param>
   private void CreatePages(IServiceProvider services)
   {
-    _pages["connections"] = services.GetRequiredService<Pages.ConnectionsPageViewModel>();
-    _pages["serial"] = services.GetRequiredService<Pages.SerialAssistantPageViewModel>();
-    _pages["modbus"] = services.GetRequiredService<Pages.ModbusClientPageViewModel>();
-    _pages["server"] = services.GetRequiredService<Pages.ModbusServerPageViewModel>();
-    _pages["bridge"] = services.GetRequiredService<Pages.BridgePageViewModel>();
-    _pages["vserial"] = services.GetRequiredService<Pages.VirtualSerialPageViewModel>();
-    _pages["frames"] = services.GetRequiredService<Pages.FramesPageViewModel>();
+    _pages["connections"] = services.GetRequiredService<ConnectionsPageViewModel>();
+    _pages["serial"] = services.GetRequiredService<SerialAssistantPageViewModel>();
+    _pages["modbus"] = services.GetRequiredService<ModbusClientPageViewModel>();
+    _pages["server"] = services.GetRequiredService<ModbusServerPageViewModel>();
+    _pages["bridge"] = services.GetRequiredService<BridgePageViewModel>();
+    _pages["vserial"] = services.GetRequiredService<VirtualSerialPageViewModel>();
+    _pages["frames"] = services.GetRequiredService<FramesPageViewModel>();
   }
 
   private void Navigate(string key)

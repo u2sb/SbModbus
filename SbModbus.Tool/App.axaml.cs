@@ -9,8 +9,6 @@ namespace SbModbus.Tool;
 /// <summary>应用入口：挂主题样式、经 AppBootstrap 组装宿主与主窗口。</summary>
 public class App : Application
 {
-  /// <summary>宿主服务容器；由 AppBootstrap 在宿主构建后指向其容器。</summary>
-  public static IServiceProvider Services { get; internal set; } = default!;
 
   /// <inheritdoc />
   public override void Initialize() => AvaloniaXamlLoader.Load(this);
