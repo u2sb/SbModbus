@@ -18,11 +18,16 @@ namespace SbModbus.Tool.Tests.Bootstrap;
 /// <summary>组合根注册测试：容器能构建，各子系统与七个页面均可解析。</summary>
 public sealed class ServiceRegistrationTests
 {
-  /// <summary>Configure 注册出完整容器，外壳与页面能从容器解析。</summary>`n  /// <remarks>解析页面会构造帧日志存储，测试先把静态文件系统根指到临时目录。</remarks>
+  /// <summary>Configure 注册出完整容器，外壳与页面能从容器解析。</summary>
+  /// <remarks>
+  ///   解析页面会构造帧日志存储：先把静态文件系统根指到临时目录；
+  ///   先 Shutdown 清掉其它测试（如 SbZioTests）可能留下的根，保证与测试执行顺序无关。
+  /// </remarks>
   [Fact]
   public async Task Configure_BuildsContainerWithAllServices()
   {
     using var temp = new TempDirectory();
+    SbZio.Shutdown();
     SbZio.Register(temp.FullPath);
     var physical = new PhysicalFileSystem();
     using var fileSystem = new SubFileSystem(physical, physical.ConvertPathFromInternal(temp.FullPath));
@@ -45,10 +50,12 @@ public sealed class ServiceRegistrationTests
   }
 
   /// <summary>七个页面与外壳均为单例，重复解析得到同一实例。</summary>
+  /// <remarks>先 Shutdown 清掉其它测试可能留下的根，保证与测试执行顺序无关。</remarks>
   [Fact]
   public async Task Pages_AreRegisteredAsSingletons()
   {
     using var temp = new TempDirectory();
+    SbZio.Shutdown();
     SbZio.Register(temp.FullPath);
     var physical = new PhysicalFileSystem();
     using var fileSystem = new SubFileSystem(physical, physical.ConvertPathFromInternal(temp.FullPath));

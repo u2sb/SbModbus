@@ -1,0 +1,12 @@
+<Project>
+
+  <!--
+    全仓库共享编译策略。
+    net11.0 启用运行时 async（编译器特性 + SDK 开关）：异步方法编译为运行时驱动的异步状态机。
+  -->
+  <PropertyGroup Condition="$(TargetFramework.StartsWith('net11.0'))">
+    <Features>runtime-async=on</Features>
+    <UseRuntimeAsync>true</UseRuntimeAsync>
+  </PropertyGroup>
+
+</Project>
