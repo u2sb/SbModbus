@@ -28,7 +28,7 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="PolySharp" Version="1.17.1" />
-    <PackageVersion Include="SbBitConverter" Version="0.9.2" />
+    <PackageVersion Include="SbBitConverter" Version="0.9.4" />
     <PackageVersion Include="Semi.Avalonia" Version="12.1.0.2" />
     <PackageVersion Include="System.IO.Ports" Version="11.0.1" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />
